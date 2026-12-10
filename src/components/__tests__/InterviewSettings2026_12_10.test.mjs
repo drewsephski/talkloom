@@ -26,7 +26,7 @@ test('the tab sits right after General, with a nav button and a panel', () => {
 test('the preload, the handlers and the typed API agree on every call', () => {
   const bridge = read('electron/preload.ts').match(/\n {2}interviewProfile: \{([\s\S]*?)\n {2}\},/)[1];
   const bridged = [...bridge.matchAll(/(\w+): \([^)]*\) => ipcRenderer\.invoke\('interview-profile:([\w-]+)'/g)];
-  const handled = [...read('electron/services/interviewProfile/interviewProfileIpc.ts').matchAll(/\bhandle\('([\w-]+)'/g)].map((m) => m[1]);
+  const handled = [...read('electron/services/interviewProfile/interviewProfileIpc.ts').matchAll(/registerHandler\('interview-profile:([\w-]+)'/g)].map((m) => m[1]);
   assert.deepEqual(bridged.map((m) => m[2]).sort(), handled.sort());
   const typed = read('src/types/interviewProfile.ts').match(/interface InterviewProfileApi \{([\s\S]*?)\n\}/)[1];
   assert.deepEqual(bridged.map((m) => m[1]).sort(), [...typed.matchAll(/^ {2}(\w+)\(/gm)].map((m) => m[1]).sort());

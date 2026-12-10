@@ -34,6 +34,12 @@ export class ClarifyLLM {
         });
     }
 
+    /** Settings › Interview, short: what the job is, so the question back is about this role. Undefined when off or empty. */
+    private interviewProfile(context: string): string | undefined {
+        const { interviewProfileForAnswers } = require('../services/answerPersonalContext') as typeof import('../services/answerPersonalContext');
+        return interviewProfileForAnswers({ use: 'clarify', question: context.slice(-1500) })?.data || undefined;
+    }
+
     /**
      * Generate a clarification question
      */
@@ -67,14 +73,14 @@ export class ClarifyLLM {
     /**
      * Generate a clarification question (Streamed)
      */
-    async *generateStream(context: string, options?: QuickActionContextOptions & { profile?: string }): AsyncGenerator<string> {
+    async *generateStream(context: string, options?: QuickActionContextOptions): AsyncGenerator<string> {
         if (!context.trim()) return;
         try {
             const promptOverride = this.resolvePrompt();
             const message = this.buildTurn(promptOverride, context, options);
             // See generate() above — ignoreKnowledgeMode=true prevents the context
             // blob from being misclassified by the knowledge-mode intent gate.
-            yield* this.llmHelper.streamChat(message, undefined, options?.profile, promptOverride, true);
+            yield* this.llmHelper.streamChat(message, undefined, this.interviewProfile(context), promptOverride, true);
         } catch (error) {
             console.error("[ClarifyLLM] Streaming generation failed:", error);
             // Thrown on, not swallowed. Ending the stream quietly here made a

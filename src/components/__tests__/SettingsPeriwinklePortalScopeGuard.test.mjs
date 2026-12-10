@@ -58,6 +58,8 @@ const GUARDED_FILES = [
   'src/components/settings/help/HelpParts.tsx',
   'src/components/settings/HowItWorksRefund.tsx',
   'src/components/settings/IntelligenceSettings.tsx',
+  'src/components/settings/InterviewSettings.tsx',
+  'src/components/settings/interview/parts.tsx',
   'src/components/settings/KeyResendHelp.tsx',
   'src/components/settings/ModesSettings.tsx',
   'src/components/settings/NativelyApiSettings.tsx',
