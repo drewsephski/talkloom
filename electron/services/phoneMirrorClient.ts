@@ -26,7 +26,7 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="format-detection" content="telephone=no" />
-    <title>Natively</title>
+    <title>Talkloom</title>
     <link rel="icon" href="data:," />
     <style>
       :root {
@@ -245,8 +245,8 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
         min-height: calc(var(--safe-top) + 52px);
       }
       .brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
-      /* The lowercase "natively" wordmark (src/components/NativelyWordmark.tsx), in the label colour so it follows both themes. */
-      .brand-mark { display: block; height: 19px; width: calc(19px * 80.0977 / 22); color: var(--label); flex: 0 0 auto; }
+      /* The lowercase "talkloom" wordmark (src/components/NativelyWordmark.tsx), in the label colour so it follows both themes. */
+      .brand-mark { display: block; height: 19px; width: calc(19px * 83.97 / 22); color: var(--label); flex: 0 0 auto; }
       .conn {
         display: inline-flex;
         align-items: center;
@@ -273,7 +273,7 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
       /* Reconnecting: the pill is a retry button. */
       .app[data-conn="reconnecting"] .conn { cursor: pointer; }
       .conn.is-pressed { transform: scale(0.96); }
-      /* Show / Hide Natively on the computer (#667): a pill like the
+      /* Show / Hide Talkloom on the computer (#667): a pill like the
          connection one, so its word is the state it changes to. Hidden until
          the desktop first says whether it is showing. */
       .vis {
@@ -1359,7 +1359,7 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
 
       <header class="bar" id="bar">
         <div class="brand">
-          <svg class="brand-mark" viewBox="21.3709 0 80.0977 22" fill="currentColor" role="img" aria-label="Natively" xmlns="http://www.w3.org/2000/svg"><path d="M21.3709 16.6829V4.5781H23.6032L23.9023 6.0509H24.0174Q24.5927 5.1994 25.4672 4.7737Q26.3417 4.3479 27.3313 4.3479Q28.643 4.3479 29.6556 4.9348Q30.6681 5.5216 31.2435 6.6377Q31.8188 7.7539 31.8188 9.2497V16.6829H29.1723V9.5259Q29.1723 8.2141 28.4934 7.4777Q27.8145 6.7413 26.6639 6.7413Q25.5132 6.7413 24.7653 7.5352Q24.0174 8.3292 24.0174 9.5259V16.6829Z" /><path transform="translate(-3.2218 0)" d="M47.1234 8.81246V16.6829H44.8912L44.592 15.2101H44.4769C44.2008 15.655 43.7597 16.05 43.1537 16.3952C42.5477 16.7404 41.8304 16.913 41.002 16.913C40.1582 16.913 39.4179 16.7519 38.7812 16.4298C38.1445 16.1076 37.6536 15.6627 37.3084 15.095C36.9632 14.5274 36.7906 13.883 36.7906 13.1619C36.7906 12.0573 37.1972 11.156 38.0103 10.4579C38.8234 9.75983 39.9587 9.4108 41.4162 9.4108H44.4769V8.74342C44.4769 8.08372 44.2621 7.5736 43.8326 7.21306C43.403 6.85252 42.82 6.67226 42.0836 6.67226C41.5313 6.67226 41.0633 6.79116 40.6798 7.02896C40.2962 7.26676 40.0354 7.57743 39.8973 7.96098H37.2048C37.4656 6.88704 38.0218 6.01639 38.8733 5.34901C39.7247 4.68163 40.8179 4.34795 42.1526 4.34795C43.7175 4.34795 44.9372 4.73917 45.8117 5.52161C46.6862 6.30405 47.1234 7.401 47.1234 8.81246ZM44.4769 11.9652V11.4359H41.4852C40.8102 11.4359 40.3001 11.5817 39.9549 11.8732C39.6097 12.1647 39.4371 12.5482 39.4371 13.0238C39.4371 13.5148 39.6135 13.9098 39.9664 14.209C40.3192 14.5082 40.8255 14.6578 41.4852 14.6578C42.3904 14.6578 43.1153 14.4085 43.66 13.9098C44.2046 13.4112 44.4769 12.763 44.4769 11.9652Z" /><path transform="translate(-3.2218 0)" d="M54.1815 16.6829C53.0769 16.6829 52.2177 16.3876 51.604 15.7969C50.9904 15.2062 50.6835 14.3893 50.6835 13.346V7.04047H48.7734V4.57808H50.6835L51.0517 1.35626H53.33V4.57808H56.2987V7.04047H53.33V12.9778C53.33 13.346 53.4451 13.6452 53.6752 13.8753C53.9053 14.1054 54.2045 14.2205 54.5727 14.2205H56.2987V16.6829H54.1815Z" /><path transform="translate(-3.2218 0)" d="M60.9714 16.6829H58.3249V5.26326H60.9714V16.6829ZM58.0487 2.09355C58.0487 1.67381 58.2021 1.31559 58.509 1.01888C58.8158 0.722176 59.1994 0.573822 59.6596 0.573822C60.1045 0.573822 60.4804 0.722176 60.7873 1.01888C61.0941 1.31559 61.2475 1.67381 61.2475 2.09355C61.2475 2.51328 61.0941 2.86788 60.7873 3.15735C60.4804 3.44683 60.1045 3.59156 59.6596 3.59156C59.2147 3.59156 58.835 3.44683 58.5205 3.15735C58.206 2.86788 58.0487 2.51328 58.0487 2.09355Z" /><path transform="translate(-3.2218 0)" d="M70.2608 16.6829H67.039L62.5975 4.57808H65.4281L68.6269 13.8523H68.7419L71.8947 4.57808H74.7023L70.2608 16.6829Z" /><path transform="translate(-3.2218 0)" d="M81.6165 4.5274C82.2016 4.52213 82.515 4.54846 82.9225 4.63269C83.215 4.6906 83.6329 4.81168 83.8471 4.90117C84.0665 4.9854 84.4165 5.16439 84.6307 5.30127C84.8606 5.43814 85.2262 5.74874 85.4926 6.0225C85.7956 6.3278 86.0516 6.6542 86.2083 6.9227C86.3441 7.1491 86.5113 7.486 86.5844 7.6703C86.6628 7.8492 86.7829 8.2072 86.8561 8.4599C86.9292 8.7126 87.0232 9.1864 87.065 9.5128C87.1068 9.8392 87.1382 10.4025 87.1382 10.7605C87.1382 11.2343 87.1225 11.4291 87.0755 11.4606C87.0389 11.4817 85.1165 11.4922 78.5971 11.4659L78.6389 11.7818C78.6598 11.9608 78.7434 12.2977 78.8217 12.5398C78.9001 12.7767 79.0516 13.1084 79.1613 13.2769C79.271 13.4401 79.4591 13.677 79.5844 13.8033C79.715 13.9244 79.9292 14.0876 80.0702 14.1665C80.2113 14.2455 80.5091 14.3613 80.7389 14.4192C81.0106 14.4877 81.324 14.5245 81.627 14.5245C81.9352 14.5245 82.2486 14.4877 82.515 14.4192C82.7449 14.3613 83.0426 14.2508 83.168 14.1823C83.2986 14.1086 83.5128 13.9612 83.6382 13.8507C83.7688 13.7401 83.9934 13.4716 84.1344 13.2611C84.2755 13.0452 84.3904 12.861 84.3956 12.8557C84.3956 12.8504 84.8188 12.9768 85.3359 13.1347C85.8531 13.2927 86.4382 13.4716 86.9814 13.6296L86.7829 14.0402C86.668 14.2613 86.4695 14.593 86.3389 14.7772C86.2031 14.9562 85.9732 15.23 85.8217 15.3826C85.6703 15.5353 85.3934 15.7669 85.2053 15.9038C85.0225 16.0354 84.7143 16.2302 84.5262 16.3302C84.3434 16.4355 83.9777 16.5934 83.7165 16.6829C83.4605 16.7724 83.0479 16.883 82.8023 16.9251C82.562 16.9672 82.0762 16.9988 81.7314 16.9988C81.3867 16.9988 80.8852 16.962 80.6083 16.9198C80.3367 16.8725 79.9083 16.7672 79.6576 16.6829C79.4068 16.5987 79.0777 16.4618 78.9262 16.3881C78.7747 16.3092 78.4874 16.1354 78.2837 15.9986C78.0852 15.8617 77.7822 15.6195 77.615 15.4669C77.4426 15.3089 77.1658 14.9931 76.9934 14.7614C76.821 14.5298 76.565 14.1034 76.424 13.8138C76.2829 13.5243 76.121 13.1347 76.0688 12.9452C76.0113 12.7609 75.9277 12.3924 75.8859 12.1292C75.8337 11.8397 75.8023 11.3448 75.8023 10.8394C75.8076 10.3814 75.8389 9.8181 75.8807 9.5497C75.9225 9.2917 76.0165 8.8653 76.0949 8.6021C76.168 8.3441 76.3195 7.9387 76.4344 7.7071C76.5441 7.4755 76.7374 7.1333 76.8576 6.9438C76.9829 6.7595 77.2494 6.4279 77.4583 6.2067C77.662 5.99091 78.0016 5.69084 78.2158 5.54343C78.4247 5.39603 78.7486 5.20124 78.9262 5.11175C79.1038 5.01699 79.4225 4.88538 79.6314 4.81694C79.8404 4.74324 80.1956 4.65375 80.4255 4.61163C80.6605 4.56951 81.1882 4.53266 81.6165 4.5274ZM80.53 6.9964C80.3576 7.0596 80.1225 7.1649 80.0076 7.228C79.8926 7.2965 79.6837 7.4702 79.5374 7.6123C79.3964 7.7598 79.1926 8.0388 79.0882 8.2388C78.9837 8.4389 78.8479 8.7705 78.7852 8.9706C78.7277 9.1759 78.6755 9.3707 78.6755 9.4075C78.6755 9.4602 79.2867 9.4707 81.5486 9.4707C84.2546 9.4707 84.4217 9.4654 84.4217 9.3812C84.4217 9.3285 84.3747 9.0916 84.3173 8.8547C84.2598 8.6126 84.1449 8.2757 84.0561 8.1019C83.9725 7.9282 83.8001 7.6755 83.68 7.5439C83.5598 7.4123 83.3613 7.2438 83.2464 7.1807C83.1314 7.1122 82.9329 7.0175 82.8023 6.9701C82.677 6.9227 82.3792 6.8701 82.1494 6.849C81.9195 6.8279 81.5329 6.8279 81.2874 6.849C81.0471 6.8701 80.7023 6.9332 80.53 6.9964Z" /><path transform="translate(-3.2218 0)" d="M89.0188 0.573822H91.6307V16.6829H89.0188V0.573822Z" /><path transform="translate(-3.2218 0)" d="M95.6008 4.83801L95.8673 5.53818C96.0135 5.92248 96.7344 7.79661 97.4762 9.70231C98.2128 11.6133 98.8397 13.1821 98.8658 13.1926C98.8971 13.1979 99.6232 11.3238 102.052 4.84327L104.69 4.83801L104.57 5.16967C104.502 5.34866 103.029 9.19171 101.295 13.7085C99.5658 18.2254 98.124 21.9421 98.0926 21.9631C98.0613 21.9842 97.5232 22 96.8964 22C96.0344 22 95.7523 21.9842 95.7314 21.9368C95.721 21.9 96.1389 20.6839 97.6173 16.604L97.2934 15.8143C97.121 15.3826 96.0553 12.7452 94.9322 9.96031C93.8091 7.17011 92.8844 4.88013 92.8844 4.86433C92.8844 4.8538 93.4956 4.83801 95.6008 4.83801Z" /></svg>
+          <svg class="brand-mark" viewBox="0 0 83.97 22" fill="currentColor" role="img" aria-label="Talkloom" xmlns="http://www.w3.org/2000/svg"><path d="M7.06 5.27L7.06 7.46L0 7.46L0 5.27ZM1.99 2.15L4.73 2.15L4.73 13.41Q4.73 14.01 4.98 14.25Q5.22 14.49 5.89 14.49Q6.15 14.49 6.5 14.49Q6.84 14.49 7.06 14.49L7.06 16.68Q6.77 16.68 6.31 16.68Q5.86 16.68 5.41 16.68Q3.66 16.68 2.83 15.98Q1.99 15.27 1.99 13.81ZM12.32 16.87Q11.18 16.87 10.29 16.49Q9.4 16.1 8.89 15.34Q8.38 14.58 8.38 13.44Q8.38 12.47 8.74 11.83Q9.11 11.2 9.74 10.82Q10.36 10.44 11.17 10.24Q11.98 10.05 12.86 9.95Q13.92 9.83 14.54 9.75Q15.16 9.66 15.43 9.48Q15.7 9.29 15.7 8.9L15.7 8.82Q15.7 8.33 15.45 7.96Q15.2 7.58 14.73 7.37Q14.27 7.15 13.61 7.15Q12.96 7.15 12.45 7.37Q11.95 7.58 11.66 7.95Q11.36 8.33 11.32 8.81L8.7 8.81Q8.77 7.68 9.38 6.83Q10 5.98 11.09 5.51Q12.18 5.03 13.67 5.03Q14.79 5.03 15.67 5.3Q16.54 5.57 17.16 6.08Q17.77 6.58 18.08 7.29Q18.4 8.01 18.4 8.9L18.4 16.68L15.72 16.68L15.72 15.07L15.68 15.07Q15.41 15.58 14.98 15.99Q14.55 16.39 13.9 16.63Q13.25 16.87 12.32 16.87ZM12.99 14.85Q13.88 14.85 14.49 14.52Q15.1 14.2 15.41 13.66Q15.71 13.12 15.71 12.46L15.71 11.22Q15.59 11.3 15.34 11.38Q15.09 11.45 14.75 11.52Q14.41 11.59 14.01 11.66Q13.62 11.72 13.2 11.78Q12.61 11.86 12.12 12.05Q11.63 12.24 11.33 12.57Q11.03 12.9 11.03 13.42Q11.03 13.86 11.28 14.18Q11.52 14.51 11.96 14.68Q12.4 14.85 12.99 14.85ZM23.37 0.57L23.37 16.68L20.64 16.68L20.64 0.57ZM28.1 13.12L28.1 9.89L28.37 9.89L32.81 5.27L36.09 5.27L30.79 10.9L30.24 10.9ZM25.61 16.68L25.61 0.57L28.34 0.57L28.34 16.68ZM33.11 16.68L29.16 11.5L30.99 9.6L36.37 16.68ZM40.03 0.57L40.03 16.68L37.3 16.68L37.3 0.57ZM47.37 16.94Q45.69 16.94 44.42 16.19Q43.15 15.44 42.44 14.1Q41.74 12.76 41.74 10.99Q41.74 9.21 42.44 7.86Q43.15 6.52 44.42 5.76Q45.69 5.01 47.37 5.01Q49.06 5.01 50.32 5.76Q51.59 6.52 52.29 7.86Q53 9.21 53 10.99Q53 12.76 52.29 14.1Q51.59 15.44 50.32 16.19Q49.06 16.94 47.37 16.94ZM47.37 14.66Q48.25 14.66 48.89 14.22Q49.53 13.77 49.89 12.95Q50.24 12.12 50.24 10.99Q50.24 9.84 49.89 9.01Q49.53 8.19 48.89 7.74Q48.25 7.29 47.37 7.29Q46.5 7.29 45.85 7.73Q45.2 8.18 44.85 9.01Q44.5 9.84 44.5 10.99Q44.5 12.13 44.85 12.95Q45.2 13.77 45.85 14.22Q46.49 14.66 47.37 14.66ZM59.81 16.94Q58.14 16.94 56.87 16.19Q55.59 15.44 54.89 14.1Q54.18 12.76 54.18 10.99Q54.18 9.21 54.89 7.86Q55.59 6.52 56.87 5.76Q58.14 5.01 59.81 5.01Q61.5 5.01 62.76 5.76Q64.03 6.52 64.74 7.86Q65.44 9.21 65.44 10.99Q65.44 12.76 64.74 14.1Q64.03 15.44 62.76 16.19Q61.5 16.94 59.81 16.94ZM59.81 14.66Q60.69 14.66 61.33 14.22Q61.98 13.77 62.33 12.95Q62.68 12.12 62.68 10.99Q62.68 9.84 62.33 9.01Q61.98 8.19 61.33 7.74Q60.69 7.29 59.81 7.29Q58.94 7.29 58.29 7.73Q57.65 8.18 57.29 9.01Q56.94 9.84 56.94 10.99Q56.94 12.13 57.29 12.95Q57.65 13.77 58.29 14.22Q58.94 14.66 59.81 14.66ZM67.15 16.68L67.15 5.27L69.79 5.27L69.79 7.76L69.59 7.76Q69.9 6.85 70.45 6.24Q71 5.64 71.72 5.34Q72.43 5.03 73.23 5.03Q74.55 5.03 75.5 5.79Q76.45 6.55 76.67 7.76L76.31 7.76Q76.54 6.94 77.09 6.33Q77.63 5.72 78.42 5.38Q79.21 5.03 80.15 5.03Q81.23 5.03 82.1 5.5Q82.96 5.97 83.47 6.89Q83.97 7.8 83.97 9.15L83.97 16.68L81.24 16.68L81.24 9.54Q81.24 8.41 80.62 7.88Q80 7.35 79.13 7.35Q78.44 7.35 77.94 7.65Q77.44 7.94 77.16 8.47Q76.89 8.99 76.89 9.67L76.89 16.68L74.23 16.68L74.23 9.41Q74.23 8.47 73.65 7.91Q73.07 7.35 72.16 7.35Q71.55 7.35 71.03 7.64Q70.51 7.93 70.2 8.49Q69.88 9.05 69.88 9.87L69.88 16.68Z"/></svg>
         </div>
         <div class="conn" id="conn" role="status" aria-live="polite">
           <span class="conn-dot" aria-hidden="true"></span>
@@ -1398,7 +1398,7 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
         <div class="feed-inner" id="feedInner">
           <div class="empty t-stagger" id="empty">
             <p class="empty-title t-stagger-line" id="emptyTitle">Connecting to your desktop</p>
-            <p class="empty-sub t-stagger-line t-stagger-line--2" id="emptySub">Keep Natively open on your computer.</p>
+            <p class="empty-sub t-stagger-line t-stagger-line--2" id="emptySub">Keep Talkloom open on your computer.</p>
           </div>
         </div>
       </main>
@@ -1481,7 +1481,7 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14v1M14 20h1"/></svg>
           </div>
           <h1 id="lockTitle">This pairing link has expired</h1>
-          <p>On your computer, open <b>Natively Settings › Companion › Pair a phone</b>, then scan the code<span id="lockAgain"> again</span>.</p>
+          <p>On your computer, open <b>Talkloom Settings › Companion › Pair a phone</b>, then scan the code<span id="lockAgain"> again</span>.</p>
         </div>
       </div>
 
@@ -2433,16 +2433,16 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
             sub = 'Tap What to Say when you need a reply, or ask anything below.';
           } else if (conn === 'live' && meetingEnded) {
             title = 'Meeting ended';
-            sub = 'Its summary is in Natively on your desktop. Start a new meeting there to pick up here.';
+            sub = 'Its summary is in Talkloom on your desktop. Start a new meeting there to pick up here.';
           } else if (conn === 'live') {
             title = 'No meeting running';
-            sub = 'Start a meeting in Natively on your desktop to follow it here. You can still ask anything below.';
+            sub = 'Start a meeting in Talkloom on your desktop to follow it here. You can still ask anything below.';
           } else if (conn === 'reconnecting') {
             title = 'Reconnecting';
-            sub = 'Keep Natively open on your computer and this phone on the same network.';
+            sub = 'Keep Talkloom open on your computer and this phone on the same network.';
           } else {
             title = 'Connecting to your desktop';
-            sub = 'Keep Natively open on your computer.';
+            sub = 'Keep Talkloom open on your computer.';
           }
           if (emptyTitle.textContent !== title) emptyTitle.textContent = title;
           if (emptySub.textContent !== sub) emptySub.textContent = sub;
@@ -2735,8 +2735,8 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
           setRecording(!!ev.active, live);
         }
 
-        // ───── Show / Hide Natively on the computer (#667) ────────────────
-        // The desktop says whether Natively is on screen; the button offers
+        // ───── Show / Hide Talkloom on the computer (#667) ────────────────
+        // The desktop says whether Talkloom is on screen; the button offers
         // the other state. A tap asks for that state (never a bare toggle, so
         // a double tap cannot flip it back) and waits for the desktop to
         // answer its id (replyTo), which it always does within 3 s (1.5 s,
@@ -2757,7 +2757,7 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
           app.dataset.vis = shown ? 'shown' : 'off';
           if (!shown) return;
           visBtn.textContent = desktopVisible ? 'Hide' : 'Show';
-          visBtn.setAttribute('aria-label', desktopVisible ? 'Hide Natively on your computer' : 'Show Natively on your computer');
+          visBtn.setAttribute('aria-label', desktopVisible ? 'Hide Talkloom on your computer' : 'Show Talkloom on your computer');
           visBtn.setAttribute('aria-busy', visPending ? 'true' : 'false');
           visBtn.disabled = !!visPending;
         }
@@ -2773,7 +2773,7 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
             visPending.target === desktopVisible);
           if (answered) {
             clearVisPending();
-            announce(desktopVisible ? 'Natively is showing on your computer' : 'Natively is hidden on your computer');
+            announce(desktopVisible ? 'Talkloom is showing on your computer' : 'Talkloom is hidden on your computer');
           }
           paintVisibility();
         }
@@ -3052,7 +3052,7 @@ export const PHONE_MIRROR_HTML = `<!doctype html>
             txEmpty.textContent = meetingActive
               ? 'Listening for the other side of the call…'
               : meetingEnded
-                ? 'The meeting has ended. Its summary is in Natively on your desktop.'
+                ? 'The meeting has ended. Its summary is in Talkloom on your desktop.'
                 : 'No meeting is running. The interviewer’s words appear here once one starts on your desktop.';
           }
           renderTicker();

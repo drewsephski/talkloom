@@ -158,7 +158,7 @@ export function useOverlayGuide(opts: { whatToAnswer?: () => void } = {}): { wan
         <Pencil strokeWidth={2.2} />,
         tr('They just asked you something.'),
         heard
-          ? tr('Press the keys. Natively writes your reply from the conversation.')
+          ? tr('Press the keys. Talkloom writes your reply from the conversation.')
           : pressPlay
             ? tr('No sound yet? Press play on the Natively demo in your browser.')
             : tr('Not on a call? Play any interview video, or ask a question out loud.'),
@@ -176,7 +176,7 @@ export function useOverlayGuide(opts: { whatToAnswer?: () => void } = {}): { wan
       node: banner(
         'screenshot',
         <Camera strokeWidth={2.2} />,
-        tr('Show Natively your screen.'),
+        tr('Show Talkloom your screen.'),
         <span className="guide-key-row">
           <span><Keys keys={keysFor('general:take-screenshot')} /> {tr('Whole screen')}</span>
           <span><Keys keys={keysFor('general:selective-screenshot')} /> {tr('Drag an area')}</span>
@@ -192,7 +192,7 @@ export function useOverlayGuide(opts: { whatToAnswer?: () => void } = {}): { wan
         'stop',
         <CircleStop strokeWidth={2.2} />,
         tr('Stop the meeting when you’re ready.'),
-        tr('Press the stop button ■ in the bar at the top. Natively writes up your notes.'),
+        tr('Press the stop button ■ in the bar at the top. Talkloom writes up your notes.'),
       ),
     };
   }

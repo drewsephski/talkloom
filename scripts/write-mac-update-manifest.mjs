@@ -122,7 +122,7 @@ async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
   const version = opts.version || pkg.version;
-  const productName = pkg.build?.productName || pkg.productName || 'Natively';
+  const productName = pkg.build?.productName || pkg.productName || 'Talkloom';
   const outDir = path.isAbsolute(opts.outDir) ? opts.outDir : path.join(repoRoot, opts.outDir);
 
   const names = macZipNames(productName, version);

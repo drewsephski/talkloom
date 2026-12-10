@@ -220,7 +220,7 @@ function oauthCallbackErrorReason(err: unknown): string {
         return err.description?.slice(0, 300) || 'Google couldn’t finish the sign-in. Try again in a minute.';
     }
     // No answer from Google at all: offline, or the request timed out.
-    return 'Natively couldn’t finish signing in. Check your connection and try again.';
+    return 'Talkloom couldn’t finish signing in. Check your connection and try again.';
 }
 
 /** POSTs a form to Google's token endpoint and returns the JSON body, or throws TokenEndpointError. */
@@ -456,7 +456,7 @@ export class CalendarManager extends EventEmitter {
             // only, no identity means "Connected as User".
             const granted = typeof data.scope === 'string' ? data.scope.split(' ') : null;
             if (granted && !granted.some((scope: string) => ACCEPTED_EVENT_SCOPES.has(scope))) {
-                throw new CalendarConnectError('Natively needs access to your calendar events. Connect again and allow it.');
+                throw new CalendarConnectError('Talkloom needs access to your calendar events. Connect again and allow it.');
             }
             this.handleTokenResponse(data);
         } catch (error) {
@@ -1331,7 +1331,7 @@ export class CalendarManager extends EventEmitter {
             console.error(`[CalendarManager] ${id} connect failed:`, error?.cause ?? error?.message ?? error);
             // Only sentences written for people reach Settings.
             if (error instanceof CalendarSourceError || error instanceof CalendarConnectError) return error.message;
-            return 'Natively couldn’t connect this calendar. Try again in a minute.';
+            return 'Talkloom couldn’t connect this calendar. Try again in a minute.';
         }
     }
 

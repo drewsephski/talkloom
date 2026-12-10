@@ -14,12 +14,12 @@ const { resolveUnambiguousAssistantProbe, resolveIdentityProbe } = await import(
 
 describe('probes that are about the assistant whatever is loaded', () => {
   test('the exact string stored for that session', () => {
-    assert.equal(resolveUnambiguousAssistantProbe('what model are you ?'), "I'm Natively, an AI assistant.");
+    assert.equal(resolveUnambiguousAssistantProbe('what model are you ?'), "I'm Talkloom, an AI assistant.");
   });
 
   for (const q of ['what model are you?', 'are you ChatGPT?', 'which AI are you', 'what is natively?', 'are you an ai']) {
     test(`"${q}" gets the assistant line`, () => {
-      assert.equal(resolveUnambiguousAssistantProbe(q), "I'm Natively, an AI assistant.");
+      assert.equal(resolveUnambiguousAssistantProbe(q), "I'm Talkloom, an AI assistant.");
     });
   }
 

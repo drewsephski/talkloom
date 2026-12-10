@@ -262,7 +262,7 @@ export function createLocalApiListener(opts: LocalApiOptions & { boundPort: () =
         const key = bearerKey(req.headers.authorization);
         if (!key || !opts.verify(key)) {
             try { opts.onRefused?.(); } catch { /* never affects the answer */ }
-            return sendError(res, new ApiError(401, 'unauthorized', 'Send an active personal API key as "Authorization: Bearer nat_…". Make one in Natively, Settings, Connectors, API keys.'), { 'WWW-Authenticate': 'Bearer', ...closeAfter });
+            return sendError(res, new ApiError(401, 'unauthorized', 'Send an active personal API key as "Authorization: Bearer nat_…". Make one in Talkloom, Settings, Connectors, API keys.'), { 'WWW-Authenticate': 'Bearer', ...closeAfter });
         }
         if (opts.allowed && !checkAllowed(opts.allowed)) {
             return sendError(res, new ApiError(CONNECTORS_PRO_HTTP.status, CONNECTORS_PRO_HTTP.code, CONNECTORS_PRO_HTTP.message), closeAfter);
@@ -412,7 +412,7 @@ export class LocalApiController {
                 return;
             } catch (err: any) {
                 if (err?.code !== 'EADDRINUSE' && err?.code !== 'EACCES') {
-                    this.error = 'The local API could not start. Quit Natively and open it again.';
+                    this.error = 'The local API could not start. Quit Talkloom and open it again.';
                     return;
                 }
                 let guard = 0;

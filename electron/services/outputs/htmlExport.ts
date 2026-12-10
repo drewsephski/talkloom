@@ -103,7 +103,7 @@ export function buildNotesHtml(doc: NotesDocument, opts: NotesHtmlOptions): stri
         parts.push('</section>');
     }
 
-    parts.push('<footer>Notes from Natively</footer>');
+    parts.push('<footer>Notes from Talkloom</footer>');
 
     return [
         '<!doctype html>',

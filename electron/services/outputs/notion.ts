@@ -99,7 +99,7 @@ export function buildNotionBlocks(doc: NotesDocument, opts: { includeTranscript:
 
     if (blocks.length > NOTION_MAX_BLOCKS) {
         const kept = blocks.slice(0, NOTION_MAX_BLOCKS - 1);
-        kept.push(block('paragraph', { rich_text: richText('The rest of this meeting is in Natively.', { italic: true }) }));
+        kept.push(block('paragraph', { rich_text: richText('The rest of this meeting is in Talkloom.', { italic: true }) }));
         return kept;
     }
     return blocks;

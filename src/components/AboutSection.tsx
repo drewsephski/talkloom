@@ -98,7 +98,7 @@ const WHATS_NEW: AboutItem[] = [
     { title: 'Pro on your own keys', body: 'Project Intel needs only a Pro licence, and Profile Intelligence runs on any AI provider.', Icon: KeyRound },
     { title: 'Better Auto Answer model', body: 'A new on-device model decides more accurately which questions to answer. In Intelligence.', Icon: AutoAnswerIcon },
     { title: 'Your projects in interviews', body: 'Add your GitHub repos and answers draw on your real work. In Profile Intelligence › Project Intel.', Icon: FolderGit2 },
-    { title: 'Hidden on shared screens', body: 'In Undetectable mode, Natively hides while your screen is mirrored to a projector or TV, and comes back after.', Icon: MonitorOff },
+    { title: 'Hidden on shared screens', body: 'In Undetectable mode, Talkloom hides while your screen is mirrored to a projector or TV, and comes back after.', Icon: MonitorOff },
     { title: 'Run results in page capture', body: "On HackerRank and LeetCode, the capture also includes your code's run result and errors.", Icon: SquareTerminal },
 ];
 
@@ -114,8 +114,8 @@ const HOW_IT_WORKS: AboutItem[] = [
 // The last "How it works" row points at Setup & Help. It promises a recording
 // only where Setup & Help shows one (helpContent.mjs `clips.answer`: macOS);
 // elsewhere Setup & Help opens on the answer-flow figure and its guides.
-const SEE_IT_RECORDING: AboutItem = { title: 'See it in action', body: 'A recording of Natively answering a question.', Icon: PlayCircle, go: { tab: 'help', label: 'Setup & Help' } };
-const SEE_IT_GUIDES: AboutItem = { title: 'Setup and guides', body: 'Every part of Natively, step by step.', Icon: PlayCircle, go: { tab: 'help', label: 'Setup & Help' } };
+const SEE_IT_RECORDING: AboutItem = { title: 'See it in action', body: 'A recording of Talkloom answering a question.', Icon: PlayCircle, go: { tab: 'help', label: 'Setup & Help' } };
+const SEE_IT_GUIDES: AboutItem = { title: 'Setup and guides', body: 'Every part of Talkloom, step by step.', Icon: PlayCircle, go: { tab: 'help', label: 'Setup & Help' } };
 
 function helpShowsRecording(): boolean {
     const platform = isMac ? 'darwin' : isWindows ? 'win32' : null;
@@ -404,7 +404,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenMo
                     className={isMac ? 'w-[88px] h-[88px]' : 'w-[76px] h-[76px] my-1.5'}
                     draggable={false}
                 />
-                <h2 className="mt-2 text-[22px] leading-7 font-bold tracking-[-0.02em] text-text-primary">Natively</h2>
+                <h2 className="mt-2 text-[22px] leading-7 font-bold tracking-[-0.02em] text-text-primary">Talkloom</h2>
                 <div className="mt-0.5 text-xs text-text-secondary tabular-nums select-text">{versionLine}</div>
             </header>
 
@@ -433,7 +433,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenMo
 
             <section>
                 <SettingsSectionHeading
-                    title={t('How Natively Works')}
+                    title={t('How Talkloom Works')}
                     subtitle={t('From the conversation to the answer.')}
                 />
                 <div className={ROW_GROUP}>
@@ -461,12 +461,12 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenMo
             <section>
                 <SettingsSectionHeading
                     title={t('Reviews')}
-                    subtitle={t('Tell us how Natively is working for you.')}
+                    subtitle={t('Tell us how Talkloom is working for you.')}
                 />
                 <div className={ROW_GROUP}>
                     <SettingsRow
                         icon={<Star size={20} />}
-                        title={t('Rate Natively')}
+                        title={t('Rate Talkloom')}
                         description={hasReviewed
                             ? t('This install has already sent a review. Thank you.')
                             : t('A star rating and a few words, if you like.')}
@@ -502,7 +502,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate, onOpenMo
                 indented — that is the duplicate-icon fix, not an oversight. */}
             <section>
                 <SettingsSectionHeading
-                    title={t('About Natively')}
+                    title={t('About Talkloom')}
                     subtitle={t('Designed to be invisible, intelligent, and trusted.')}
                 />
                 <div className={ROW_GROUP}>

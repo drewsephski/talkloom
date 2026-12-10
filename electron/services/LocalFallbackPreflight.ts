@@ -379,7 +379,7 @@ export async function runLocalFallbackPreflight(options: { ollamaSelected?: bool
       localEmbeddingOk ? 'ready' : 'missing_required_asset',
       localEmbeddingOk
         ? 'Packaged local embedding fallback assets are ready'
-        : 'Natively local embedding fallback assets are missing or corrupted. Please reinstall Natively.',
+        : 'Talkloom local embedding fallback assets are missing or corrupted. Please reinstall Talkloom.',
       {
         checks: checks.filter(c => c.id.includes('minilm') || c.id.includes('import') || c.id.startsWith('rust') || c.id.includes('sharp') || c.id.includes('sqlite-vec') || c.id.includes('better-sqlite3')),
       },
@@ -397,7 +397,7 @@ export async function runLocalFallbackPreflight(options: { ollamaSelected?: bool
       // check above look for the wrong file.
       rerankerOk
         ? `Packaged ${bundledRerankerName()} is ready for offline smart-retrieval`
-        : `Natively's packaged ${bundledRerankerName()} is missing. Please reinstall Natively.`,
+        : `Talkloom's packaged ${bundledRerankerName()} is missing. Please reinstall Talkloom.`,
       { checks: checks.filter(c => c.id === 'reranker model assets') },
     ));
 
@@ -407,7 +407,7 @@ export async function runLocalFallbackPreflight(options: { ollamaSelected?: bool
       nativeOk ? 'ready' : 'missing_required_asset',
       nativeOk
         ? 'Packaged native audio + DB + image processing assets are ready'
-        : 'Natively packaged native assets are missing. Please reinstall Natively.',
+        : 'Talkloom packaged native assets are missing. Please reinstall Talkloom.',
       { checks: checks.filter(c => c.id.startsWith('rust') || c.id.includes('sharp') || c.id.includes('sqlite-vec') || c.id.includes('better-sqlite3')) },
     ));
 

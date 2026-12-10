@@ -68,7 +68,7 @@ test('Apple provider built on Windows anyway never touches EventKit', async () =
     p.init();
     assert.deepEqual(p.status(), { id: 'apple', state: 'unconfigured' });
     assert.equal(p.isConnected(), false);
-    await assert.rejects(p.connect(), { message: 'Apple Calendar needs a newer version of Natively.' });
+    await assert.rejects(p.connect(), { message: 'Apple Calendar needs a newer version of Talkloom.' });
     assert.equal(loads, 0);
 });
 
@@ -197,11 +197,11 @@ test('Apple provider (darwin): Connect asks once, then reads; the switch survive
 
 test('Apple provider (darwin): refused, add-only and missing purpose string are plain states and sentences', async () => {
     for (const [status, answer, state, message] of [
-        ['denied', null, 'notAllowed', 'Natively isn’t allowed to read your calendars. Turn it on in System Settings.'],
-        ['restricted', null, 'notAllowed', 'Natively isn’t allowed to read your calendars. Turn it on in System Settings.'],
-        ['writeOnly', null, 'notAllowed', 'Natively isn’t allowed to read your calendars. Turn it on in System Settings.'],
-        ['notDetermined', 'denied', 'disconnected', 'Natively isn’t allowed to read your calendars. Turn it on in System Settings.'],
-        ['missingUsageDescription', null, 'disconnected', 'This copy of Natively can’t ask for calendar access. Install the latest version.'],
+        ['denied', null, 'notAllowed', 'Talkloom isn’t allowed to read your calendars. Turn it on in System Settings.'],
+        ['restricted', null, 'notAllowed', 'Talkloom isn’t allowed to read your calendars. Turn it on in System Settings.'],
+        ['writeOnly', null, 'notAllowed', 'Talkloom isn’t allowed to read your calendars. Turn it on in System Settings.'],
+        ['notDetermined', 'denied', 'disconnected', 'Talkloom isn’t allowed to read your calendars. Turn it on in System Settings.'],
+        ['missingUsageDescription', null, 'disconnected', 'This copy of Talkloom can’t ask for calendar access. Install the latest version.'],
     ]) {
         const ek = fakeEventKit({ status, answer: answer ?? status });
         const p = new AppleCalendarProvider(deps(), 'darwin', () => ek.native);
@@ -345,7 +345,7 @@ test('CalendarManager (win32): Google, Outlook and the link; no Apple row', asyn
         ]);
         assert.equal(await cm.connectSource('apple'), 'This calendar isn’t available on this computer.');
         if (!outlookBaked) {
-            assert.equal(await cm.connectSource('outlook'), 'Outlook sign-in isn’t available in this version of Natively yet.');
+            assert.equal(await cm.connectSource('outlook'), 'Outlook sign-in isn’t available in this version of Talkloom yet.');
         }
         assert.deepEqual(cm.getConnectionStatus(), { connected: false });
         assert.deepEqual(await cm.getUpcomingEvents(true), []);

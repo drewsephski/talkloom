@@ -1,6 +1,6 @@
 import { ChevronUp, ChevronDown } from "lucide-react";
 import icon from "../icon.png";
-import nativelyMark from "../overlay/heroGlass/natively-mark-black.svg";
+import appMark from "./talkloom-mark-black.svg";
 import type { OverlayAppearance } from "../../lib/overlayAppearance";
 
 interface TopPillProps {
@@ -25,8 +25,8 @@ function StopFace({ seconds, square }: { seconds: number; square: string }) {
 }
 
 const MARK_MASK = {
-    maskImage: `url("${nativelyMark}")`,
-    WebkitMaskImage: `url("${nativelyMark}")`,
+    maskImage: `url("${appMark}")`,
+    WebkitMaskImage: `url("${appMark}")`,
     maskSize: "contain",
     WebkitMaskSize: "contain",
     maskRepeat: "no-repeat",
@@ -61,7 +61,7 @@ export default function TopPill({
                     <div className="draggable-area">
                         <button
                             onClick={onLogoClick}
-                            aria-label="Natively"
+                            aria-label="Talkloom"
                             className="interaction-base interaction-press w-8 h-8 rounded-full flex items-center justify-center"
                         >
                             {/* The mark fills the button: its own ring is the
@@ -120,8 +120,8 @@ export default function TopPill({
                     >
                         <img
                             src={icon}
-                            alt="Natively"
-                            className="top-pill-logo w-7 h-7 object-contain opacity-95 force-black-icon"
+                            alt="Talkloom"
+                            className="w-7 h-7 object-contain opacity-95 force-black-icon"
                             draggable="false"
                             onDragStart={(e) => e.preventDefault()}
                         />

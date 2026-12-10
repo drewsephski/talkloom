@@ -21,7 +21,7 @@ export const MIN_GAP_MS = 30 * 60_000;
 export const KEY_SAVED_MIN_GAP_MS = 60_000;
 
 /** What the person is told when the undo worked (the diagnosis text describes the unfixed state). */
-export const HEALED_MESSAGE = 'An out-of-date security certificate on this computer was blocking the connection to Natively. Natively worked around it for this session and is connected now. Restarting Natively keeps the workaround off until the next problem.';
+export const HEALED_MESSAGE = 'An out-of-date security certificate on this computer was blocking the connection to Natively. Talkloom worked around it for this session and is connected now. Restarting Talkloom keeps the workaround off until the next problem.';
 
 export type FailureReason = 'key_saved' | 'pro_check' | 'api_call';
 

@@ -6,10 +6,10 @@
 // the OS. It is what Activity Monitor, `proc_pidpath()`, and Task Manager show.
 //
 // STEALTH REVERTED (was per-platform disguise through 2.9.x): the app presents
-// as the brand, "Natively", on both platforms. Until the revert these were real
+// as the brand, "Talkloom", on both platforms. Until the revert these were real
 // system-process aliases — `corespeechd` (macOS CoreSpeech daemon) and `audiodg`
 // (Windows Audio Device Graph) — so the executable basename would not read as
-// "Natively" to a proctoring scanner. That trade is no longer wanted, so the
+// the brand to a proctoring scanner. That trade is no longer wanted, so the
 // identity is the brand again. The per-platform SHAPE is kept (a plain two-key
 // map every consumer already requires) so re-introducing a platform-specific
 // name later is a one-line change here, not a code change in every consumer.
@@ -24,6 +24,7 @@
 //   - scripts/ad-hoc-sign.js reads `.darwin` to re-assert the helper plist names.
 //   - electron/utils/migrateUserData.ts moves the 2.9.x disguise profile folder
 //     (corespeechd/audiodg) back to "Natively" on first launch of a reverted build.
+//     That folder keeps the old name on purpose: existing meetings and keys live there.
 //
 // NOTE: the bundle id (package.json build.appId, "com.apple.corespeechd") is
 // deliberately LEFT as the 2.9.2 value. It is signature-/Keychain-/auto-update-
@@ -36,9 +37,11 @@
 //     invokes electron-builder directly, so the committed value IS the release
 //     identity) and  "build" → "win" → "executableName".
 //   - package.json  →  "build" → "mac" → "extendInfo": CFBundleDisplayName =
-//     "Natively" and the NS*UsageDescription strings ("Natively needs …").
+//     "Talkloom" and the NS*UsageDescription strings ("Talkloom needs …").
+//   - electron/audio/AppleSpeechSTT.ts and whisper/parakeet/aneBackend.ts, which
+//     spell the helper names out ("<darwin>-asr", "<darwin>-parakeet").
 // ────────────────────────────────────────────────────────────────────────────
 module.exports = {
-  darwin: 'Natively',
-  win32: 'Natively',
+  darwin: 'Talkloom',
+  win32: 'Talkloom',
 };

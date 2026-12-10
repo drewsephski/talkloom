@@ -23,7 +23,7 @@ export const CONNECTORS_PRO_MESSAGE = 'Connectors are part of Natively Pro. Upgr
 export const PRO_REQUIRED: OutputResult = Object.freeze({ ok: false, kind: 'pro_required', message: CONNECTORS_PRO_MESSAGE }) as OutputResult;
 
 /** The answer the MCP server and the local API give a client while connectors are locked. */
-export const CONNECTORS_PRO_HTTP = Object.freeze({ status: 403, code: 'pro_required', message: 'Natively Pro is required to read meetings through this server. Upgrade in Natively, Settings, Plans & Billing.' });
+export const CONNECTORS_PRO_HTTP = Object.freeze({ status: 403, code: 'pro_required', message: 'Natively Pro is required to read meetings through this server. Upgrade in Talkloom, Settings, Plans & Billing.' });
 
 /** Is this a refusal for want of Pro? Used by the renderer and tests alike. */
 export function isProRequired(res: unknown): boolean {

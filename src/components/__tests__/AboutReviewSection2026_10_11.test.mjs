@@ -228,8 +228,8 @@ describe('Review card: the fine print on the name step is one line', () => {
 describe('About: the Reviews section is translated', () => {
     const STRINGS = [
         'Reviews',
-        'Tell us how Natively is working for you.',
-        'Rate Natively',
+        'Tell us how Talkloom is working for you.',
+        'Rate Talkloom',
         'A star rating and a few words, if you like.',
         'This install has already sent a review. Thank you.',
         'Write a review',

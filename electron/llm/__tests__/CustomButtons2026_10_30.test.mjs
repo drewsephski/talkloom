@@ -128,7 +128,7 @@ describe('the press: the contract is the action, the mode and core rules around 
 });
 
 describe('the save: a model rewrites the lines into the built-in style', () => {
-  test('the rewrite is shown Natively\'s own button contracts as the style, and never the meeting', () => {
+  test('the rewrite is shown Talkloom\'s own button contracts as the style, and never the meeting', () => {
     const system = cb.customButtonCompileSystemPrompt();
     for (const name of ['recap', 'define', 'sound_smart', 'clarify']) assert.match(system, new RegExp(`<example name="${name}">`));
     assert.match(system, /Give the user one thing they could say next/, 'Sound smart\'s real contract');
@@ -148,7 +148,7 @@ describe('the save: a model rewrites the lines into the built-in style', () => {
     const seen = [];
     await cb.compileCustomButtonInstruction('Rephrase', DESCRIPTION, async (system, user) => { seen.push({ system, user }); return 'Rewrite what the user just said so it sounds sharper, in two sentences.'; });
     assert.equal(seen.length, 1);
-    assert.match(seen[0].system, /You write the instruction for one button in Natively/);
+    assert.match(seen[0].system, /You write the instruction for one button in Talkloom/);
     assert.match(seen[0].user, /What it does: rewrite what I just said/);
   });
 

@@ -57,9 +57,9 @@ export function customButtonCompileSystemPrompt(): string {
     const examples = STYLE_EXAMPLES
         .map((action) => `<example name="${action}">\n${v2ActionContractText(action)}\n</example>`)
         .join('\n');
-    return `You write the instruction for one button in Natively, a live conversation assistant. The user pressed nothing yet: they are describing a button they want on their meeting overlay, and you turn their description into the instruction the button will run with, written exactly like Natively's own buttons.
+    return `You write the instruction for one button in Talkloom, a live conversation assistant. The user pressed nothing yet: they are describing a button they want on their meeting overlay, and you turn their description into the instruction the button will run with, written exactly like Talkloom's own buttons.
 
-Here are Natively's own button instructions. Match their style:
+Here are Talkloom's own button instructions. Match their style:
 ${examples}
 
 How these are written:

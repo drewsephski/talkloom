@@ -11715,8 +11715,8 @@ Provide only the answer, nothing else.`;
       sttUserStatus === 'failed' || sttUserStatus === 'reconnecting' ? sttUserError : '',
       sttInterviewerStatus === 'failed' || sttInterviewerStatus === 'reconnecting' ? sttInterviewerError : '',
     ]);
-    if (cause === 'secure-connection') return t('Antivirus HTTPS scanning or a network filter is intercepting the connection. Allow Natively in your antivirus, or turn off its HTTPS scanning for Natively.');
-    if (cause === 'unreachable') return t('Natively cannot reach the transcription service. Check your internet connection, and allow Natively in your firewall and antivirus.');
+    if (cause === 'secure-connection') return t('Antivirus HTTPS scanning or a network filter is intercepting the connection. Allow Talkloom in your antivirus, or turn off its HTTPS scanning for Talkloom.');
+    if (cause === 'unreachable') return t('Talkloom cannot reach the transcription service. Check your internet connection, and allow Talkloom in your firewall and antivirus.');
     return null;
   })();
   // An on-device model has no key and no provider to check (issue #707: a
@@ -12272,7 +12272,7 @@ Provide only the answer, nothing else.`;
                                   : t('Open macOS Screen Recording privacy settings')
                                 : warningAction.type === 'mic-privacy'
                                 ? t('Open Windows microphone privacy settings')
-                                : t('Open Natively audio settings')
+                                : t('Open Talkloom audio settings')
                             }
                           >
                             {deepLinkUrl
@@ -12468,8 +12468,8 @@ Provide only the answer, nothing else.`;
                   icon={<MonitorOff strokeWidth={2.2} />}
                   title={mirrorNotice === 'shown-while-mirrored' ? t('Your screen is mirrored') : t('Hidden while your screen was mirrored')}
                   message={mirrorNotice === 'shown-while-mirrored'
-                    ? `${t('Natively is showing on the other display too. To hide it, press')} ${(shortcuts.toggleVisibility ?? []).join(isMac ? '' : '+')}.`
-                    : t('A mirrored display shows everything on your screen, so Natively stayed off both. To keep it on your own screen while you present, extend your desktop instead.')}
+                    ? `${t('Talkloom is showing on the other display too. To hide it, press')} ${(shortcuts.toggleVisibility ?? []).join(isMac ? '' : '+')}.`
+                    : t('A mirrored display shows everything on your screen, so Talkloom stayed off both. To keep it on your own screen while you present, extend your desktop instead.')}
                   onDismiss={() => setMirrorNotice(null)}
                   dismissLabel={t('Dismiss')}
                 />
@@ -12634,7 +12634,7 @@ Provide only the answer, nothing else.`;
                     the existing key, which has shipped ja/ru translations.
                   */
                   title={t('Accessibility Access Needed')}
-                  message={t('Stealth typing needs Accessibility access. Grant it in System Settings, then restart Natively.')}
+                  message={t('Stealth typing needs Accessibility access. Grant it in System Settings, then restart Talkloom.')}
                   onDismiss={() => setStealthPermissionMissing(false)}
                   dismissLabel={t('Dismiss')}
                   dismissButtonProps={{ 'data-stealth-ignore': 'true' }}
@@ -12684,7 +12684,7 @@ Provide only the answer, nothing else.`;
                   className="mx-4"
                   data-stealth-ignore="true"
                   title={t('Stealth Typing Blocked')}
-                  message={t('Windows did not let Natively capture typing. This is usually security software blocking the keyboard hook. Allow Natively there, then try again.')}
+                  message={t('Windows did not let Talkloom capture typing. This is usually security software blocking the keyboard hook. Allow Talkloom there, then try again.')}
                   onDismiss={() => setStealthPermissionMissing(false)}
                   dismissLabel={t('Dismiss')}
                   dismissButtonProps={{ 'data-stealth-ignore': 'true' }}

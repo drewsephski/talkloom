@@ -4,7 +4,7 @@ import FluidAudio
 
 // Parakeet TDT on the Apple Neural Engine, for Natively's local STT worker.
 //
-//   Natively-parakeet --model-dir <dir> --version v2|v3
+//   Talkloom-parakeet --model-dir <dir> --version v2|v3
 //
 // <dir> holds the CoreML bundles Natively downloaded (see
 // electron/audio/whisper/parakeet/downloadFiles.ts). This process never

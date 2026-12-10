@@ -5,9 +5,9 @@ import {
     animationTime, cameraAt, cellTimes, churnClock, easeOut, hash, prog, smoothstep,
 } from './splashTimeline';
 
-// The Natively mark: brand/natively-mark-*.svg, the same path as NativelyLogoMark.tsx.
-const MARK_D = 'M512 106 A406 406 0 1 1 512 918 A406 406 0 1 1 512 106 Z M512 174 A338 338 0 1 0 512 850 A338 338 0 1 0 512 174 Z M288 192.77 H356 V831.23 H288 Z M668 192.77 H736 V831.23 H668 Z M271.30 207 L352.62 207 L752.70 817 L671.38 817 Z';
-const MARK_ORIGIN = 106, MARK_BOX = 812;
+// The Talkloom mark: brand/talkloom-mark-*.svg, the same path as TalkloomLogoMark.tsx.
+const MARK_D = 'M153.7 546.89 A380 380 0 1 1 387.65 846.33 C320 862 262 878 206 876 C178 875 168 848 184 826 C206 794 166 636 153.7 546.89 Z M341 276 A37 37 0 0 0 341 350 H475 A37 37 0 0 0 475 276 Z M341 394 A37 37 0 0 0 341 468 H475 A37 37 0 0 0 475 394 Z M556 305 V439 A37 37 0 0 0 630 439 V305 A37 37 0 0 0 556 305 Z M674 305 V439 A37 37 0 0 0 748 439 V305 A37 37 0 0 0 674 305 Z M312 549 V683 A37 37 0 0 0 386 683 V549 A37 37 0 0 0 312 549 Z M430 549 V683 A37 37 0 0 0 504 683 V549 A37 37 0 0 0 430 549 Z M585 520 A37 37 0 0 0 585 594 H719 A37 37 0 0 0 719 520 Z M585 638 A37 37 0 0 0 585 712 H719 A37 37 0 0 0 719 638 Z';
+const MARK_X = 148, MARK_Y = 113, MARK_BOX = 764; // the mark's own viewBox
 const MARK_PX = 96;
 
 // ui-monospace is SF Mono on macOS; Windows has neither it nor Menlo and lands on Consolas.
@@ -66,7 +66,7 @@ function markMask(F: number, cx: number, cy: number) {
     c.fillStyle = '#fff';
     c.translate(cx - F / 2 - x0, cy - F / 2 - y0);
     c.scale(F / MARK_BOX, F / MARK_BOX);
-    c.translate(-MARK_ORIGIN, -MARK_ORIGIN);
+    c.translate(-MARK_X, -MARK_Y);
     c.fill(new Path2D(MARK_D));
     const d = c.getImageData(0, 0, size, size).data, a = new Float32Array(size * size);
     for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] / 255;

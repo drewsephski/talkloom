@@ -80,8 +80,8 @@ export class MeetingSummarySchemaValidator {
 // and a typed line "Me (typed)"; a prefix match would also catch real people
 // and teams ("Ai Tanaka", "AI team", "Natively team") and delete their
 // decisions and action items from any chunk that happened to hold a chat line.
-const ASSISTANT_SPEAKER_NAME_RE = /^(assistant|the assistant|ai assistant|natively)$/i;
-const CHAT_ONLY_PERSON_RE = /^(assistant|the assistant|ai assistant|natively|me \(typed\))$/i;
+const ASSISTANT_SPEAKER_NAME_RE = /^(assistant|the assistant|ai assistant|talkloom|natively)$/i;
+const CHAT_ONLY_PERSON_RE = /^(assistant|the assistant|ai assistant|talkloom|natively|me \(typed\))$/i;
 
 function citesOnlyTheAssistant(item: { evidence?: Array<{ speakerName?: string }> } | null | undefined): boolean {
   const evidence = Array.isArray(item?.evidence) ? item!.evidence! : [];

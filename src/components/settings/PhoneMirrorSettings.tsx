@@ -8,9 +8,9 @@ import type { BrowserContextSettings, PhoneMirrorInfo } from '../../types/electr
 import { LiquidGlassBadge } from '../../ui-components/LiquidGlassBadge';
 import { LiquidGlassButton } from '../../ui-components/LiquidGlassButton';
 import { isMac } from '../../utils/platformUtils';
-// The real Natively mark (icon.png in the text colour), as Setup & Help's
-// Natively API row draws it — not the hand-drawn NativelyLogoMark approximation.
-import { NativelyGlyph } from './help/HelpGraphics';
+// The Natively mark, not the app's own: the companion extension is published
+// under that name and icon, so the row has to match what the store shows.
+import { NativelyLogoMark } from '../NativelyLogoMark';
 import { Disclosure, DisclosureChevron } from '../ui/AccordionSection';
 import { SettingsToggle } from './SettingsToggle';
 import { copyText } from '../../lib/copyText';
@@ -1234,17 +1234,17 @@ export const PhoneMirrorSettings: React.FC = () => {
         {/* ── Browser Extension: talks to the same local server, so it needs
             Phone Mirror running before it can pair. ── */}
         <section>
-          <SectionHeading title={t('Browser Extension')} subtitle={t("Send the page you're reading to Natively.")} />
+          <SectionHeading title={t('Browser Extension')} subtitle={t("Send the page you're reading to Talkloom.")} />
 
           <CompanionRow
-            icon={<NativelyGlyph size={20} />}
+            icon={<NativelyLogoMark size={20} className="text-text-primary opacity-90" />}
             title="Natively Companion"
             badge={extBadge}
             descriptionKey={shownRunning ? 'ext-on' : 'ext-off'}
             description={
               shownRunning ? (
                 <>
-                  {t('Sends your active tab to Natively.')}{' '}
+                  {t('Sends your active tab to Talkloom.')}{' '}
                   <kbd className="px-1.5 py-0.5 rounded bg-bg-input border border-border-subtle font-mono text-[10px] text-text-primary">
                     {isMac ? '⌘' : 'Ctrl'}+Y
                   </kbd>{' '}

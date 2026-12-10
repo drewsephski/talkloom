@@ -3,6 +3,7 @@ import { useT } from '../i18n';
 import { ToggleLeft, ToggleRight, Search, Calendar, Globe, Clock, ChevronRight, LayoutGrid, RefreshCw, Eye, EyeOff, Ghost, MonitorOff, Plus, Mail, Link as LinkIcon, ChevronDown, Bell, DownloadCloud, CheckCircle, AlertCircle, User, Sparkles, ArrowUpRight } from 'lucide-react';
 import { ProfileIntelligenceIcon } from './ProfileIntelligenceIcon';
 import { NativelyWordmark } from './NativelyWordmark';
+import { TalkloomLogoMark } from './TalkloomLogoMark';
 import mainui from "../UI_comp/mainui.png";
 import UpcomingCalendarCard from './ui/UpcomingCalendarCard';
 import AssistToday from './assist/AssistToday';
@@ -1212,20 +1213,9 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
                                                             transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }}
                                                             className="flex items-center gap-3"
                                                         >
-                                                            {/* The brand mark (brand/natively-mark-white.svg) drawn
-                                                                inline: its ring and strokes are heavier than icon.png's,
-                                                                which read thin at 18px on this button. Strokes are 80
-                                                                units here (the mark file has 75), a touch heavier again
-                                                                at this size. icon.png stays as it is for the other
-                                                                screens that use it. */}
-                                                            <svg
-                                                                viewBox="106 106 812 812" aria-hidden
-                                                                className="w-[18px] h-[18px] shrink-0 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.1)] opacity-90"
-                                                            >
-                                                                <path fill="currentColor" d="M512 106 A406 406 0 1 1 512 918 A406 406 0 1 1 512 106 Z M512 186 A326 326 0 1 0 512 838 A326 326 0 1 0 512 186 Z M288 194.91 H368 V829.09 H288 Z M656 194.91 H736 V829.09 H656 Z M266.76 211 L362.43 211 L757.24 813 L661.57 813 Z" />
-                                                            </svg>
+                                                            <TalkloomLogoMark className="shrink-0 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.1)] opacity-90" />
                                                             <span className="drop-shadow-[0_1px_1px_rgba(0,0,0,0.1)] text-[20px] leading-none">
-                                                                {t('Start Natively')}
+                                                                {t('Start Talkloom')}
                                                             </span>
                                                         </motion.div>
                                                     )}
@@ -1399,8 +1389,8 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
                             <span className="text-[11px] text-text-tertiary font-medium leading-none tracking-wide">
                                 {/* One short line, as "Synced with calendar": the toast keeps the
                                     size of the app's other corner toasts (340px at most). */}
-                                {notification === 'shown-while-mirrored' ? `${(shortcuts.toggleVisibility ?? []).join(isMac ? '' : '+')} ${t('hides Natively')}`
-                                    : notification === 'shown-after-mirror' ? t('Natively was hidden')
+                                {notification === 'shown-while-mirrored' ? `${(shortcuts.toggleVisibility ?? []).join(isMac ? '' : '+')} ${t('hides Talkloom')}`
+                                    : notification === 'shown-after-mirror' ? t('Talkloom was hidden')
                                     : t('Synced with calendar')}
                             </span>
                         </div>

@@ -299,7 +299,7 @@ export function explainAgentRouterError(err: unknown, wireModel?: string): strin
 
     if (/unauthori[sz]ed[_ ]client/i.test(text)) {
         return 'AgentRouter refused the request as coming from an unrecognised app. It only serves the coding tools '
-            + 'on its own list and may have changed that list. Update Natively, or pick another provider.';
+            + 'on its own list and may have changed that list. Update Talkloom, or pick another provider.';
     }
     if (/无效的令牌|未提供令牌/.test(text) || status === 401) {
         return 'AgentRouter rejected the API key. Check it in Settings > AI Providers > AgentRouter.';

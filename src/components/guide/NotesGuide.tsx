@@ -111,7 +111,7 @@ export function useNotesGuide({ off = false }: { off?: boolean } = {}): NotesGui
     node = pill('recipe', tr('Try a recipe.'), tr('Recipes are ready-made asks. Pick one, or type / to see them all.'));
   } else if (step === 'stop2') {
     // It names the button: the ✕ at the top closes the window, not the meeting.
-    node = pill('stop2', tr('Stop the meeting when you’re ready.'), tr('Press the stop button ■ in the bar at the bottom. Natively writes up your notes.'));
+    node = pill('stop2', tr('Stop the meeting when you’re ready.'), tr('Press the stop button ■ in the bar at the bottom. Talkloom writes up your notes.'));
   }
   return { node, live, onTyped, onAskOpened, onRecipeRun };
 }

@@ -115,7 +115,7 @@ export function reviewNoteRequired(rating: number): boolean {
 
 /** The note box's question for a rating. Short enough for three rows. */
 export function reviewNotePrompt(rating: number): string {
-    if (rating >= 5) return "What do you use Natively for most?"
+    if (rating >= 5) return "What do you use Talkloom for most?"
     if (rating === 4) return "What would make it a 5? A line is needed to send."
     return "What went wrong? A line is needed to send."
 }
@@ -132,7 +132,7 @@ export function reviewNotePrompt(rating: number): string {
 const ERROR_COPY: Record<string, string> = {
     rate_limited_key: "Too many attempts just now. Try again in a minute.",
     rate_limited: "Too many attempts just now. Try again in a minute.",
-    hardware_id_required: "Couldn't identify this install. Restart Natively and try again.",
+    hardware_id_required: "Couldn't identify this install. Restart Talkloom and try again.",
     rating_required_1_to_5: "Pick a rating from one to five stars.",
     review_text_required_below_5: "Tell us what would make it better, then send.",
     review_text_too_long: "That note is over the 300-character limit.",
@@ -142,7 +142,7 @@ const ERROR_COPY: Record<string, string> = {
     invalid_review_id: "Something went wrong saving your name. Your rating was still recorded.",
     no_db: "Our end is having trouble. Your rating wasn't saved — try again shortly.",
     network_error: "No connection. Check your network and try again.",
-    no_api: "Natively isn't ready yet. Try again in a moment.",
+    no_api: "Talkloom isn't ready yet. Try again in a moment.",
 }
 
 /** Resolve an API error code to user-facing copy. */
@@ -640,7 +640,7 @@ const StepReview: React.FC<StepReviewProps> = ({
             <section className="review-column">
                 <span className="review-eyebrow">Review · 1 of 3</span>
                 <h2 id="review-modal-title-review" className="review-headline">
-                    How is Natively<br />treating you?
+                    How is Talkloom<br />treating you?
                 </h2>
                 {/* The standfirst's first line sets the width of the stars and
                     the note under it, so the three share a right edge. */}
@@ -891,7 +891,7 @@ const StepThanks: React.FC<{
     attributionSkipped: boolean
     reduced: boolean
 }> = ({ displayNamePublicly, name, attributionSkipped, reduced }) => {
-    const byline = displayNamePublicly && name.trim() ? name.trim() : "Anonymous Natively user"
+    const byline = displayNamePublicly && name.trim() ? name.trim() : "Anonymous Talkloom user"
     // Staggered so the eye lands seal → headline → byline in one beat.
     const step = (i: number) => ({
         initial: reduced ? { opacity: 0 } : { opacity: 0, transform: "translateY(7px)" },

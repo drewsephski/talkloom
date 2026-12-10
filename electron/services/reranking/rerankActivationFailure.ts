@@ -22,7 +22,7 @@ export function describeRerankActivationFailure(lastFailure: string | null | und
   // ERR_MODULE_NOT_FOUND / MODULE_NOT_FOUND: part of the local runtime is not in
   // this install. Not something the user's model file can cause or fix.
   if (/cannot find (package|module)|ERR_MODULE_NOT_FOUND|MODULE_NOT_FOUND/i.test(reason)) {
-    return 'the local model runtime could not start because part of it is missing from this install. Reinstalling or updating Natively should fix it';
+    return 'the local model runtime could not start because part of it is missing from this install. Reinstalling or updating Talkloom should fix it';
   }
   if (/timed out/i.test(reason)) {
     return 'the model did not answer in time. It may still be loading, so try again in a moment';

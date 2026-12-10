@@ -399,7 +399,7 @@ export const RERANKER_MODEL_CATALOG: LocalRerankerModel[] = [
       requiresAcknowledgement: true,
     },
     params: '0.6B · Q4_K_M',
-    note: 'MRR 0.9514 — the best local reranker measured, and the only one that moved no result down. Listwise, built on Qwen3-0.6B: Natively scores it directly using the projector that downloads alongside the weights. Non-commercial licence.',
+    note: 'MRR 0.9514 — the best local reranker measured, and the only one that moved no result down. Listwise, built on Qwen3-0.6B: Talkloom scores it directly using the projector that downloads alongside the weights. Non-commercial licence.',
   },
   {
     id: 'qwen3-reranker-0.6b-q4km',

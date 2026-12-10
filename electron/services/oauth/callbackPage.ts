@@ -41,7 +41,7 @@ export interface OAuthCallbackPage {
 }
 
 const PROVIDERS: Record<OAuthCallbackProvider, { name: string; account: string; detail: string }> = {
-  codex: { name: 'ChatGPT', account: 'ChatGPT', detail: 'Codex models in Natively' },
+  codex: { name: 'ChatGPT', account: 'ChatGPT', detail: 'Codex models in Talkloom' },
   antigravity: { name: 'Antigravity', account: 'Google', detail: 'Google account' },
   calendar: { name: 'Google Calendar', account: 'Google', detail: 'Google account' },
   'outlook-calendar': { name: 'Outlook Calendar', account: 'Microsoft', detail: 'Microsoft account' },
@@ -114,32 +114,32 @@ function copyFor(provider: OAuthCallbackProvider, outcome: OAuthCallbackOutcome)
   const p = PROVIDERS[provider];
   if (outcome.kind === 'error') {
     return {
-      title: 'Couldn’t sign in · Natively',
+      title: 'Couldn’t sign in · Talkloom',
       headline: 'Couldn’t sign in',
-      sub: 'Nothing was connected. Try again from Natively.',
+      sub: 'Nothing was connected. Try again from Talkloom.',
       status: 'Not connected',
       reason: outcome.reason?.trim() || 'The sign-in response was incomplete.',
     };
   }
   if (outcome.kind === 'connected') {
     return {
-      title: `${p.name} connected · Natively`,
+      title: `${p.name} connected · Talkloom`,
       headline: `${p.name} connected`,
       sub: provider === 'calendar' || provider === 'outlook-calendar'
-        ? 'Your upcoming meetings will show up in Natively.'
+        ? 'Your upcoming meetings will show up in Talkloom.'
         : provider === 'gmail'
           ? 'Follow-ups and meeting briefs can now use Gmail. Nothing is sent until you press Send.'
         : CONNECTORS.includes(provider)
           ? `Meeting notes can now go to ${p.name}. Nothing is sent until you press Send.`
-          : `Natively can now use your ${p.account} account.`,
+          : `Talkloom can now use your ${p.account} account.`,
       status: 'Connected',
       reason: null,
     };
   }
   return {
-    title: `Signed in to ${p.account} · Natively`,
+    title: `Signed in to ${p.account} · Talkloom`,
     headline: `Signed in to ${p.account}`,
-    sub: 'Natively is finishing setup. Head back to the app.',
+    sub: 'Talkloom is finishing setup. Head back to the app.',
     status: 'Signed in',
     reason: null,
   };
@@ -281,7 +281,7 @@ export function renderOAuthCallbackPage(
   // The browser runs on the machine that answered, so the server's platform
   // is the reader's platform.
   const closeKeys = platform === 'darwin' ? '⌘W' : 'Ctrl+W';
-  const details = `Natively sign-in: ${p.name}\nReason: ${copy.reason ?? ''}`;
+  const details = `Talkloom sign-in: ${p.name}\nReason: ${copy.reason ?? ''}`;
   const extra = copy.reason
     ? `<div class="reason reveal">${escapeHtml(copy.reason)}</div>`
     : '';
@@ -304,7 +304,7 @@ export function renderOAuthCallbackPage(
 <div class="aura" aria-hidden="true"></div>
 <main class="card" role="status">
   <div class="icons">
-    <img class="app-icon" src="${NATIVELY_APP_ICON_DATA_URI}" alt="Natively" width="76" height="76">
+    <img class="app-icon" src="${NATIVELY_APP_ICON_DATA_URI}" alt="Talkloom" width="76" height="76">
     <span class="badge ${mark.tile}">${mark.svg}</span>
   </div>
   <div class="copy">

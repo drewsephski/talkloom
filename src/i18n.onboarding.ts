@@ -17,14 +17,14 @@ type Row = readonly [ru: string, zh: string, ja: string, es: string];
 
 const ROWS: Record<string, Row> = {
   // ── Welcome ──
-  'Welcome to Natively': ['Добро пожаловать в Natively', '欢迎使用 Natively', 'Natively へようこそ', 'Te damos la bienvenida a Natively'],
+  'Welcome to Talkloom': ['Добро пожаловать в Talkloom', '欢迎使用 Talkloom', 'Talkloom へようこそ', 'Te damos la bienvenida a Talkloom'],
   'Real-time help,': ['Помощь в реальном времени,', '实时协助，', 'リアルタイムのサポートを、', 'Ayuda en tiempo real,'],
   'in every meeting.': ['на каждой встрече.', '尽在每场会议。', 'すべての会議で。', 'en cada reunión.'],
-  'Natively listens along, answers the question in front of you, and can stay hidden from screen sharing.': [
-    'Natively слушает разговор, отвечает на заданный вам вопрос и может оставаться скрытым при демонстрации экрана.',
-    'Natively 全程聆听，回答摆在你面前的问题，并且可以在屏幕共享时保持隐藏。',
-    'Natively は会話を聞き取り、目の前の質問に答え、画面共有中は表示されないようにもできます。',
-    'Natively escucha la conversación, responde la pregunta que tienes delante y puede permanecer oculto al compartir pantalla.',
+  'Talkloom listens along, answers the question in front of you, and can stay hidden from screen sharing.': [
+    'Talkloom слушает разговор, отвечает на заданный вам вопрос и может оставаться скрытым при демонстрации экрана.',
+    'Talkloom 全程聆听，回答摆在你面前的问题，并且可以在屏幕共享时保持隐藏。',
+    'Talkloom は会話を聞き取り、目の前の質問に答え、画面共有中は表示されないようにもできます。',
+    'Talkloom escucha la conversación, responde la pregunta que tienes delante y puede permanecer oculto al compartir pantalla.',
   ],
   'Get started': ['Начать', '开始使用', '始める', 'Empezar'],
   // The clock starts with the first meeting and runs for 30 minutes, across
@@ -47,7 +47,7 @@ const ROWS: Record<string, Row> = {
 
   // ── Tour ──
   'Step {n} of {total}': ['Шаг {n} из {total}', '第 {n} 步，共 {total} 步', 'ステップ {n} / {total}', 'Paso {n} de {total}'],
-  'Show or hide Natively': ['Показать или скрыть Natively', '显示或隐藏 Natively', 'Natively を表示／非表示', 'Mostrar u ocultar Natively'],
+  'Show or hide Talkloom': ['Показать или скрыть Talkloom', '显示或隐藏 Talkloom', 'Talkloom を表示／非表示', 'Mostrar u ocultar Talkloom'],
   'Tap it again to bring the overlay back. Works from any app.': [
     'Нажмите ещё раз, чтобы вернуть оверлей. Работает из любого приложения.',
     '再按一次即可让悬浮窗重新出现，在任何应用中都有效。',
@@ -55,18 +55,18 @@ const ROWS: Record<string, Row> = {
     'Púlsalo de nuevo para recuperar el overlay. Funciona desde cualquier app.',
   ],
   'Get the answer': ['Получите ответ', '获取答案', '答えを得る', 'Obtén la respuesta'],
-  'Natively answers the question you were just asked.': [
-    'Natively отвечает на вопрос, который вам только что задали.',
-    'Natively 会回答刚刚向你提出的问题。',
-    'Natively が、たった今聞かれた質問に答えます。',
-    'Natively responde a la pregunta que acaban de hacerte.',
+  'Talkloom answers the question you were just asked.': [
+    'Talkloom отвечает на вопрос, который вам только что задали.',
+    'Talkloom 会回答刚刚向你提出的问题。',
+    'Talkloom が、たった今聞かれた質問に答えます。',
+    'Talkloom responde a la pregunta que acaban de hacerte.',
   ],
   'Show it your screen': ['Покажите ему свой экран', '让它看到你的屏幕', '画面を見せる', 'Muéstrale tu pantalla'],
-  'Takes a screenshot so Natively can read what you see.': [
-    'Делает снимок экрана, чтобы Natively видел то же, что и вы.',
-    '截取屏幕，让 Natively 看到你所看到的内容。',
-    'スクリーンショットを撮り、あなたが見ているものを Natively が読み取れるようにします。',
-    'Hace una captura para que Natively lea lo que ves.',
+  'Takes a screenshot so Talkloom can read what you see.': [
+    'Делает снимок экрана, чтобы Talkloom видел то же, что и вы.',
+    '截取屏幕，让 Talkloom 看到你所看到的内容。',
+    'スクリーンショットを撮り、あなたが見ているものを Talkloom が読み取れるようにします。',
+    'Hace una captura para que Talkloom lea lo que ves.',
   ],
   'Try {keys}': ['Попробовать {keys}', '试试 {keys}', '{keys} を試す', 'Probar {keys}'],
   'That’s it. Watch the overlay on the right.': [
@@ -83,7 +83,7 @@ const ROWS: Record<string, Row> = {
   ],
   'Skip': ['Пропустить', '跳过', 'スキップ', 'Omitir'],
   'Next': ['Далее', '下一步', '次へ', 'Siguiente'],
-  'Start using Natively': ['Начать пользоваться Natively', '开始使用 Natively', 'Natively を使い始める', 'Empezar a usar Natively'],
+  'Start using Talkloom': ['Начать пользоваться Talkloom', '开始使用 Talkloom', 'Talkloom を使い始める', 'Empezar a usar Talkloom'],
 
   // ── The call and the overlay beside it ──
   'Overlay hidden. Press {keys} to bring it back.': [
@@ -139,7 +139,7 @@ const ROWS: Record<string, Row> = {
   // The film's autoplay was blocked: nothing heard 8 s in (OverlayGuide).
   'No sound yet? Press play on the Natively demo in your browser.': ['Звука пока нет? Нажмите «Воспроизвести» в демо Natively в браузере.', '还没有声音？请在浏览器中播放 Natively 演示。', 'まだ音が聞こえませんか？ブラウザで Natively のデモを再生してください。', '¿Aún sin sonido? Pulsa reproducir en la demo de Natively en tu navegador.'],
   'Open the demo': ['Открыть демо', '打开演示', 'デモを開く', 'Abrir la demo'],
-  'Press the stop button ■ in the bar at the bottom. Natively writes up your notes.': ['Нажмите кнопку остановки ■ в панели внизу. Natively составит заметки.', '点击底部栏中的停止按钮 ■。Natively 会整理好你的笔记。', '下のバーにある停止ボタン ■ を押してください。Natively がノートをまとめます。', 'Pulsa el botón de parar ■ en la barra de abajo. Natively redacta tus notas.'],
+  'Press the stop button ■ in the bar at the bottom. Talkloom writes up your notes.': ['Нажмите кнопку остановки ■ в панели внизу. Talkloom составит заметки.', '点击底部栏中的停止按钮 ■。Talkloom 会整理好你的笔记。', '下のバーにある停止ボタン ■ を押してください。Talkloom がノートをまとめます。', 'Pulsa el botón de parar ■ en la barra de abajo. Talkloom redacta tus notas.'],
   'Stop unlocks in {n} s': ['Остановить можно через {n} с', '{n} 秒后可停止', '{n} 秒後に停止できます', 'Podrás detener en {n} s'],
   'Waiting for you': ['Ждём вас', '等你操作', '操作を待っています', 'Esperándote'],
   'Skip guide': ['Пропустить гид', '跳过引导', 'ガイドをスキップ', 'Saltar guía'],
@@ -147,10 +147,10 @@ const ROWS: Record<string, Row> = {
   'Done': ['Готово', '完成', '完了', 'Hecho'],
   'What to answer': ['Что ответить', '如何回答', '何と答えるか', 'Qué responder'],
   'They just asked you something.': ['Вам только что задали вопрос.', '对方刚刚问了你一个问题。', '今、質問されました。', 'Te acaban de preguntar algo.'],
-  'Press the keys. Natively writes your reply from the conversation.': ['Нажмите клавиши. Natively напишет ответ по ходу разговора.', '按下快捷键。Natively 会根据对话为你写出回答。', 'キーを押すと、Natively が会話から返答を作成します。', 'Pulsa las teclas. Natively escribe tu respuesta a partir de la conversación.'],
+  'Press the keys. Talkloom writes your reply from the conversation.': ['Нажмите клавиши. Talkloom напишет ответ по ходу разговора.', '按下快捷键。Talkloom 会根据对话为你写出回答。', 'キーを押すと、Talkloom が会話から返答を作成します。', 'Pulsa las teclas. Talkloom escribe tu respuesta a partir de la conversación.'],
   'Not on a call? Play any interview video, or ask a question out loud.': ['Не на звонке? Включите любое видео с собеседованием или задайте вопрос вслух.', '不在通话中？播放任意面试视频，或大声提一个问题。', '通話中ではありませんか？面接の動画を再生するか、声に出して質問してください。', '¿No estás en una llamada? Reproduce cualquier vídeo de entrevista o haz una pregunta en voz alta.'],
   'Screenshots': ['Скриншоты', 'Screenshots', 'スクリーンショット', 'Screenshots'],
-  'Show Natively your screen.': ['Покажите Natively свой экран.', '让 Natively 看到你的屏幕。', 'Natively に画面を見せましょう。', 'Muéstrale tu pantalla a Natively.'],
+  'Show Talkloom your screen.': ['Покажите Talkloom свой экран.', '让 Talkloom 看到你的屏幕。', 'Talkloom に画面を見せましょう。', 'Muéstrale tu pantalla a Talkloom.'],
   'Whole screen': ['Весь экран', '整个屏幕', '画面全体', 'Pantalla completa'],
   'Drag an area': ['Выделить область', '拖选区域', '範囲をドラッグ', 'Arrastra un área'],
   'Notepad': ['Блокнот', '记事本', 'メモ帳', 'Bloc de notas'],
@@ -158,7 +158,7 @@ const ROWS: Record<string, Row> = {
   'Answers, screenshots and chat show up here, over your call.': ['Ответы, скриншоты и чат появляются здесь, поверх звонка.', '回答、截图和聊天都会显示在这里，悬浮在通话之上。', '回答、スクリーンショット、チャットは通話の上のここに表示されます。', 'Las respuestas, las capturas y el chat aparecen aquí, sobre tu llamada.'],
   'Now try the notepad.': ['Теперь попробуйте блокнот.', '现在试试记事本。', '次はノートパッドを試しましょう。', 'Ahora prueba el bloc de notas.'],
   'Pick Notepad. Your next meeting opens there: write while you talk, and Ask with recipes.': ['Выберите «Блокнот». Следующая встреча откроется там: пишите, пока говорите, и спрашивайте с рецептами.', '选择“记事本”。下一场会议会在那里打开：边聊边记，并用配方提问。', '「ノートパッド」を選んでください。次の会議はそこで開きます。話しながら書き、レシピで質問できます。', 'Elige Bloc de notas. Tu próxima reunión se abrirá ahí: escribe mientras hablas y pregunta con recetas.'],
-  'Start Natively again.': ['Снова запустите Natively.', '再次启动 Natively。', 'もう一度 Natively を開始しましょう。', 'Inicia Natively de nuevo.'],
+  'Start Talkloom again.': ['Снова запустите Talkloom.', '再次启动 Talkloom。', 'もう一度 Talkloom を開始しましょう。', 'Inicia Talkloom de nuevo.'],
   'This time your meeting opens in the notepad.': ['На этот раз встреча откроется в блокноте.', '这次会议会在记事本中打开。', '今回は会議がノートパッドで開きます。', 'Esta vez tu reunión se abre en el bloc de notas.'],
   'Ask about the meeting.': ['Спросите о встрече.', '询问这场会议。', '会議について質問しましょう。', 'Pregunta sobre la reunión.'],
   'Click Ask anything. It knows everything said so far.': ['Нажмите «Спросить что угодно». Он знает всё, что уже было сказано.', '点击“随便问”。它知道到目前为止说过的一切。', '「何でも質問」をクリック。ここまでの会話をすべて把握しています。', 'Haz clic en Pregunta lo que quieras. Sabe todo lo dicho hasta ahora.'],
@@ -166,12 +166,12 @@ const ROWS: Record<string, Row> = {
   'Recipes are ready-made asks. Pick one, or type / to see them all.': ['Рецепты — это готовые вопросы. Выберите один или введите /, чтобы увидеть все.', '配方是现成的提问。选一个，或输入 / 查看全部。', 'レシピは用意された質問です。1 つ選ぶか、/ を入力してすべて表示します。', 'Las recetas son preguntas listas. Elige una o escribe / para verlas todas.'],
   'Your notepad meeting, written up.': ['Ваша встреча в блокноте, оформлена.', '你的记事本会议，已整理好。', 'ノートパッドの会議をまとめました。', 'Tu reunión del bloc de notas, redactada.'],
   'Your notes, the summary and Ask’s answers are saved together. Find them any time on Home.': ['Ваши заметки, сводка и ответы «Спросить» сохранены вместе. Их всегда можно найти на главной.', '你的笔记、摘要和提问的回答都保存在一起。随时可在主页找到。', 'メモ、要約、質問への回答はまとめて保存されます。ホームでいつでも見られます。', 'Tus notas, el resumen y las respuestas de Pregunta se guardan juntos. Encuéntralos en Inicio cuando quieras.'],
-  'Press the stop button ■ in the bar at the top. Natively writes up your notes.': ['Нажмите кнопку остановки ■ на панели сверху. Natively оформит ваши заметки.', '按顶部栏中的停止按钮 ■。Natively 会整理好你的笔记。', '上のバーの停止ボタン ■ を押してください。Natively がメモをまとめます。', 'Pulsa el botón de detener ■ en la barra superior. Natively redacta tus notas.'],
+  'Press the stop button ■ in the bar at the top. Talkloom writes up your notes.': ['Нажмите кнопку остановки ■ на панели сверху. Talkloom оформит ваши заметки.', '按顶部栏中的停止按钮 ■。Talkloom 会整理好你的笔记。', '上のバーの停止ボタン ■ を押してください。Talkloom がメモをまとめます。', 'Pulsa el botón de detener ■ en la barra superior. Talkloom redacta tus notas.'],
   'Write while you talk.': ['Пишите, пока говорите.', '边聊边记。', '話しながら書きましょう。', 'Escribe mientras hablas.'],
   'Open notepad': ['Открыть блокнот', '打开记事本', 'メモ帳を開く', 'Abrir bloc de notas'],
   'Click “Write notes” at the top of the page and type a line.': ['Нажмите «Write notes» вверху страницы и напишите строку.', '点击页面顶部的“Write notes”，写下一行。', 'ページ上部の「Write notes」をクリックして、一行書いてください。', 'Haz clic en «Write notes» en la parte superior de la página y escribe una línea.'],
   'Stop the meeting when you’re ready.': ['Остановите встречу, когда будете готовы.', '准备好后结束会议。', '準備ができたら会議を終了してください。', 'Detén la reunión cuando quieras.'],
-  'Natively writes up your notes as soon as it stops.': ['Natively составит заметки сразу после остановки.', '会议一结束，Natively 就会整理好笔记。', '終了するとすぐに Natively がメモをまとめます。', 'Natively redacta tus notas en cuanto se detiene.'],
+  'Talkloom writes up your notes as soon as it stops.': ['Talkloom составит заметки сразу после остановки.', '会议一结束，Talkloom 就会整理好笔记。', '終了するとすぐに Talkloom がメモをまとめます。', 'Talkloom redacta tus notas en cuanto se detiene.'],
   'Meeting notes': ['Заметки о встрече', 'Meeting notes', '会議メモ', 'Meeting notes'],
   'Your meeting, written up.': ['Ваша встреча — в заметках.', '你的会议，已整理好。', '会議の内容をまとめました。', 'Tu reunión, por escrito.'],
   'The summary and the full transcript are saved here. Find them any time on Home.': ['Здесь сохранены сводка и полная расшифровка. Их всегда можно найти на главной.', '摘要和完整转录都保存在这里。随时可在主页找到。', '要約と全文の文字起こしはここに保存されます。いつでもホームから見られます。', 'El resumen y la transcripción completa se guardan aquí. Encuéntralos cuando quieras en Inicio.'],
@@ -187,7 +187,7 @@ const ROWS: Record<string, Row> = {
   'Thanks. You’re all set.': ['Спасибо. Всё готово.', '谢谢，一切就绪。', 'ありがとうございます。準備完了です。', 'Gracias. Ya está todo listo.'],
   'Your plan covers the AI and speech-to-text. Start a meeting any time.': ['Ваш план включает ИИ и распознавание речи. Начинайте встречу когда угодно.', '你的套餐已包含 AI 和语音转文字。随时开始会议。', 'プランには AI と音声文字変換が含まれます。いつでも会議を開始できます。', 'Tu plan incluye la IA y la transcripción de voz. Empieza una reunión cuando quieras.'],
   'Your own keys': ['Ваши ключи', '你自己的密钥', '自分のキー', 'Tus propias claves'],
-  'Set up Natively your way.': ['Настройте Natively под себя.', '按你的方式设置 Natively。', 'Natively を自分好みに設定しましょう。', 'Configura Natively a tu manera.'],
+  'Set up Talkloom your way.': ['Настройте Talkloom под себя.', '按你的方式设置 Talkloom。', 'Talkloom を自分好みに設定しましょう。', 'Configura Talkloom a tu manera.'],
   'An AI provider is all you need. Speech-to-text and retrieval make it better.': ['Достаточно провайдера ИИ. Распознавание речи и поиск по документам сделают работу лучше.', '只需一个 AI 提供商即可。语音转文字和检索会让它更好用。', '必要なのは AI プロバイダーだけです。音声文字変換と検索でさらに便利になります。', 'Solo necesitas un proveedor de IA. La transcripción de voz y la búsqueda lo mejoran.'],
   'AI provider': ['Провайдер ИИ', 'AI 提供商', 'AI プロバイダー', 'Proveedor de IA'],
   'Paste a key': ['Вставьте ключ', '粘贴密钥', 'キーを貼り付け', 'Pega una clave'],

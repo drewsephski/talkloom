@@ -53,7 +53,7 @@ export const MAX_THREADS = 8;
 const MAX_QUERY_PEOPLE = 20;
 
 const RECONNECT = 'Gmail access has ended. Connect Gmail again in Settings, Connectors.';
-const MISSING_SCOPES = 'Natively needs permission to read and send your email. Connect again and leave both Gmail boxes ticked.';
+const MISSING_SCOPES = 'Talkloom needs permission to read and send your email. Connect again and leave both Gmail boxes ticked.';
 
 export class GmailError extends Error {
     constructor(public readonly kind: ConnectionErrorKind, message: string) {
@@ -177,7 +177,7 @@ export function buildMimeMessage(input: { to: string[]; subject: string; body: s
 /** Checks a follow-up before anything is sent. Throws GmailError with a plain sentence. */
 export function validateOutgoing(input: { to: unknown; subject: unknown; body: unknown }): { to: string[]; subject: string; body: string } {
     if (!Array.isArray(input.to) || input.to.length === 0) throw new GmailError('invalid_input', 'Add at least one recipient.');
-    if (input.to.length > MAX_RECIPIENTS) throw new GmailError('invalid_input', `Gmail sends to at most ${MAX_RECIPIENTS} people at once from Natively.`);
+    if (input.to.length > MAX_RECIPIENTS) throw new GmailError('invalid_input', `Gmail sends to at most ${MAX_RECIPIENTS} people at once from Talkloom.`);
     const to: string[] = [];
     for (const raw of input.to) {
         const n = normaliseAddress(raw);
@@ -189,7 +189,7 @@ export function validateOutgoing(input: { to: unknown; subject: unknown; body: u
     if (subject.length > MAX_SUBJECT_CHARS) throw new GmailError('invalid_input', 'The subject is too long.');
     const body = typeof input.body === 'string' ? input.body : '';
     if (!body.trim()) throw new GmailError('invalid_input', 'The email is empty.');
-    if (Buffer.byteLength(body, 'utf8') > MAX_BODY_BYTES) throw new GmailError('too_large', 'This email is too long to send from Natively.');
+    if (Buffer.byteLength(body, 'utf8') > MAX_BODY_BYTES) throw new GmailError('too_large', 'This email is too long to send from Talkloom.');
     return { to, subject, body };
 }
 
@@ -338,7 +338,7 @@ export class GmailService {
 
     /** The browser sign-in. Resolves once the tokens are saved; rejects with a plain sentence. */
     async connect(opts: { signal?: AbortSignal } = {}): Promise<{ account?: string }> {
-        if (!this.available()) throw new GmailError('not_connected', 'Gmail is not available in this version of Natively.');
+        if (!this.available()) throw new GmailError('not_connected', 'Gmail is not available in this version of Talkloom.');
         const client = this.deps.client();
         let account: string | undefined;
         await runLoopbackAuth({
@@ -378,7 +378,7 @@ export class GmailService {
                 // nothing is kept.
                 if (!hasGmailScopes(scopes)) throw new GmailError('forbidden', MISSING_SCOPES);
                 if (typeof data.refresh_token !== 'string' || !data.refresh_token) {
-                    throw new GmailError('auth', 'Google did not let Natively stay signed in. Connect again.');
+                    throw new GmailError('auth', 'Google did not let Talkloom stay signed in. Connect again.');
                 }
                 account = emailFromIdToken(data.id_token) ?? await this.userInfoEmail(data.access_token);
                 this.save({
@@ -517,7 +517,7 @@ export class GmailService {
             throw new GmailError('network', 'Could not reach Gmail. Check your internet connection and try again.');
         }
         const text = await res.text().catch(() => '');
-        if (text.length > MAX_RESPONSE_CHARS) throw new GmailError('too_large', 'Gmail sent back more than Natively reads.');
+        if (text.length > MAX_RESPONSE_CHARS) throw new GmailError('too_large', 'Gmail sent back more than Talkloom reads.');
         let data: any;
         try { data = text ? JSON.parse(text) : undefined; } catch { data = undefined; }
         return { status: res.status, ok: res.ok, data };
@@ -589,10 +589,10 @@ export function gmailApiError(res: { status: number; data?: any }): GmailError {
         return new GmailError('forbidden', MISSING_SCOPES);
     }
     if (res.status === 403 && has('accessNotConfigured', 'SERVICE_DISABLED')) {
-        return new GmailError('forbidden', 'Gmail is not switched on for Natively yet. Try again later.');
+        return new GmailError('forbidden', 'Gmail is not switched on for Talkloom yet. Try again later.');
     }
     if (res.status === 429 || has('rateLimitExceeded', 'userRateLimitExceeded', 'RESOURCE_EXHAUSTED')) {
-        return new GmailError('rate_limited', 'Gmail is asking Natively to slow down. Wait a minute and try again.');
+        return new GmailError('rate_limited', 'Gmail is asking Talkloom to slow down. Wait a minute and try again.');
     }
     if (res.status === 403) return new GmailError('forbidden', 'Gmail did not allow this. Check the account you connected.');
     if (res.status === 400) return new GmailError('invalid_input', 'Gmail did not accept this email. Check the recipients and try again.');

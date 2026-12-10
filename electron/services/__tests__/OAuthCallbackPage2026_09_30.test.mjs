@@ -70,7 +70,7 @@ test('copy never claims "connected" before the token exchange has run', async ()
     const { body } = renderOAuthCallbackPage(provider, { kind: 'returned' }, 'darwin');
     assert.doesNotMatch(body, /connected/i, `${provider} "returned" page mentions connected`);
     assert.match(body, /<h1 class="reveal">Signed in to (ChatGPT|Google)<\/h1>/);
-    assert.match(body, /Natively is finishing setup/);
+    assert.match(body, /Talkloom is finishing setup/);
   }
   const { body } = renderOAuthCallbackPage('calendar', { kind: 'connected' }, 'darwin');
   assert.match(body, /<h1 class="reveal">Google Calendar connected<\/h1>/);
@@ -86,12 +86,12 @@ test('error pages show the reason and no success tick', async () => {
   assert.match(body, /Not connected<\/span>/);
 });
 
-test('the real Natively app icon is inlined for the page and the favicon', async () => {
+test('the real Talkloom app icon is inlined for the page and the favicon', async () => {
   const { renderOAuthCallbackPage } = await loadPage();
   const { body } = renderOAuthCallbackPage('codex', { kind: 'returned' }, 'darwin');
   const icons = body.match(/data:image\/webp;base64,[A-Za-z0-9+/=]{1000,}/g) || [];
   assert.equal(icons.length, 3, 'favicon, the blurred aura behind the glass, and the icon itself');
-  assert.match(body, /<img class="app-icon" src="data:image\/webp;base64,[^"]+" alt="Natively"/);
+  assert.match(body, /<img class="app-icon" src="data:image\/webp;base64,[^"]+" alt="Talkloom"/);
   assert.match(body, /<link rel="icon" href="data:image\/webp;base64,/);
 });
 
@@ -141,7 +141,7 @@ test('success offers Close tab with a keyboard fallback; errors offer Copy detai
   const err = renderOAuthCallbackPage('antigravity', { kind: 'error', reason: 'Access was declined on the consent screen.' }, 'darwin').body;
   assert.doesNotMatch(err, /id="close"/);
   const details = /id="copy" data-details="([^"]*)"/.exec(err)?.[1];
-  assert.equal(details, 'Natively sign-in: Antigravity\nReason: Access was declined on the consent screen.');
+  assert.equal(details, 'Talkloom sign-in: Antigravity\nReason: Access was declined on the consent screen.');
   assert.doesNotMatch(details, /code|state/i);
 });
 

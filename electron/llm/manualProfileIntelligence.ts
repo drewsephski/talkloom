@@ -184,7 +184,7 @@ const ASSISTANT_IDENTITY_PATTERNS = [
   /\bwhat\s+(is|s)\s+this\s+(app|tool|product|assistant)\b/,
   new RegExp(`^${FILLER}who\\s+(made|built|created|developed|trained|designed)\\s+(you|this|natively|the app)\\b`),
   /\bwhat\s+(ai\s+)?model\s+(are\s+you|do\s+you\s+(use|run))\b|\bwhich\s+(llm|model)\b/,
-  /\bare\s+you\s+(chatgpt|gpt|claude|gemini|natively)\b/,
+  /\bare\s+you\s+(chatgpt|gpt|claude|gemini|talkloom|natively)\b/,
 ];
 
 const NAME_PATTERNS = [

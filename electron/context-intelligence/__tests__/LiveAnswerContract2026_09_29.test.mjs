@@ -344,13 +344,13 @@ describe('Prompt System v2 carries the same contract', () => {
     assert.match(wta, /action: 'what_to_say',\s*surface: 'live',/);
   });
 
-  test('"tell me about yourself" can never be read as a question about Natively', () => {
+  test('"tell me about yourself" can never be read as a question about Talkloom', () => {
     const cloud = v2.buildSystemPromptV2({ mode: 'general', action: 'answer', tier: 'cloud' });
-    assert.doesNotMatch(cloud, /If asked who you are, say: "I'm Natively/);
+    assert.doesNotMatch(cloud, /If asked who you are, say: "I'm Talkloom/);
     assert.match(cloud, /Only when the user asks what YOU are/);
     assert.match(cloud, /"tell me about yourself", "introduce yourself", "why should we hire you"\) is about the user, never about you/);
     const local = v2.buildSystemPromptV2({ mode: 'general', action: 'answer', tier: 'local' });
-    assert.match(local, /"Tell me about yourself" means the user, never Natively/);
+    assert.match(local, /"Tell me about yourself" means the user, never Talkloom/);
   });
 
   test('no-story personal questions are answered as the user\'s approach, never as a disclaimer', () => {

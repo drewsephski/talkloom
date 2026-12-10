@@ -35,14 +35,14 @@ export function ownKeyRefusedCopy(notice, t = same) {
   if (notice.reason === 'no_credit') {
     return {
       title: t('Your {{provider}} key is out of credit').replace('{{provider}}', name),
-      message: t('Natively skips it for now. Add credit with {{provider}}, or change the key in AI Providers.').replaceAll('{{provider}}', name),
+      message: t('Talkloom skips it for now. Add credit with {{provider}}, or change the key in AI Providers.').replaceAll('{{provider}}', name),
       action: t('AI Providers'),
       tab: 'ai-providers',
     };
   }
   return {
     title: t('Your {{provider}} key was refused').replace('{{provider}}', name),
-    message: t('Natively skips it for now. Check the key in AI Providers.'),
+    message: t('Talkloom skips it for now. Check the key in AI Providers.'),
     action: t('AI Providers'),
     tab: 'ai-providers',
   };

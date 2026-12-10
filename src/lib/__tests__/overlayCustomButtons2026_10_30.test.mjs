@@ -177,7 +177,7 @@ test('the overlay runs a custom button like Define: its contract to main, screen
   assert.match(ni, /isBuiltinOverlayButtonId\(id\) \? onBuiltinChip\[id\] : \(\) => void handleCustomButton\(id\)/);
 });
 
-test('saving has Natively write the button, and keeps the contract when the lines did not change', () => {
+test('saving has Talkloom write the button, and keeps the contract when the lines did not change', () => {
   const ui = read('src/components/settings/OverlayCustomButtons.tsx');
   const save = ui.slice(ui.indexOf('const save = async'), ui.indexOf('const startNew'));
   assert.match(save, /let instruction = draft\.instruction && prompt === draft\.savedPrompt \? draft\.instruction : '';/);
@@ -186,7 +186,7 @@ test('saving has Natively write the button, and keeps the contract when the line
   assert.match(save, /if \(run !== saveRun\.current\) return;/);
   assert.match(save, /const latest = getOverlayCustomButtons\(\);/);
   assert.match(ui, /<SwapLabel id=\{saving \? 'writing' : 'save'\} sizers=\{\[saveLabel, t\('Writing…'\)\]\}>/);
-  assert.match(ui, /t\('How Natively runs it'\)/);
+  assert.match(ui, /t\('How Talkloom runs it'\)/);
   const preload = read('electron/preload.ts');
   assert.match(preload, /ipcRenderer\.invoke\('custom-button:compile', input\)/);
   assert.match(preload, /ipcRenderer\.invoke\('generate-custom-button', input\)/);

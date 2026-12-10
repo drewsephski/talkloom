@@ -25,13 +25,13 @@
 import { createHash } from 'node:crypto';
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, createRequire } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
-// The on-disk app identity + DMG file name come from productName (sourced from
-// scripts/disguise-name.cjs — now the brand, "Natively", stealth reverted). The
-// cask's `app` bundle and DMG asset name must match that on-disk identity.
-const require = createRequire(import.meta.url);
-const APP_NAME = require('./disguise-name.cjs').darwin;
+// The cask installs what REPO below has published: "Natively.app" inside
+// "Natively-<version>.dmg". That is upstream's name, not this build's own
+// productName (scripts/disguise-name.cjs, now "Talkloom"), so it is spelled out
+// here. Change it together with REPO once Talkloom publishes its own releases.
+const APP_NAME = 'Natively';
 
 const REPO = 'Natively-AI-assistant/natively-cluely-ai-assistant';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

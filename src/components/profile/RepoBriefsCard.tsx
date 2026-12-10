@@ -389,7 +389,7 @@ export function RepoBriefsSection({ hasResume, onGoToIdentity }: { hasResume: bo
                 {state.repos.length === 0 ? (
                     <div style={{ ...S.contentBox, padding: '22px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
                         <p style={{ fontSize: 12, color: 'var(--pi-tertiary)', textAlign: 'center', margin: 0, lineHeight: 1.5, maxWidth: 420 }}>
-                            Natively reads each public repository before your interview, so answers about your code name its real functions and files.
+                            Talkloom reads each public repository before your interview, so answers about your code name its real functions and files.
                         </p>
                         {!hasResume && (
                             <p style={{ fontSize: 12, color: 'var(--pi-tertiary)', textAlign: 'center', margin: 0, lineHeight: 1.5 }}>

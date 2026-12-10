@@ -47,7 +47,7 @@ test('no client ID: the row is "unconfigured" and Connect says so in plain words
     const p = new MicrosoftCalendarProvider(deps, 'darwin', () => ({ clientId: '', tenant: 'common' }));
     p.init();
     assert.deepEqual(p.status(), { id: 'outlook', state: 'unconfigured' });
-    await assert.rejects(p.connect(), { message: 'Outlook sign-in isn’t available in this version of Natively yet.' });
+    await assert.rejects(p.connect(), { message: 'Outlook sign-in isn’t available in this version of Talkloom yet.' });
     assert.equal(deps.opened.length, 0, 'no browser opened');
 });
 
@@ -290,7 +290,7 @@ test('connect: a wrong state is refused before any exchange; a grant without ref
     assert.equal(ctx.calls.length, 0);
 
     await assert.rejects(signIn({ tokenBody: { access_token: 'AT1', expires_in: 3600 } }),
-        { message: 'Natively needs to stay signed in to read your calendar. Connect again and allow it.' });
+        { message: 'Talkloom needs to stay signed in to read your calendar. Connect again and allow it.' });
 });
 
 test('fetch: refreshes an expired token, keeps the rotated refresh token, follows Graph pages only', async () => {
@@ -387,7 +387,7 @@ test('failed sign-in: the sentence in Settings and on the callback page has no A
     const cases = [
         [() => json({ error: 'invalid_request', error_description: 'AADSTS50011: The redirect URI does not match.\r\nTrace ID: 1-2-3\r\nCorrelation ID: 4' }, 400), 'The redirect URI does not match.'],
         [() => json({ error: 'invalid_grant', error_description: 'AADSTS70008: The provided authorization code has expired.' }, 400), 'Microsoft didn’t accept the sign-in code. It may have expired.'],
-        [() => { throw new TypeError('fetch failed'); }, 'Natively couldn’t finish signing in. Check your connection and try again.'],
+        [() => { throw new TypeError('fetch failed'); }, 'Talkloom couldn’t finish signing in. Check your connection and try again.'],
     ];
     for (const [token, sentence] of cases) {
         const err = await signIn({ token }).then(() => null, (e) => e);

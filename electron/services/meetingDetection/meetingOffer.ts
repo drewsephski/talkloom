@@ -95,9 +95,9 @@ export const SAME_CALL_GAP_MS = 2 * 60_000;
 
 /** The notification's text for an offer (exported for the tests). */
 export function offerNotificationText(body: string, autoStart: boolean, countdownMs: number): { title: string; body: string; action: string } {
-    if (!autoStart) return { title: 'Start Natively?', body, action: 'Start Natively' };
+    if (!autoStart) return { title: 'Start Talkloom?', body, action: 'Start Talkloom' };
     const seconds = Math.max(1, Math.round(countdownMs / 1000));
-    return { title: 'Starting Natively', body: `${body}\nNatively starts in ${seconds} seconds.`, action: 'Start now' };
+    return { title: 'Starting Talkloom', body: `${body}\nTalkloom starts in ${seconds} seconds.`, action: 'Start now' };
 }
 
 /**
@@ -502,7 +502,7 @@ export function reminderContent(input: {
     }
     return {
         title: 'Meeting starting soon',
-        body: input.lastTime ? `"${input.title}" starts in ${input.lead}.\n${input.lastTime}` : `"${input.title}" starts in ${input.lead}. Start Natively?`,
+        body: input.lastTime ? `"${input.title}" starts in ${input.lead}.\n${input.lastTime}` : `"${input.title}" starts in ${input.lead}. Start Talkloom?`,
         actions: [{ kind: 'start', text: 'Start Meeting' }, { kind: 'dismiss', text: 'Dismiss' }, ...late],
     };
 }

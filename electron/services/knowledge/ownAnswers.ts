@@ -58,7 +58,7 @@ export const OWN_ANSWER_QUESTIONS: readonly OwnAnswerQuestion[] = [
   { key: 'salary', label: 'Salary expectation', askedAs: 'salary, pay, base, compensation expectations, what you are looking for in base', hint: 'The range you would say out loud.', drafted: false, maxChars: OWN_ANSWER_MAX_CHARS },
   { key: 'relocation', label: 'Relocation, remote or office', askedAs: 'relocating, moving, remote, hybrid or in-office work', hint: 'Where you can work, and whether you would move.', drafted: false, maxChars: OWN_ANSWER_MAX_CHARS },
   { key: 'notice', label: 'Notice period or start date', askedAs: 'notice period, when you can start, availability', hint: 'When you could start.', drafted: false, maxChars: OWN_ANSWER_MAX_CHARS },
-  { key: 'notes', label: 'Anything else about you', askedAs: 'other facts about you', hint: 'Facts your résumé leaves out that you want Natively to know.', drafted: false, maxChars: OWN_ANSWER_NOTES_MAX_CHARS },
+  { key: 'notes', label: 'Anything else about you', askedAs: 'other facts about you', hint: 'Facts your résumé leaves out that you want Talkloom to know.', drafted: false, maxChars: OWN_ANSWER_NOTES_MAX_CHARS },
 ];
 
 const QUESTION_BY_KEY = new Map(OWN_ANSWER_QUESTIONS.map((q) => [q.key, q]));

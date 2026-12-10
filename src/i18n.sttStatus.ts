@@ -62,17 +62,17 @@ const ROWS: Record<string, Row> = {
     '再試行しています。',
     'Reintentando.',
   ],
-  'Antivirus HTTPS scanning or a network filter is intercepting the connection. Allow Natively in your antivirus, or turn off its HTTPS scanning for Natively.': [
-    'Проверка HTTPS в антивирусе или сетевой фильтр перехватывает соединение. Разрешите Natively в антивирусе или отключите для Natively проверку HTTPS.',
-    '杀毒软件的 HTTPS 扫描或网络过滤器正在拦截连接。请在杀毒软件中允许 Natively，或为 Natively 关闭 HTTPS 扫描。',
-    'ウイルス対策ソフトの HTTPS スキャンまたはネットワークフィルターが接続を傍受しています。ウイルス対策ソフトで Natively を許可するか、Natively の HTTPS スキャンをオフにしてください。',
-    'El análisis HTTPS de tu antivirus o un filtro de red está interceptando la conexión. Permite Natively en tu antivirus o desactiva su análisis HTTPS para Natively.',
+  'Antivirus HTTPS scanning or a network filter is intercepting the connection. Allow Talkloom in your antivirus, or turn off its HTTPS scanning for Talkloom.': [
+    'Проверка HTTPS в антивирусе или сетевой фильтр перехватывает соединение. Разрешите Talkloom в антивирусе или отключите для Talkloom проверку HTTPS.',
+    '杀毒软件的 HTTPS 扫描或网络过滤器正在拦截连接。请在杀毒软件中允许 Talkloom，或为 Talkloom 关闭 HTTPS 扫描。',
+    'ウイルス対策ソフトの HTTPS スキャンまたはネットワークフィルターが接続を傍受しています。ウイルス対策ソフトで Talkloom を許可するか、Talkloom の HTTPS スキャンをオフにしてください。',
+    'El análisis HTTPS de tu antivirus o un filtro de red está interceptando la conexión. Permite Talkloom en tu antivirus o desactiva su análisis HTTPS para Talkloom.',
   ],
-  'Natively cannot reach the transcription service. Check your internet connection, and allow Natively in your firewall and antivirus.': [
-    'Natively не может связаться с сервисом расшифровки. Проверьте подключение к интернету и разрешите Natively в брандмауэре и антивирусе.',
-    'Natively 无法连接到转录服务。请检查您的网络连接，并在防火墙和杀毒软件中允许 Natively。',
-    'Natively が文字起こしサービスに接続できません。インターネット接続を確認し、ファイアウォールとウイルス対策ソフトで Natively を許可してください。',
-    'Natively no puede conectarse al servicio de transcripción. Revisa tu conexión a internet y permite Natively en tu firewall y antivirus.',
+  'Talkloom cannot reach the transcription service. Check your internet connection, and allow Talkloom in your firewall and antivirus.': [
+    'Talkloom не может связаться с сервисом расшифровки. Проверьте подключение к интернету и разрешите Talkloom в брандмауэре и антивирусе.',
+    'Talkloom 无法连接到转录服务。请检查您的网络连接，并在防火墙和杀毒软件中允许 Talkloom。',
+    'Talkloom が文字起こしサービスに接続できません。インターネット接続を確認し、ファイアウォールとウイルス対策ソフトで Talkloom を許可してください。',
+    'Talkloom no puede conectarse al servicio de transcripción. Revisa tu conexión a internet y permite Talkloom en tu firewall y antivirus.',
   ],
   // An on-device model (issue #707): no key and no provider to check.
   'There is not enough free memory for the local model. Close other apps, or choose a smaller local model in Settings → Audio.': [

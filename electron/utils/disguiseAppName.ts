@@ -20,6 +20,6 @@ export function disguiseAppName(mode: DisguiseModeName, platform: NodeJS.Platfor
       return isWin ? 'Task Manager ' : 'Activity Monitor ';
     case 'none':
     default:
-      return 'Natively';
+      return 'Talkloom';
   }
 }

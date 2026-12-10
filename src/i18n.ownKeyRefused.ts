@@ -24,11 +24,11 @@ const ROWS: Record<string, Row> = {
     '{{provider}} のキーが拒否されました',
     'Tu clave de {{provider}} fue rechazada',
   ],
-  'Natively skips it for now. Check the key in AI Providers.': [
-    'Пока Natively его не использует. Проверьте ключ в разделе «AI-провайдеры».',
-    'Natively 暂时跳过它。请在“AI 提供商”中检查该密钥。',
-    'Natively はこのキーを当面使いません。「AI プロバイダー」でキーを確認してください。',
-    'Natively la omite por ahora. Revisa la clave en AI Providers.',
+  'Talkloom skips it for now. Check the key in AI Providers.': [
+    'Пока Talkloom его не использует. Проверьте ключ в разделе «AI-провайдеры».',
+    'Talkloom 暂时跳过它。请在“AI 提供商”中检查该密钥。',
+    'Talkloom はこのキーを当面使いません。「AI プロバイダー」でキーを確認してください。',
+    'Talkloom la omite por ahora. Revisa la clave en AI Providers.',
   ],
   'Your {{provider}} key is out of credit': [
     'На ключе {{provider}} закончились кредиты',
@@ -36,11 +36,11 @@ const ROWS: Record<string, Row> = {
     '{{provider}} のキーのクレジットが不足しています',
     'Tu clave de {{provider}} se quedó sin crédito',
   ],
-  'Natively skips it for now. Add credit with {{provider}}, or change the key in AI Providers.': [
-    'Пока Natively его не использует. Пополните баланс в {{provider}} или замените ключ в разделе «AI-провайдеры».',
-    'Natively 暂时跳过它。请在 {{provider}} 充值，或在“AI 提供商”中更换密钥。',
-    'Natively はこのキーを当面使いません。{{provider}} でクレジットを追加するか、「AI プロバイダー」でキーを変更してください。',
-    'Natively la omite por ahora. Añade crédito en {{provider}} o cambia la clave en AI Providers.',
+  'Talkloom skips it for now. Add credit with {{provider}}, or change the key in AI Providers.': [
+    'Пока Talkloom его не использует. Пополните баланс в {{provider}} или замените ключ в разделе «AI-провайдеры».',
+    'Talkloom 暂时跳过它。请在 {{provider}} 充值，或在“AI 提供商”中更换密钥。',
+    'Talkloom はこのキーを当面使いません。{{provider}} でクレジットを追加するか、「AI プロバイダー」でキーを変更してください。',
+    'Talkloom la omite por ahora. Añade crédito en {{provider}} o cambia la clave en AI Providers.',
   ],
 };
 

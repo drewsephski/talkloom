@@ -147,7 +147,7 @@
       } else {
         dialog.showErrorBox(
           packaged
-            ? 'Natively was built for a different chip — please reinstall'
+            ? 'Talkloom was built for a different chip — please reinstall'
             : 'Native modules are wrong architecture — run this command to fix:',
           detail,
         );

@@ -7068,7 +7068,7 @@ export class IntelligenceEngine extends EventEmitter {
             // instead, never the bare refusal (PRODUCT_ABOUT_TEMPLATE already instructs this;
             // M3 over-applies the system-prompt refusal). Mirror of the manual-path backstop.
             if (answerPlan.answerType === 'project_about_answer' || answerPlan.answerType === 'project_answer') {
-                if (/^\s*(?:I(?:'m| am) Natively[.,]?\s*(?:an? AI assistant[.,]?\s*)?)?I\s+(?:cannot|can\s?not|can'?t)\s+share\s+that(?:\s+information)?\s*\.?\s*$/i.test(fullAnswer.trim())) {
+                if (/^\s*(?:I(?:'m| am) (?:Talkloom|Natively)[.,]?\s*(?:an? AI assistant[.,]?\s*)?)?I\s+(?:cannot|can\s?not|can'?t)\s+share\s+that(?:\s+information)?\s*\.?\s*$/i.test(fullAnswer.trim())) {
                     fullAnswer = "I don't have that product detail in my loaded context. I can only speak to what's in the loaded project description.";
                     trace.mark('repair_used', { reason: 'product_about_refusal_repaired' });
                 }

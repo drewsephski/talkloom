@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, AudioLines, ChevronDown, ChevronUp, Mic, MonitorUp, PointerOff, SlidersHorizontal, FlaskConical, Volume2 } from 'lucide-react';
-import nativelyIcon from '../../icon.png';
+import appIcon from '../../icon.png';
 import { useResolvedTheme } from '../../../hooks/useResolvedTheme';
 import type { HelpPlatform } from '../../../lib/helpContent.mjs';
 import { HelpCallout } from './HelpParts';
@@ -12,11 +12,12 @@ import { HelpCallout } from './HelpParts';
 // Settings. Nothing here animates on a loop: a diagram that never stops moving
 // competes with the text it illustrates.
 
-export const NativelyGlyph: React.FC<{ size?: number }> = ({ size = 14 }) => {
+/** The app's own mark, in the text colour. */
+export const AppGlyph: React.FC<{ size?: number }> = ({ size = 14 }) => {
   const isLight = useResolvedTheme() === 'light';
   return (
     <img
-      src={nativelyIcon}
+      src={appIcon}
       alt=""
       aria-hidden
       style={{ width: size, height: size, filter: isLight ? 'brightness(0)' : 'brightness(0) invert(1)', opacity: 0.9 }}
@@ -44,7 +45,7 @@ const MockPermissionRow: React.FC<{ icon: React.ReactNode; label: string; detail
       <span className="flex items-center gap-2 text-[11px] text-text-primary">
         {perApp && (
           <span className="flex h-5 w-5 items-center justify-center rounded-[5px] border border-border-subtle bg-bg-elevated">
-            <NativelyGlyph size={11} />
+            <AppGlyph size={11} />
           </span>
         )}
         {detail}
@@ -78,8 +79,8 @@ export const PermissionsFigure: React.FC<{ platform: HelpPlatform }> = ({ platfo
         <div className="divide-y divide-border-subtle">
           {mac ? (
             <>
-              <MockPermissionRow icon={<MonitorUp size={12} />} label="Screen & System Audio Recording" detail="Natively" />
-              <MockPermissionRow icon={<Mic size={12} />} label="Microphone" detail="Natively" />
+              <MockPermissionRow icon={<MonitorUp size={12} />} label="Screen & System Audio Recording" detail="Talkloom" />
+              <MockPermissionRow icon={<Mic size={12} />} label="Microphone" detail="Talkloom" />
             </>
           ) : (
             <>
@@ -134,7 +135,7 @@ export const AnswerFlowFigure: React.FC = () => (
     <FlowArrow />
     <FlowStage icon={<FlaskConical size={20} />} title="AI model" detail="Text and screen" />
     <FlowArrow />
-    <FlowStage icon={<NativelyGlyph size={18} />} title="Answer" detail="In the overlay" />
+    <FlowStage icon={<AppGlyph size={18} />} title="Answer" detail="In the overlay" />
   </div>
 );
 
@@ -160,12 +161,12 @@ const Pin: React.FC<{ n: number; className: string }> = ({ n, className }) => (
 );
 
 export const OverlayAnatomyFigure: React.FC = () => (
-  <div role="img" aria-label="The Natively overlay: a pill above a panel with the live transcript, quick actions, the ask box and a bottom row of controls." className="bg-bg-main px-8 py-5">
+  <div role="img" aria-label="The Talkloom overlay: a pill above a panel with the live transcript, quick actions, the ask box and a bottom row of controls." className="bg-bg-main px-8 py-5">
     <div aria-hidden className="relative mx-auto max-w-[400px] select-none">
       {/* 1 — the pill */}
       <div className="relative mx-auto mb-2 flex w-fit items-center gap-1.5 rounded-full border border-border-subtle bg-bg-item-surface p-1">
         <span className="flex h-6 w-6 items-center justify-center rounded-full border border-border-muted bg-bg-item-active">
-          <NativelyGlyph size={13} />
+          <AppGlyph size={13} />
         </span>
         <span className="flex items-center gap-1 rounded-full border border-border-muted bg-bg-item-surface px-2.5 py-0.5 text-[10px] font-medium text-text-primary">
           <ChevronUp size={10} /> Hide

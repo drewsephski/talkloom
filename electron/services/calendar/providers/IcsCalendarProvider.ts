@@ -125,8 +125,8 @@ export class IcsCalendarProvider implements CalendarEventProvider {
         } catch (error) {
             const reason = error instanceof IcsFetchError ? error.reason : 'network';
             if (reason === 'too_large') throw new CalendarSourceError('This calendar is too large to read (over 5 MB).');
-            if (reason === 'http') throw new CalendarSourceError('Natively couldn’t open this link. Check that it is the private or public address and try again.');
-            throw new CalendarSourceError('Natively couldn’t reach this link. Check your connection and try again.');
+            if (reason === 'http') throw new CalendarSourceError('Talkloom couldn’t open this link. Check that it is the private or public address and try again.');
+            throw new CalendarSourceError('Talkloom couldn’t reach this link. Check your connection and try again.');
         }
         const now = this.deps.now();
         const parsed = readIcsCalendar(text, now, now + 1, {});

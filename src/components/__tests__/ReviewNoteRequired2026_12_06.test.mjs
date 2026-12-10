@@ -35,7 +35,7 @@ describe('Review card: a note below five stars', () => {
     });
 
     test('the box asks the question for the rating', () => {
-        assert.equal(prompt(5), 'What do you use Natively for most?');
+        assert.equal(prompt(5), 'What do you use Talkloom for most?');
         assert.match(prompt(4), /^What would make it a 5\?/);
         for (const r of [1, 2, 3]) assert.match(prompt(r), /^What went wrong\?/);
         assert.doesNotMatch(prompt(5), /Optional/, 'the owner removed "Optional"');

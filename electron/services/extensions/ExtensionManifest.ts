@@ -194,7 +194,7 @@ export function validateManifest(
 
   if (!satisfiesEngineRange(manifest.engines.natively, options.appVersion)) {
     errors.push(
-      `engines.natively "${manifest.engines.natively}" is not satisfied by Natively ${options.appVersion}`,
+      `engines.natively "${manifest.engines.natively}" is not satisfied by Talkloom ${options.appVersion}`,
     );
   }
 

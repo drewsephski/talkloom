@@ -98,8 +98,8 @@ const isProfileAnswerType = (t: AnswerType): boolean => PROFILE_ANSWER_TYPES.has
 // "an AI" clause requires it NOT be followed by an engineering/role word, so a job
 // title is not a false positive (Issue 2).
 const ASSISTANT_IDENTITY_RE =
-  /\bI(?:'m| am)\s+Natively\b|\bI(?:'m| am)\s+an?\s+(?:AI\s+)?(?:assistant|language model|chat\s?bot)\b|\bI(?:'m| am)\s+an\s+AI\b(?!\s*(?:and|engineer|developer|intern|specialist|enthusiast)\b)(?![\s]*[&/,])|\bas\s+an\s+AI(?:\s+(?:language\s+)?model)?,?\s+I\b/i;
-const NATIVELY_SELF_RE = /\b(?:I am|I'm|as)\s+Natively\b/i;
+  /\bI(?:'m| am)\s+(?:Talkloom|Natively)\b|\bI(?:'m| am)\s+an?\s+(?:AI\s+)?(?:assistant|language model|chat\s?bot)\b|\bI(?:'m| am)\s+an\s+AI\b(?!\s*(?:and|engineer|developer|intern|specialist|enthusiast)\b)(?![\s]*[&/,])|\bas\s+an\s+AI(?:\s+(?:language\s+)?model)?,?\s+I\b/i;
+const NATIVELY_SELF_RE = /\b(?:I am|I'm|as)\s+(?:Talkloom|Natively)\b/i;
 
 // "I don't have access to your..." / "I don't know your name" / "I can't share
 // that information" / "I don't have your resume/profile/JD loaded" — false-refusal
@@ -136,7 +136,7 @@ const PROFILE_FORBIDDEN_OUTPUT_TYPES: ReadonlySet<AnswerType> = new Set<AnswerTy
 // from/my/your natively). The bare lowercase adverb is NOT a leak (release
 // 2026-06-07: "X natively supports Y" in coding answers was a false positive). This
 // is CASE-SENSITIVE — do not add the /i flag.
-const PRODUCT_NATIVELY_RE = /\bNativel?y\b|\b(?:[Ii]n|[Tt]he|[Aa]|[Aa]n|[Uu]sing|[Uu]sed?|[Bb]uilt?|[Ff]rom|[Vv]ia|[Ww]ith|[Mm]y|[Yy]our)\s+nativel?y\b|\bnativly\b/;
+const PRODUCT_NATIVELY_RE = /\b[Tt]alkloom\b|\bNativel?y\b|\b(?:[Ii]n|[Tt]he|[Aa]|[Aa]n|[Uu]sing|[Uu]sed?|[Bb]uilt?|[Ff]rom|[Vv]ia|[Ww]ith|[Mm]y|[Yy]our)\s+nativel?y\b|\bnativly\b/;
 // Helper: does the text reference the PRODUCT (not the adverb) or any case-
 // insensitive profile/comp marker?
 const PROFILE_MARKER_NON_PRODUCT_RE = /\b(my|your|the candidate'?s) (resume|profile|cv|background|experience)\b|\bbased on (my|your) (experience|profile|resume|background)\b|\b(my|your) JD\b|\bjob description\b|\b(salary|compensation|ctc|lpa)\b/i;
@@ -201,7 +201,7 @@ export function validateProfileOutput(input: ProfileValidationInput): ProfileVal
   if (isProfile && candidateDirected && (ASSISTANT_IDENTITY_RE.test(text) || NATIVELY_SELF_RE.test(text))) {
     violations.push({
       code: 'assistant_identity_leak',
-      detail: `${plan.answerType} answered as the assistant ("I am Natively / an AI") instead of the candidate`,
+      detail: `${plan.answerType} answered as the assistant ("I am Talkloom / an AI") instead of the candidate`,
       severity: 'error',
     });
   }
@@ -397,8 +397,8 @@ const CANDIDATE_META_MARKERS: RegExp[] = [
   // noun after "AI" must be a model/assistant word.
   /\bI(?:'m| am)\s+an?\s+(?:AI\s+)?(?:assistant|language model|chat\s?bot)\b/i,
   /\bI(?:'m| am)\s+an\s+AI\s+(?:model|assistant|language model|chatbot)\b/i,
-  /\bI(?:'m| am)\s+Natively\b/i,
-  /\bNatively\s+(?:assistant|AI)\b/i,
+  /\bI(?:'m| am)\s+(?:Talkloom|Natively)\b/i,
+  /\b(?:Talkloom|Natively)\s+(?:assistant|AI)\b/i,
   // Refusal that names the PROFILE/PERSONAL data, OR the bare assistant-stock phrase
   // "I can't share that information" (a non-answer). But NOT "I can't share the exact
   // revenue figure / the specific number" — those name a concrete business object
@@ -564,7 +564,7 @@ export const ASSISTANT_VOICE_ANSWER_TYPES = new Set<AnswerType>([
 // but NOT on a legitimate role description that happens to start the same way
 // ("I am an assistant coach, so I handle the drills") — code-review 2026-06-14
 // MEDIUM-1.
-const ASSISTANT_IDENTITY_MISFIRE_RE = /\bI(?:'m| am)\s+Natively\b|\bI(?:'m| am)\s+an?\s+(?:AI\s+)?(?:assistant|language model|chat\s?bot)(?=\s*(?:[.,!?;]|$|\s+(?:developed|created|made|built|designed|trained|here|created|that|who|which|to\b|and\s+I\b)))|\bI\s+was\s+developed\s+by\s+Evin\s+John\b|\bas\s+an\s+AI(?:\s+(?:language\s+)?model)?,?\s+I\b/i;
+const ASSISTANT_IDENTITY_MISFIRE_RE = /\bI(?:'m| am)\s+(?:Talkloom|Natively)\b|\bI(?:'m| am)\s+an?\s+(?:AI\s+)?(?:assistant|language model|chat\s?bot)(?=\s*(?:[.,!?;]|$|\s+(?:developed|created|made|built|designed|trained|here|created|that|who|which|to\b|and\s+I\b)))|\bI\s+was\s+developed\s+by\s+Evin\s+John\b|\bas\s+an\s+AI(?:\s+(?:language\s+)?model)?,?\s+I\b/i;
 // Widened 2026-09-07 (always answer): a bare "I'm sorry, but I can't help with
 // that." — the whole answer — is the same misfire as "I can't share that".
 // Measured live in call-center: "How do I get a refund?" over two attached
@@ -644,7 +644,7 @@ export function buildProfileRepairInstruction(result: ProfileValidationResult): 
         lines.push('- The user\'s real experience is in the profile. Answer from it; never claim you have no personal experience.');
         break;
       case 'assistant_identity_leak':
-        lines.push('- Answer AS the candidate in first person ("My name is ...", "I worked on ..."). Never say you are Natively or an AI.');
+        lines.push('- Answer AS the candidate in first person ("My name is ...", "I worked on ..."). Never say you are Talkloom or an AI.');
         break;
       case 'wrong_perspective_not_first_person':
         lines.push('- Use first person ("I", "my"). Do not describe the user in third person.');
@@ -656,7 +656,7 @@ export function buildProfileRepairInstruction(result: ProfileValidationResult): 
         lines.push('- This is a technical answer. Remove any mention of the resume, job description, or personal profile.');
         break;
       case 'profile_token_in_coding_answer':
-        lines.push('- This is a PURE technical/coding answer. Do NOT mention Natively, the candidate, any project or company name, the resume/profile/JD, or salary. Answer the algorithm/concept only, from general knowledge.');
+        lines.push('- This is a PURE technical/coding answer. Do NOT mention Talkloom, the candidate, any project or company name, the resume/profile/JD, or salary. Answer the algorithm/concept only, from general knowledge.');
         break;
     }
   }

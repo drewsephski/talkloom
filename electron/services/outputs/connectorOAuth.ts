@@ -126,7 +126,7 @@ export function saveConnection(service: OAuthConnectorService, c: Connection, de
         const existing = deps.store.read().slack.webhooks.find((w) => w.label === name);
         if (existing) deps.store.removeSlackWebhook(existing.id);
         const added = deps.store.addSlackWebhook(name, url);
-        if (!added) throw new SignInError('You have added as many Slack channels as Natively keeps. Remove one first.');
+        if (!added) throw new SignInError('You have added as many Slack channels as Talkloom keeps. Remove one first.');
         return;
     }
     if (!c.accessToken) throw new SignInError(`${label} did not hand back access. Connect again.`);
@@ -259,5 +259,5 @@ export async function withCurrentToken<T>(service: OAuthTokenService, deps: Conn
 
 /** The `auth` sentence for a signed-in connection: connect again, not paste a token. */
 export function reconnectMessage(service: OAuthConnectorService): string {
-    return `${LABEL[service]} no longer accepts Natively's access. It may have been removed or expired. Connect it again in Settings, Connectors.`;
+    return `${LABEL[service]} no longer accepts Talkloom's access. It may have been removed or expired. Connect it again in Settings, Connectors.`;
 }

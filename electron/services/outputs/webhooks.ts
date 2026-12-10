@@ -241,14 +241,14 @@ export function sampleNotesDocument(now: number): NotesDocument {
     const dateIso = new Date(now).toISOString();
     return {
         meetingId: 'test_meeting',
-        title: 'Sample meeting from Natively',
+        title: 'Sample meeting from Talkloom',
         dateIso,
         dateLabel: dateIso.slice(0, 10),
         durationLabel: '30 min',
         attendees: [{ email: 'alex@example.com', name: 'Alex Example' }],
         participants: [],
         sections: [
-            { heading: 'Summary', bullets: ['This is a test delivery from Natively.', 'Real notes arrive in this same shape.'] },
+            { heading: 'Summary', bullets: ['This is a test delivery from Talkloom.', 'Real notes arrive in this same shape.'] },
         ],
         actionItems: [{ text: 'Check the test arrived', owner: 'Alex Example', done: false }],
         transcript: [{ speaker: 'Alex Example', text: 'This is a sample line of transcript.', offsetMs: 0 }],
@@ -266,10 +266,10 @@ export function describeDeliveryFailure(kind: ConnectionErrorKind, name: string,
         case 'timeout': return `${name} took too long to answer.`;
         case 'network': return `Could not reach ${name}. Check your internet connection.`;
         case 'server': return `${name} is having trouble right now.`;
-        case 'rate_limited': return `${name} asked Natively to slow down.`;
+        case 'rate_limited': return `${name} asked Talkloom to slow down.`;
         case 'not_found': return `${name} says this address does not exist any more. Check the URL, or add a new one.`;
         case 'auth':
-        case 'forbidden': return `${name} refused the delivery. Check that it accepts requests from Natively.`;
+        case 'forbidden': return `${name} refused the delivery. Check that it accepts requests from Talkloom.`;
         case 'too_large': return opts.includeTranscript
             ? `These notes are too large to send to ${name}. Turn off the transcript for this webhook.`
             : `These notes are too large to send to ${name}.`;
@@ -312,7 +312,7 @@ function validRecord(r: any): r is WebhookRecord {
 const UNREADABLE: OutputResult = {
     ok: false,
     kind: 'storage_unavailable',
-    message: 'Your saved webhooks could not be read right now, so nothing was changed. Try again, or restart Natively.',
+    message: 'Your saved webhooks could not be read right now, so nothing was changed. Try again, or restart Talkloom.',
 };
 
 // ── The store and the sender ─────────────────────────────────────────────
@@ -405,7 +405,7 @@ export class Webhooks {
             ok: true,
             endpoint: toEndpointInfo(record),
             secret: record.secret,
-            ...(this.sessionOnly ? { message: 'This computer has no secure storage available, so this webhook is kept until Natively quits.' } : {}),
+            ...(this.sessionOnly ? { message: 'This computer has no secure storage available, so this webhook is kept until Talkloom quits.' } : {}),
         };
     }
 

@@ -146,7 +146,7 @@ export function describeLocalModelLoadFailure(
             return ONNX_MAC_UNSUPPORTED_MESSAGE;
         case 'missing-windows-runtime':
             return 'Local speech models need the Microsoft Visual C++ runtime, and this PC does not have it. '
-                + `Install the "Microsoft Visual C++ Redistributable (x64)" from ${VC_REDIST_DOWNLOAD_URL}, restart Natively, and try again. `
+                + `Install the "Microsoft Visual C++ Redistributable (x64)" from ${VC_REDIST_DOWNLOAD_URL}, restart Talkloom, and try again. `
                 + 'Until then, choose a cloud STT provider.';
         case 'out-of-memory':
             return 'The local model could not be loaded because this computer ran out of memory. '

@@ -5,7 +5,7 @@
   "engines": {
     "node": ">=22.13.0"
   },
-  "description": "Natively is a meeting notes app that uses AI to generate notes from your meetings.",
+  "description": "Talkloom is a meeting notes app that uses AI to generate notes from your meetings.",
   "scripts": {
     "clean": "rimraf dist dist-electron",
     "dev": "vite",
@@ -143,7 +143,7 @@
     "appId": "com.apple.corespeechd",
     "afterPack": "./scripts/after-pack.cjs",
     "afterAllArtifactBuild": "./scripts/afterAllArtifactBuild.default.cjs",
-    "productName": "Natively",
+    "productName": "Talkloom",
     "files": [
       "dist",
       "dist-electron",
@@ -329,15 +329,15 @@
       "icon": "assets/Natively.icon",
       "identity": null,
       "hardenedRuntime": false,
-      "artifactName": "Natively-${version}-${arch}.${ext}",
+      "artifactName": "Talkloom-${version}-${arch}.${ext}",
       "extendInfo": {
-        "CFBundleDisplayName": "Natively",
-        "NSScreenCaptureUsageDescription": "Natively needs Screen Recording permission to capture system audio for meeting transcription.",
-        "NSMicrophoneUsageDescription": "Natively needs microphone access to transcribe your voice during meetings.",
-        "NSAudioCaptureUsageDescription": "Natively needs system audio access to transcribe meeting audio.",
-        "NSSpeechRecognitionUsageDescription": "Natively uses Apple Speech to transcribe meeting audio on your device.",
-        "NSCalendarsFullAccessUsageDescription": "Natively uses your calendar to name your meetings and show who is in them. It never changes your events.",
-        "NSCalendarsUsageDescription": "Natively uses your calendar to name your meetings and show who is in them. It never changes your events."
+        "CFBundleDisplayName": "Talkloom",
+        "NSScreenCaptureUsageDescription": "Talkloom needs Screen Recording permission to capture system audio for meeting transcription.",
+        "NSMicrophoneUsageDescription": "Talkloom needs microphone access to transcribe your voice during meetings.",
+        "NSAudioCaptureUsageDescription": "Talkloom needs system audio access to transcribe meeting audio.",
+        "NSSpeechRecognitionUsageDescription": "Talkloom uses Apple Speech to transcribe meeting audio on your device.",
+        "NSCalendarsFullAccessUsageDescription": "Talkloom uses your calendar to name your meetings and show who is in them. It never changes your events.",
+        "NSCalendarsUsageDescription": "Talkloom uses your calendar to name your meetings and show who is in them. It never changes your events."
       }
     },
     "dmg": {
@@ -361,7 +361,7 @@
       ],
       "icon": "assets/icons/win/icon.ico",
       "requestedExecutionLevel": "asInvoker",
-      "executableName": "Natively"
+      "executableName": "Talkloom"
     },
     "linux": {
       "target": [

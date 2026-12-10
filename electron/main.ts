@@ -233,7 +233,7 @@ process.on('uncaughtException', (err) => {
       } else {
         dialog.showErrorBox(
           packaged
-            ? 'Natively was built for a different chip — please reinstall'
+            ? 'Talkloom was built for a different chip — please reinstall'
             : 'Native modules are wrong architecture — run this command to fix:',
           detail,
         );
@@ -1135,23 +1135,23 @@ function formatPermissionMessage(reason: PermissionReason, extra?: { device?: st
         // console instead (logDevScreenTccBypassHint, below). Bodies here are
         // budgeted at ~2 lines at 11px and must never restate their own title
         // (see permissionTitleKey).
-        return 'Dev builds need their own grant. Enable Natively under Privacy & Security → Screen Recording, then restart.';
+        return 'Dev builds need their own grant. Enable Talkloom under Privacy & Security → Screen Recording, then restart.';
       }
-      return "Interviewer audio won't be captured. Enable Natively under Privacy & Security → Screen Recording, then restart.";
+      return "Interviewer audio won't be captured. Enable Talkloom under Privacy & Security → Screen Recording, then restart.";
     case 'mac-screen-recording-restricted':
       if (!isMac) return formatPermissionMessage('system-audio-stuck');
-      return 'Device policy blocks screen capture. Ask your administrator to allow Natively.';
+      return 'Device policy blocks screen capture. Ask your administrator to allow Talkloom.';
     case 'mac-screen-recording-revoked-rebuild':
       // Defense-in-depth: even though all call sites must be darwin-gated
       // (the `mac-` prefix marks this constraint), if a future contributor
       // calls this from a cross-platform path we degrade gracefully rather
       // than leak macOS UI strings to Windows users.
       if (!isMac) return formatPermissionMessage('system-audio-stuck');
-      return 'System audio is arriving silent. Toggle Natively off and on under Privacy & Security → Screen Recording, then restart.';
+      return 'System audio is arriving silent. Toggle Talkloom off and on under Privacy & Security → Screen Recording, then restart.';
     case 'mac-system-audio-recording-denied':
       // Defense-in-depth: see comment on `mac-screen-recording-revoked-rebuild`.
       if (!isMac) return formatPermissionMessage('system-audio-stuck');
-      return "Interviewer audio won't be captured. Enable Natively under Privacy & Security → Screen & System Audio Recording, then restart.";
+      return "Interviewer audio won't be captured. Enable Talkloom under Privacy & Security → Screen & System Audio Recording, then restart.";
     // Windows has no per-app toggle for desktop (Win32) apps — "enable Natively"
     // sent users hunting for an entry that never exists. The gate is the
     // desktop-apps switch; its wording and page path differ between Windows 10
@@ -1160,8 +1160,8 @@ function formatPermissionMessage(reason: PermissionReason, extra?: { device?: st
     case 'mic-zero-fill': {
       if (isMac) {
         return reason === 'mic-denied'
-          ? 'Enable Natively under Privacy & Security → Microphone, then restart.'
-          : "Check the device isn't muted, and that Natively is enabled under Privacy & Security → Microphone.";
+          ? 'Enable Talkloom under Privacy & Security → Microphone, then restart.'
+          : "Check the device isn't muted, and that Talkloom is enabled under Privacy & Security → Microphone.";
       }
       // os.release() is "10.0.<build>" on both releases; Windows 11 is build
       // 22000+. windowsMicPage takes the renderer's platformVersion scale
@@ -1189,7 +1189,7 @@ function formatPermissionMessage(reason: PermissionReason, extra?: { device?: st
     case 'output-route-mismatch':
       // Windows-only emitter (per-endpoint output peaks); the wording is
       // platform-neutral regardless.
-      return `Audio is playing on ${extra?.device ?? 'another device'}, but Natively is listening to ${extra?.captured ?? 'a different one'}. Choose ${extra?.device ?? 'that device'} as the output in Settings → Audio.`;
+      return `Audio is playing on ${extra?.device ?? 'another device'}, but Talkloom is listening to ${extra?.captured ?? 'a different one'}. Choose ${extra?.device ?? 'that device'} as the output in Settings → Audio.`;
   }
 }
 
@@ -5695,7 +5695,7 @@ export class AppState {
           this.systemAudioCapture = null;
           this.sendAudioCaptureFailed({
             channel: 'system',
-            message: 'System audio capture could not start. Restart Natively.',
+            message: 'System audio capture could not start. Restart Talkloom.',
             attempt: 0,
             maxAttempts: 0,
             terminal: true,
@@ -5718,7 +5718,7 @@ export class AppState {
           this.microphoneCapture = null;
           this.sendAudioCaptureFailed({
             channel: 'mic',
-            message: 'The microphone could not be opened. Check it is connected and free, then restart Natively.',
+            message: 'The microphone could not be opened. Check it is connected and free, then restart Talkloom.',
             attempt: 0,
             maxAttempts: 0,
             terminal: true,
@@ -10166,7 +10166,7 @@ export class AppState {
     trayIcon.setTemplateImage(choice.template);
 
     this.tray = new Tray(trayIcon)
-    this.tray.setToolTip('Natively') // This tooltip might also need update if we change global shortcut, but global shortcut is removed.
+    this.tray.setToolTip('Talkloom') // This tooltip might also need update if we change global shortcut, but global shortcut is removed.
     this.updateTrayMenu();
 
     // Double-click to show window
@@ -10184,7 +10184,7 @@ export class AppState {
     console.log('[Main] updateTrayMenu called. Screenshot Accelerator:', screenshotAccel);
 
     // Update tooltip for verification
-    this.tray.setToolTip('Natively');
+    this.tray.setToolTip('Talkloom');
 
     // Helper to format accelerator for display (e.g. CommandOrControl+H -> Cmd+H)
     const formatAccel = (accel: string) => {
@@ -10204,7 +10204,7 @@ export class AppState {
 
     const contextMenu = Menu.buildFromTemplate([
       {
-        label: 'Show Natively',
+        label: 'Show Talkloom',
         click: () => {
           this.revealAfterMirrorHide(() => this.centerAndShowWindow())
         }
@@ -12362,7 +12362,7 @@ if (process.env.THINKING_MATRIX === '1') {
             console.warn('[Init] Microphone is restricted by device policy at startup.');
             appState.sendAudioCaptureFailed({
               channel: 'mic',
-              message: 'Microphone is blocked by device policy. Ask your administrator to allow it for Natively.',
+              message: 'Microphone is blocked by device policy. Ask your administrator to allow it for Talkloom.',
               attempt: 0,
               maxAttempts: 0,
               terminal: true,
@@ -12860,8 +12860,8 @@ if (process.env.THINKING_MATRIX === '1') {
           // the native-arch gate handler's pattern above).
           const { dialog } = require('electron');
           dialog.showErrorBox(
-            'Natively — display error',
-            'A window keeps crashing while rendering. Please restart Natively. ' +
+            'Talkloom — display error',
+            'A window keeps crashing while rendering. Please restart Talkloom. ' +
             'If this continues, update to the latest version.'
           );
         } catch { /* dialog best-effort */ }

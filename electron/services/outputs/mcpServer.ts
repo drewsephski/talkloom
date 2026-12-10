@@ -45,7 +45,7 @@ export const MCP_TOOLS = [
     {
         name: 'list_meetings',
         title: 'List meetings',
-        description: 'List meetings recorded in Natively, newest first. Optionally limit to a date range and to meetings whose title or notes contain a word or phrase.',
+        description: 'List meetings recorded in Talkloom, newest first. Optionally limit to a date range and to meetings whose title or notes contain a word or phrase.',
         inputSchema: {
             type: 'object',
             properties: {
@@ -262,8 +262,8 @@ export function handleMcpMessage(
                 result: {
                     protocolVersion,
                     capabilities: { tools: { listChanged: false } },
-                    serverInfo: { name: 'natively', title: 'Natively meetings', version: info.version },
-                    instructions: 'Read-only access to the meetings recorded in Natively on this computer: list and search them, read their notes and transcripts. Nothing can be changed through this server.',
+                    serverInfo: { name: 'natively', title: 'Talkloom meetings', version: info.version },
+                    instructions: 'Read-only access to the meetings recorded in Talkloom on this computer: list and search them, read their notes and transcripts. Nothing can be changed through this server.',
                 },
             };
         }

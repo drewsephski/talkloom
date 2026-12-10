@@ -152,7 +152,7 @@ export const SettingsGuide: React.FC = () => {
         width={320}
         dx={60}
         stepId="keys"
-        title={tr('Set up Natively your way.')}
+        title={tr('Set up Talkloom your way.')}
         body={tr('An AI provider is all you need. Speech-to-text and retrieval make it better.')}
         list={rows}
         action={{ label: tr('Done'), onClick: () => dispatch({ type: 'keys_done' }), disabled: !setup.ai }}

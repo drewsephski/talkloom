@@ -161,11 +161,11 @@ const ROWS: Record<string, Row> = {
     '続きが届かなくなりました',
     'El resto dejó de llegar',
   ],
-  'Natively lost track of this answer. Ask again.': [
-    'Natively потерял этот ответ. Спросите ещё раз.',
-    'Natively 丢失了这次回答。请再问一次。',
-    'Natively がこの回答を見失いました。もう一度質問してください。',
-    'Natively perdió esta respuesta. Vuelve a preguntar.',
+  'Talkloom lost track of this answer. Ask again.': [
+    'Talkloom потерял этот ответ. Спросите ещё раз.',
+    'Talkloom 丢失了这次回答。请再问一次。',
+    'Talkloom がこの回答を見失いました。もう一度質問してください。',
+    'Talkloom perdió esta respuesta. Vuelve a preguntar.',
   ],
   'No AI provider is set up yet': [
     'Ни один AI-провайдер ещё не настроен',

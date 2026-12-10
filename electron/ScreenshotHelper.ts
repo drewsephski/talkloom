@@ -47,7 +47,7 @@ function assertScreenRecordingPermission(): void {
     case 'denied':
       throw new Error(
         'Screen Recording permission is denied. Enable it in System Settings > ' +
-        'Privacy & Security > Screen Recording, then restart Natively.'
+        'Privacy & Security > Screen Recording, then restart Talkloom.'
       );
     case 'restricted':
       throw new Error(
@@ -61,7 +61,7 @@ function assertScreenRecordingPermission(): void {
       // appears behind other apps on macOS Sequoia). Tell the user to restart instead.
       throw new Error(
         'Screen Recording permission has not been granted yet. ' +
-        'Please restart Natively — you will be prompted to grant access on next launch.'
+        'Please restart Talkloom — you will be prompted to grant access on next launch.'
       );
   }
 }
@@ -586,7 +586,7 @@ export class ScreenshotHelper {
         throw new Error(
           process.platform === 'darwin'
             ? 'Screen capture permission denied. Please grant screen recording permission in System Settings > Privacy & Security > Screen Recording.'
-            : 'Screen capture permission denied by the OS. Please try again or restart Natively.'
+            : 'Screen capture permission denied by the OS. Please try again or restart Talkloom.'
         );
       }
       if ((error as NodeJS.ErrnoException).name === 'NotFoundError') {

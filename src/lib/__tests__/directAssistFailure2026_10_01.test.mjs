@@ -253,10 +253,10 @@ test('the same sentence is never shown twice, once as the headline and once as t
 
 test('a fault inside the app is never blamed on the provider', () => {
   const view = directAssistNoticeView({
-    failure: { provider: 'OpenAI', code: 'INTERNAL_ERROR', message: 'Natively lost track of this answer.' },
+    failure: { provider: 'OpenAI', code: 'INTERNAL_ERROR', message: 'Talkloom lost track of this answer.' },
     ended: true,
   });
-  assert.equal(view.headline, 'Natively lost track of this answer. Ask again.');
+  assert.equal(view.headline, 'Talkloom lost track of this answer. Ask again.');
   assert.doesNotMatch(view.headline, /OpenAI/);
   assert.equal(view.fixable, false);
 });

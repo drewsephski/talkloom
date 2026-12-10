@@ -84,17 +84,17 @@ const RU: Record<string, string> = {
     'Intelligence': 'Интеллект',
     'Setup & Help': 'Настройка и помощь',
     'About': 'О программе',
-    'Quit Natively': 'Выйти из Natively',
+    'Quit Talkloom': 'Выйти из Talkloom',
     'Close': 'Закрыть',
     'Settings': 'Настройки',
     'Language': 'Язык',
     'English': 'Английский',
     'Russian': 'Русский',
-    'Interface language for Natively': 'Язык интерфейса Natively',
+    'Interface language for Talkloom': 'Язык интерфейса Talkloom',
 
     // ── Launcher (home) ──
-    'My Natively': 'Мой Natively',
-    'Start Natively': 'Запустить Natively',
+    'My Talkloom': 'Мой Talkloom',
+    'Start Talkloom': 'Запустить Talkloom',
     'Detectable': 'Виден при захвате экрана',
     'Undetectable': 'Скрыт от захвата',
     'Today': 'Сегодня',
@@ -145,8 +145,8 @@ const RU: Record<string, string> = {
     'Add your own AI endpoints via cURL.': 'Добавьте свои AI-эндпоинты через cURL.',
     'No custom providers added yet.': 'Свои провайдеры пока не добавлены.',
     'Screen understanding': 'Понимание экрана',
-    'Pick how Natively reads what is on your screen. All paths use the vision-capable AI provider directly; OCR is no longer used.':
-        'Выберите, как Natively читает содержимое экрана. Все режимы используют vision-модель напрямую; OCR больше не используется.',
+    'Pick how Talkloom reads what is on your screen. All paths use the vision-capable AI provider directly; OCR is no longer used.':
+        'Выберите, как Talkloom читает содержимое экрана. Все режимы используют vision-модель напрямую; OCR больше не используется.',
     'Vision first': 'Сначала vision',
     'Vision only': 'Только vision',
     'Private vision (local only)': 'Приватный vision (только локально)',
@@ -194,17 +194,17 @@ const RU: Record<string, string> = {
     'No calendars': 'Нет календарей',
     'Theme': 'Тема',
     'Meeting Interface Style': 'Стиль интерфейса встречи',
-    'Disguise Natively as another application to prevent detection during screen sharing.':
-        'Маскирует Natively под другое приложение, чтобы избежать обнаружения при демонстрации экрана.',
+    'Disguise Talkloom as another application to prevent detection during screen sharing.':
+        'Маскирует Talkloom под другое приложение, чтобы избежать обнаружения при демонстрации экрана.',
 
     // ── About ──
-    'About Natively': 'О программе Natively',
+    'About Talkloom': 'О программе Talkloom',
     'Designed to be invisible, intelligent, and trusted.': 'Создано быть незаметным, умным и надёжным.',
     // Version-free stem: the version is appended at the call site, so this key
     // survives every release instead of going stale (and orphaning itself) the
     // way "What's New in v2.8" / "What's New in 2.8" both did.
     "What's New in": 'Что нового в',
-    'How Natively Works': 'Как работает Natively',
+    'How Talkloom Works': 'Как работает Talkloom',
     'Privacy & Data': 'Приватность и данные',
     'Stealth & Control': 'Скрытность и контроль',
     'No Recording': 'Без записи',
@@ -233,8 +233,8 @@ const RU: Record<string, string> = {
     'Affiliate': 'Партнёрам',
     // Settings > About, the Reviews section (2026-10-11).
     'Reviews': 'Отзывы',
-    'Tell us how Natively is working for you.': 'Расскажите, как вам работается с Natively.',
-    'Rate Natively': 'Оценить Natively',
+    'Tell us how Talkloom is working for you.': 'Расскажите, как вам работается с Talkloom.',
+    'Rate Talkloom': 'Оценить Talkloom',
     'A star rating and a few words, if you like.': 'Оценка в звёздах и, если хотите, пара слов.',
     'This install has already sent a review. Thank you.': 'С этой установки отзыв уже отправлен. Спасибо.',
     'Write a review': 'Написать отзыв',
@@ -252,8 +252,8 @@ const RU: Record<string, string> = {
     'Microphone & Speaker Loopback Selection': 'Выбор микрофона и захвата звука динамиков',
     'Language & Regional Accents': 'Язык и региональные акценты',
     'Settings > Privacy > Microphone': 'Параметры > Конфиденциальность > Микрофон',
-    'Natively can capture both what you say and what you hear globally. At the top of the Audio Settings, use the Dropdowns to explicitly select your hardware Input (e.g. your physical microphone) and Output capture (what the speakers play). By default, Natively uses the System Default, so audio routing automatically follows your OS preferences.':
-        'Natively может захватывать и то, что вы говорите, и то, что вы слышите. В верхней части настроек звука в выпадающих списках явно выберите аппаратный вход (например, ваш микрофон) и захват вывода (то, что играют динамики). По умолчанию используется «Системный по умолчанию», поэтому маршрутизация звука следует настройкам ОС.',
+    'Talkloom can capture both what you say and what you hear globally. At the top of the Audio Settings, use the Dropdowns to explicitly select your hardware Input (e.g. your physical microphone) and Output capture (what the speakers play). By default, Talkloom uses the System Default, so audio routing automatically follows your OS preferences.':
+        'Talkloom может захватывать и то, что вы говорите, и то, что вы слышите. В верхней части настроек звука в выпадающих списках явно выберите аппаратный вход (например, ваш микрофон) и захват вывода (то, что играют динамики). По умолчанию используется «Системный по умолчанию», поэтому маршрутизация звука следует настройкам ОС.',
     "The recommended backend for macOS 13.0+. Uses Apple's modern, highly optimized internal framework for 0-latency loopback speaker capture securely.":
         'Рекомендуемый бэкенд для macOS 13.0+. Использует современный оптимизированный фреймворк Apple для безопасного захвата звука динамиков с нулевой задержкой.',
     'Fallback engine for older hardware. Relies on internal device aggregation to trap output audio. Only use this if SCK repeatedly drops speaker packets.':
@@ -262,8 +262,8 @@ const RU: Record<string, string> = {
         'Под списком провайдеров укажите язык, на котором будете говорить (например, русский). Важнее всего — выберите конкретный регион/акцент (напр. en-US, en-GB, en-IN): STT-движки используют это, чтобы заметно повысить точность распознавания с учётом региональных особенностей речи.',
     'Required to capture what you say during meetings. Windows prompts the first time you start a meeting.':
         'Нужно для захвата вашей речи во время встреч. Windows запросит доступ при первом запуске встречи.',
-    'Natively supports over 8 different Audio engines to transcribe what you hear and say. From the Audio tab in settings, use the overarching dropdown to switch the active engine.':
-        'Natively поддерживает более 8 движков распознавания того, что вы слышите и говорите. На вкладке «Звук» переключайте активный движок через основной выпадающий список.',
+    'Talkloom supports over 8 different Audio engines to transcribe what you hear and say. From the Audio tab in settings, use the overarching dropdown to switch the active engine.':
+        'Talkloom поддерживает более 8 движков распознавания того, что вы слышите и говорите. На вкладке «Звук» переключайте активный движок через основной выпадающий список.',
     'We strongly recommend testing connections before jumping into a live meeting. The system shows successful pings or explicit errors if credits/permissions fail.':
         'Настоятельно рекомендуем проверить соединение перед реальной встречей. Система покажет успешный отклик или явную ошибку, если не хватает кредитов/прав.',
 
@@ -287,16 +287,16 @@ const RU: Record<string, string> = {
 
     // ── General settings ──
     'General settings': 'Основные настройки',
-    'Customize how Natively works for you': 'Настройте Natively под себя',
-    'Natively is currently detectable by screen-sharing.': 'Сейчас Natively виден при демонстрации экрана.',
+    'Customize how Talkloom works for you': 'Настройте Talkloom под себя',
+    'Talkloom is currently detectable by screen-sharing.': 'Сейчас Talkloom виден при демонстрации экрана.',
     'Mouse Passthrough': 'Сквозные клики мыши',
     'Overlay stays visible but lets all mouse clicks pass through to the app beneath.':
         'Оверлей остаётся видимым, но все клики мыши проходят сквозь него в приложение под ним.',
-    'Open Natively when you log in': 'Открывать Natively при входе в систему',
-    'Natively will open automatically when you log in to your computer.':
-        'Natively будет открываться автоматически при входе в систему.',
-    'Natively will open automatically when you log in to your computer':
-        'Natively будет открываться автоматически при входе в систему',
+    'Open Talkloom when you log in': 'Открывать Talkloom при входе в систему',
+    'Talkloom will open automatically when you log in to your computer.':
+        'Talkloom будет открываться автоматически при входе в систему.',
+    'Talkloom will open automatically when you log in to your computer':
+        'Talkloom будет открываться автоматически при входе в систему',
     'When enabled, live assistance works but transcripts, summaries, and history are discarded when the meeting ends':
         'Когда включено, живая помощь работает, но транскрипты, резюме и история удаляются по завершении встречи',
     'Do not save meetings': 'Не сохранять встречи',
@@ -334,7 +334,7 @@ const ZH: Record<string, string> = {
     'Chinese': '中文',
     'Japanese': '日语',
     'Spanish': '西班牙语',
-    'Interface language for Natively': 'Natively 界面语言',
+    'Interface language for Talkloom': 'Talkloom 界面语言',
     'Settings': '设置',
     'General': '通用',
     'Close': '关闭',
@@ -364,7 +364,7 @@ const JA: Record<string, string> = {
     'Chinese': '中国語',
     'Japanese': '日本語',
     'Spanish': 'スペイン語',
-    'Interface language for Natively': 'Natively のインターフェース言語',
+    'Interface language for Talkloom': 'Talkloom のインターフェース言語',
     'Settings': '設定',
     'General': '一般',
     'Close': '閉じる',
@@ -393,7 +393,7 @@ const ES: Record<string, string> = {
     'Chinese': 'Chino',
     'Japanese': 'Japonés',
     'Spanish': 'Español',
-    'Interface language for Natively': 'Idioma de la interfaz de Natively',
+    'Interface language for Talkloom': 'Idioma de la interfaz de Talkloom',
     'Settings': 'Ajustes',
     'General': 'General',
     'Close': 'Cerrar',

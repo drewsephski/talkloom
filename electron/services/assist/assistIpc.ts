@@ -43,7 +43,7 @@ export function registerAssistIpc(
   });
   safeHandle('assist:get-meeting-brief', async (_e, event: unknown, o?: { refresh?: boolean }) => {
     const s = svc();
-    if (!s) return { ok: false, error: 'Natively is still starting. Try again in a moment.' };
+    if (!s) return { ok: false, error: 'Talkloom is still starting. Try again in a moment.' };
     try {
       return { ok: true, brief: await s.getMeetingBrief(event as any, { refresh: o?.refresh === true }) };
     } catch {

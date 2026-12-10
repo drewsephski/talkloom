@@ -86,7 +86,7 @@ export class MicrosoftCalendarProvider implements CalendarEventProvider {
 
     async connect(): Promise<void> {
         const config = this.config();
-        if (!config.clientId) throw new CalendarSourceError('Outlook sign-in isn’t available in this version of Natively yet.');
+        if (!config.clientId) throw new CalendarSourceError('Outlook sign-in isn’t available in this version of Talkloom yet.');
         await runLoopbackAuth({
             page: 'outlook-calendar',
             platform: this.platform,
@@ -101,7 +101,7 @@ export class MicrosoftCalendarProvider implements CalendarEventProvider {
                 });
                 if (!data.refresh_token) {
                     // Without offline_access there is nothing to keep the calendar synced with.
-                    throw new CalendarSourceError('Natively needs to stay signed in to read your calendar. Connect again and allow it.');
+                    throw new CalendarSourceError('Talkloom needs to stay signed in to read your calendar. Connect again and allow it.');
                 }
                 const tokens = this.tokensFrom(data, null);
                 const me = await this.fetchMe(tokens.accessToken);
@@ -246,5 +246,5 @@ export function outlookFailureReason(err: unknown): string {
         if (err.code === 'invalid_grant') return 'Microsoft didn’t accept the sign-in code. It may have expired.';
         return readableMicrosoftReason(err.description) || 'Microsoft couldn’t finish the sign-in. Try again in a minute.';
     }
-    return 'Natively couldn’t finish signing in. Check your connection and try again.';
+    return 'Talkloom couldn’t finish signing in. Check your connection and try again.';
 }

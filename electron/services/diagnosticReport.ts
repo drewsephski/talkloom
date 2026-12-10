@@ -108,7 +108,7 @@ export function buildDiagnosticReport(input: BuildInput): { payload: DiagnosticP
   };
 
   const preview = [
-    'Natively diagnostic report',
+    'Talkloom diagnostic report',
     `App ${input.appVersion} · ${input.platform} · ${reason}${verdict ? ` · ${verdict}` : ''}`,
     report ? `Connection check: ${Object.entries(report).map(([k, v]) => `${k}=${v}`).join(', ')}` : 'Connection check: not available',
     '',

@@ -5,7 +5,7 @@ const path = require('path');
 // ─── Packed native-arch guard ───
 // better-sqlite3 + keytar ship a SINGLE compiled binary each (no per-arch
 // loader), so a build on an Apple-Silicon Mac can silently embed arm64 binaries
-// in the x64 (`Natively.dmg`) pack — every Intel Mac then boots into main.ts's
+// in the x64 (`Talkloom.dmg`) pack — every Intel Mac then boots into main.ts's
 // nativeArchGate "Architecture mismatch" dialog. scripts/rebuild-native-for-target.cjs
 // (beforeBuild) rebuilds them for the correct target arch; THIS guard verifies
 // the binaries actually inside the packed .app match the target arch and FAILS
@@ -132,7 +132,7 @@ function verifyPackedNativeArch(appPath, targetArchName) {
         throw new Error(
             `[Arch Guard] FATAL: packed native binaries do not match the ${targetArchName} target:\n` +
             lines.join('\n') +
-            `\n\nThe ${targetArchName === 'x64' ? 'Intel (Natively.dmg)' : 'Apple-Silicon (Natively-arm64.dmg)'} build would crash on launch. ` +
+            `\n\nThe ${targetArchName === 'x64' ? 'Intel (Talkloom.dmg)' : 'Apple-Silicon (Talkloom-arm64.dmg)'} build would crash on launch. ` +
             `Ensure scripts/rebuild-native-for-target.cjs (build.beforeBuild) is wired and ran for this arch.`
         );
     }
@@ -150,7 +150,7 @@ function verifyPackedNativeArch(appPath, targetArchName) {
 // (content::ChildProcessHost::GetChildPath → "<base> Helper (Renderer).app"),
 // so a CONSISTENT name is required across the main executable, CFBundleName and
 // the helper bundles. Stealth is reverted, so that name is the brand
-// ("Natively"); the plist pass below re-asserts it on CFBundleName/
+// ("Talkloom"); the plist pass below re-asserts it on CFBundleName/
 // CFBundleDisplayName so the metadata matches the on-disk executable.
 // ad-hoc signing is macOS-only, so use the darwin value.
 const DISGUISE_BASE = require('./disguise-name.cjs').darwin;
@@ -159,13 +159,13 @@ const HELPER_SUFFIXES = ['', ' (GPU)', ' (Renderer)', ' (Plugin)'];
 
 /**
  * Re-assert the display name on the MAIN app's Info.plist so Finder/Dock/Spotlight
- * show "Natively". Stealth is reverted, so productName is already the brand and
- * the whole bundle (executable, CFBundleName, helpers) reads "Natively".
+ * show "Talkloom". Stealth is reverted, so productName is already the brand and
+ * the whole bundle (executable, CFBundleName, helpers) reads "Talkloom".
  *
  * ONLY CFBundleDisplayName is set here; CFBundleName is LEFT as the builder
  * default (= productName). Electron/Chromium derives the helper app name from
  * the main bundle's CFBundleName, so CFBundleName and the helper bundles must
- * agree — they do, both being "Natively", because productName drives both. Do
+ * agree — they do, both being "Talkloom", because productName drives both. Do
  * NOT hand-set CFBundleName to a value that differs from productName / the
  * helper bundle names, or Electron fails to find its helper app at launch
  * (electron_main_delegate_mac.mm "Unable to find helper app" → SIGTRAP at
@@ -183,11 +183,11 @@ function enforceMainAppDisplayName(appOutDir, appName) {
 
     try {
         // CFBundleDisplayName = what Finder/Dock/Spotlight shows (BRAND). Safe to brand.
-        execSync(`/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'Natively'" "${plistPath}"`, { stdio: 'pipe' });
+        execSync(`/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'Talkloom'" "${plistPath}"`, { stdio: 'pipe' });
         // Do NOT touch CFBundleName — it must stay the disguise alias so Electron finds
         // "<alias> Helper.app". Setting it to the brand is the "Unable to find helper app"
         // launch crash.
-        console.log('[Main Display] Main app CFBundleDisplayName set to "Natively" (CFBundleName left as the disguise alias)');
+        console.log('[Main Display] Main app CFBundleDisplayName set to "Talkloom" (CFBundleName left as the disguise alias)');
     } catch (err) {
         console.warn('[Main Display] PlistBuddy warning for main app:', err.message);
     }
@@ -196,7 +196,7 @@ function enforceMainAppDisplayName(appOutDir, appName) {
 /**
  * Re-assert the disguised name on each helper's Info.plist so the metadata
  * (CFBundleName / CFBundleDisplayName) matches the on-disk executable
- * ("<DISGUISE_BASE> Helper (X)") — no "Natively" left in the bundle.
+ * ("<DISGUISE_BASE> Helper (X)") — no alias left in the bundle.
  *
  * The .app folders and executable binaries are already named by
  * electron-builder from productName; we do NOT rename them here (that would
@@ -243,7 +243,7 @@ exports.default = async function (context) {
     }
 
     const appOutDir = context.appOutDir;
-    // The bundle folder is named from productName (now the brand, "Natively").
+    // The bundle folder is named from productName (now the brand, "Talkloom").
     // appName is used as a path component to find the .app and its helper
     // bundles, so it MUST be the on-disk folder name (productFilename).
     const appName = context.packager.appInfo.productFilename;

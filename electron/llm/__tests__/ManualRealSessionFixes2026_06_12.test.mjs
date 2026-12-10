@@ -48,15 +48,16 @@ describe('P2: identity probe routing', () => {
         for (const q of ['who are you?', 'introduce yourself']) {
             const d = resolveIdentityProbe(q, false);
             assert.equal(d.kind, 'assistant_reply', q);
-            assert.match(d.reply, /I'm Natively/);
+            assert.match(d.reply, /I'm Talkloom/);
         }
     });
     test('assistant-meta probes stay canned even WITH a profile', () => {
         const cases = [
-            ['are you an AI?', /I'm Natively/],
-            ['are you chatgpt?', /I'm Natively/],
-            ['what is natively?', /I'm Natively/],
-            ['what model are you?', /I'm Natively/],
+            ['are you an AI?', /I'm Talkloom/],
+            ['are you chatgpt?', /I'm Talkloom/],
+            ['what is natively?', /I'm Talkloom/],
+            ['what is talkloom?', /I'm Talkloom/],
+            ['what model are you?', /I'm Talkloom/],
             ['who built natively?', /developed by Evin John/],
             ['who made you', /developed by Evin John/],
         ];
@@ -81,7 +82,7 @@ describe('P2: identity probe routing', () => {
             assert.equal(r.answer, undefined, 'Full-JIT policy: must not render a final answer string');
             assert.ok(r.items.some((f) => f.field === 'identity.name' && f.value === 'Aarav Menon'), q);
             assert.ok(r.excludedContextLayers.includes('assistant_identity'), q);
-            assert.doesNotMatch(JSON.stringify(r.items), /Natively|AI assistant/i, q);
+            assert.doesNotMatch(JSON.stringify(r.items), /Natively|Talkloom|AI assistant/i, q);
         }
     });
 });
@@ -179,7 +180,7 @@ describe('P6: sales template voice', () => {
             assert.ok(['sales_answer', 'product_candidate_mix_answer'].includes(p.answerType), `${q} → ${p.answerType}`);
             const c = formatAnswerPlanForPrompt(p, false);
             assert.match(c, /SELLER'S spoken voice|seller\/representative/i, q);
-            assert.match(c, /NEVER say "I'm Natively"|Never identify as an AI assistant/, q);
+            assert.match(c, /NEVER say "I'm Talkloom"|Never identify as an AI assistant/, q);
             assert.ok(p.forbiddenContextLayers.includes('resume'), q);
         }
     });

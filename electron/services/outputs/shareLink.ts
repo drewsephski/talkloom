@@ -303,7 +303,7 @@ export function describeShareError(kind: ConnectionErrorKind | undefined, action
             : 'These notes are too long to share as a link. Share them as a file instead.';
         case 'rate_limited': return 'Too many links were made just now. Wait a while and try again.';
         case 'auth': return 'Sharing a link needs an active Natively plan or trial. Check Settings, AI Providers, then try again.';
-        case 'network': return 'Natively could not reach its server. Check your internet connection and try again.';
+        case 'network': return 'Talkloom could not reach its server. Check your internet connection and try again.';
         case 'timeout': return 'The server took too long to answer. Check your connection and try again.';
         case 'server': return action === 'create'
             ? 'The link could not be made right now. Try again in a few minutes.'
@@ -365,9 +365,9 @@ export async function revokeShareLink(id: string, revokeToken: string, opts: Sha
 
 export type ShareLinkResult = OutputResult & { link?: ShareLinkInfo };
 
-export const STORE_UNREADABLE = 'Natively could not read its list of shared links on this computer. Try again in a moment.';
+export const STORE_UNREADABLE = 'Talkloom could not read its list of shared links on this computer. Try again in a moment.';
 const SAVE_FAILED_OFF = 'The link was made but could not be saved on this computer, so it was turned off again. Try again.';
-const SAVE_FAILED_PENDING = 'The link was made but could not be saved on this computer, and it could not be turned off yet. Natively keeps trying while it is open.';
+const SAVE_FAILED_PENDING = 'The link was made but could not be saved on this computer, and it could not be turned off yet. Talkloom keeps trying while it is open.';
 const STILL_TURNING_OFF = 'The last link for this meeting is still being turned off. Check your internet connection and try again in a minute.';
 const DELETED_WHILE_CREATING = 'This meeting was deleted while its link was being made, so the link is being turned off.';
 

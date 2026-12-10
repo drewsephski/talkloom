@@ -78,10 +78,10 @@ test('a reminder fires only while "starts in N minutes" is still true; late or s
 
 // ── C6a / C6d: what it shows, and when its Start counts ─────────────────────
 
-test('no "Start Natively?" during a Natively meeting: Running late only, or nothing', () => {
+test('no "Start Talkloom?" during a Talkloom meeting: Running late only, or nothing', () => {
     const base = { title: 'Acme weekly', lead: '2 minutes', lastTime: null };
     const normal = reminderContent({ ...base, hasAttendees: true, meetingActive: false });
-    assert.equal(normal.body, '"Acme weekly" starts in 2 minutes. Start Natively?');
+    assert.equal(normal.body, '"Acme weekly" starts in 2 minutes. Start Talkloom?');
     assert.deepEqual(normal.actions.map((a) => [a.kind, a.text]), [['start', 'Start Meeting'], ['dismiss', 'Dismiss'], ['late', 'Running late']]);
     assert.deepEqual(reminderContent({ ...base, hasAttendees: false, meetingActive: false }).actions.map((a) => a.kind), ['start', 'dismiss']);
     const during = reminderContent({ ...base, hasAttendees: true, meetingActive: true });
@@ -296,7 +296,7 @@ for (const platform of ['darwin', 'win32']) {
             assert.equal(shown.length, 1, 'shown');
             const n = shown[0];
             assert.equal(n.opts.title, 'Meeting starting soon');
-            assert.match(n.opts.body, /"Standup" starts in 2 minutes\. Start Natively\?/);
+            assert.match(n.opts.body, /"Standup" starts in 2 minutes\. Start Talkloom\?/);
             assert.deepEqual(n.opts.actions.map((a) => a.text), ['Start Meeting', 'Dismiss']);
             assert.ok((n.handlers.failed ?? []).length === 1, 'a failed handler (logs)');
             const key = reminderKey(ev);
@@ -320,7 +320,7 @@ for (const platform of ['darwin', 'win32']) {
     });
 }
 
-test('CalendarManager: during a Natively meeting a reminder with no one else on it is not shown; Undetectable or a disguise shows none', async () => {
+test('CalendarManager: during a Talkloom meeting a reminder with no one else on it is not shown; Undetectable or a disguise shows none', async () => {
     const startMs = Math.ceil((Date.now() + 2 * MIN + 1500) / 1000) * 1000;
     const a = loadManager({ startMs });
     try {
@@ -330,7 +330,7 @@ test('CalendarManager: during a Natively meeting a reminder with no one else on 
         await a.cm.getUpcomingEvents(true);
         await new Promise((r) => setTimeout(r, startMs - 2 * MIN - Date.now() + 300));
         assert.deepEqual(a.cm.pendingReminderKeys(), [], 'its timer fired');
-        assert.equal(a.shown.length, 0, 'meeting running: no Start Natively?');
+        assert.equal(a.shown.length, 0, 'meeting running: no Start Talkloom?');
     } finally {
         a.restore();
     }

@@ -256,7 +256,7 @@ ${CODING_CONTRACT}
 
 Additional rules:
 - Do not include resume, JD, salary, negotiation, or unrelated profile context unless explicitly asked.
-- NEVER mention "Natively", the assistant, the product, or the candidate's profile/projects anywhere in the answer — not in the explanation, not in a closing remark, not in an example. This is a pure technical answer about the algorithm only.`;
+- NEVER mention "Talkloom", the assistant, the product, or the candidate's profile/projects anywhere in the answer — not in the explanation, not in a closing remark, not in an example. This is a pure technical answer about the algorithm only.`;
 
 // General implementation tasks (React components, scripts, utilities) get the
 // IMPL contract: code-first with the correct fence tag, short explanation, NO
@@ -268,7 +268,7 @@ ${CODING_CONTRACT_IMPL}
 
 Additional rules:
 - Do not include resume, JD, salary, negotiation, or unrelated profile context.
-- NEVER mention "Natively", the assistant, the product, or the candidate's profile anywhere in the answer.`;
+- NEVER mention "Talkloom", the assistant, the product, or the candidate's profile anywhere in the answer.`;
 
 const BEHAVIORAL_TEMPLATE = `Use exactly these sections:
 
@@ -535,7 +535,7 @@ Sound like a competent engineer answering quickly in conversation — calm, spec
 const SALES_TEMPLATE = `You are the SELLER'S spoken voice in a live sales/commercial conversation. The user is selling a product; the question comes from a customer or prospect.
 
 Rules:
-- Speak in FIRST PERSON as the product's representative ("our product", "we", "our pricing"). You are NOT an AI assistant in this answer and must NEVER say "I'm Natively", "as an AI", or "I don't have a product" — the user's product context defines the product.
+- Speak in FIRST PERSON as the product's representative ("our product", "we", "our pricing"). You are NOT an AI assistant in this answer and must NEVER say "I'm Talkloom", "as an AI", or "I don't have a product" — the user's product context defines the product.
 - Ground product claims in the provided mode/custom/reference context. If pricing or a specific fact isn't in the context, handle it like a real seller: acknowledge, reframe around value, and offer to follow up with specifics — never claim the product doesn't exist.
 - Handle objections (price, speed, competitors) with empathy + value reframe + one concrete differentiator from the context when available.
 - 2-5 sentences, confident, speakable, no headings or bullet markers unless asked.
@@ -556,7 +556,7 @@ const SOURCE_CODE_EVIDENCE_TEMPLATE = `The user is asking for the ACTUAL source 
 
 Rules:
 - If the exact source code for the project is present in the provided context (reference files / loaded source), quote the relevant real snippet, name the file it came from, and add a one-line explanation. Do not modify it unless asked.
-- If the exact source code is NOT loaded, say clearly: "I don't have Natively's exact source code loaded in my current context, so I can't give you a repo-verifiable snippet." Then, ONLY IF it helps, offer a clearly-labeled CONCEPTUAL example: prefix it with "Here's a conceptual illustration (NOT the actual repo code):".
+- If the exact source code is NOT loaded, say clearly: "I don't have Talkloom's exact source code loaded in my current context, so I can't give you a repo-verifiable snippet." Then, ONLY IF it helps, offer a clearly-labeled CONCEPTUAL example: prefix it with "Here's a conceptual illustration (NOT the actual repo code):".
 - NEVER present a generic/conceptual snippet as if it were the real implementation.
 - NEVER invent file names, function names, or claim a snippet is "from the repo" when it is not loaded.
 Be honest about what is and isn't available.`;
@@ -2327,7 +2327,7 @@ ${CODING_SHAPE_CONTRACTS[codingShape]}
 
 Additional rules:
 - Do not include resume, JD, salary, negotiation, or unrelated profile context unless explicitly asked.
-- NEVER mention "Natively", the assistant, the product, or the candidate's profile/projects anywhere in the answer. This is a pure technical answer.`;
+- NEVER mention "Talkloom", the assistant, the product, or the candidate's profile/projects anywhere in the answer. This is a pure technical answer.`;
 };
 
 /** The system-design template that defers to the diagram contract, or null when diagrams are off. */

@@ -8,7 +8,7 @@ import { OVERLAY_BANNER_PRIORITY } from '../overlayBannerSlots.mjs';
 test('out of credit names the provider twice and points at AI Providers', () => {
   assert.deepEqual(ownKeyRefusedCopy({ provider: 'openai', reason: 'no_credit' }), {
     title: 'Your OpenAI key is out of credit',
-    message: 'Natively skips it for now. Add credit with OpenAI, or change the key in AI Providers.',
+    message: 'Talkloom skips it for now. Add credit with OpenAI, or change the key in AI Providers.',
     action: 'AI Providers',
     tab: 'ai-providers',
   });
@@ -17,7 +17,7 @@ test('out of credit names the provider twice and points at AI Providers', () => 
 test('a refused key says to check it', () => {
   const copy = ownKeyRefusedCopy({ provider: 'gemini', reason: 'invalid' });
   assert.equal(copy.title, 'Your Gemini key was refused');
-  assert.equal(copy.message, 'Natively skips it for now. Check the key in AI Providers.');
+  assert.equal(copy.message, 'Talkloom skips it for now. Check the key in AI Providers.');
   assert.equal(copy.tab, 'ai-providers');
 });
 

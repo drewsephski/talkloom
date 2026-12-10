@@ -109,7 +109,7 @@ export const STATIC_EMBEDDING_MODELS = Object.freeze({
     // (bundledLocalEmbedding.ts). Not `lightweight`: that flag drives the
     // "your embeddings are lightweight" notice, which was true of MiniLM and is
     // not of this model (docs/local-embedding-benchmark.md §12b).
-    Object.freeze({ id: BUNDLED_LOCAL_EMBEDDING.modelId, label: BUNDLED_LOCAL_EMBEDDING.label, dimensions: BUNDLED_LOCAL_EMBEDDING.dimensions, dimensionsVerified: true, note: 'Bundled with Natively. Runs entirely on this device; nothing leaves the machine.' }),
+    Object.freeze({ id: BUNDLED_LOCAL_EMBEDDING.modelId, label: BUNDLED_LOCAL_EMBEDDING.label, dimensions: BUNDLED_LOCAL_EMBEDDING.dimensions, dimensionsVerified: true, note: 'Bundled with Talkloom. Runs entirely on this device; nothing leaves the machine.' }),
   ]),
   /**
    * Voyage AI's embedding suite (docs.voyageai.com, checked 2026-08-31).

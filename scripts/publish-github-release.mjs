@@ -455,7 +455,7 @@ async function main() {
   const platform = normalizePlatform(o.platform);
   const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
   const version = o.version || pkg.version;
-  const productName = pkg.build?.productName || pkg.productName || 'Natively';
+  const productName = pkg.build?.productName || pkg.productName || 'Talkloom';
   const repo = repoSlug(pkg);
   if (!o.tag) {
     if (o.mode !== 'publish') throw new Error('--tag is required with --verify-remote / --backfill');

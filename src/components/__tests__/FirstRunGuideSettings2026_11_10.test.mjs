@@ -23,7 +23,7 @@ test('SettingsGuide: honest trial copy, purchases and keys move the guide, AI pr
   // judges plan_changed from its own sources (FirstRunGuideReview2026_11_10).
   for (const s of ["type: 'own_keys'", "type: 'keys_done'", "type: 'plan_changed'", 'getTrialStatus', 'planStepTitle(',
     'getStoredCredentials', 'getSttProvider', 'getEmbeddingStatus', 'onCredentialsChanged', 'onLicenseStatusChanged',
-    "'Use my own keys'", "'Set up Natively your way.'", '[data-guide="nav-plans"]', '[data-guide="nav-ai-providers"]']) {
+    "'Use my own keys'", "'Set up Talkloom your way.'", '[data-guide="nav-plans"]', '[data-guide="nav-ai-providers"]']) {
     assert.ok(g.includes(s), s);
   }
   const order = ["tr('AI provider')", "tr('Speech-to-text')", "tr('Retrieval')"].map((s) => g.indexOf(s));

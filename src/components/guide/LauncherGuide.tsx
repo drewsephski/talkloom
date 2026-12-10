@@ -176,7 +176,7 @@ export const LauncherGuide: React.FC<Props> = ({ onOpenSettings, onOpenMeeting, 
         anchor='[data-guide="start"]'
         width={330}
         stepId="start2"
-        title={tr('Start Natively again.')}
+        title={tr('Start Talkloom again.')}
         body={tr('This time your meeting opens in the notepad.')}
         waiting={tr('Waiting for you')}
         done={justDone}

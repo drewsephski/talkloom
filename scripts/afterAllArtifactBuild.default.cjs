@@ -165,7 +165,7 @@ async function runHook(buildResult, deps) {
       return [];
     }
 
-    // The bundle inside is "Natively.app" (productName = the brand; stealth
+    // The bundle inside is "Talkloom.app" (productName = the brand; stealth
     // reverted). The check below discovers it by the ".app" suffix, so it is
     // name-agnostic either way.
     const problems = [];

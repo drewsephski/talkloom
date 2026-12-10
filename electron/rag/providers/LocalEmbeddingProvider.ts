@@ -471,7 +471,7 @@ export class LocalEmbeddingProvider implements IEmbeddingProvider {
       // Human-readable status; `details.reason` carries the debug classification.
       message: status.recoverable
         ? 'Local embedding fallback running in degraded mode. Some semantic search features may be slower or less accurate.'
-        : 'Natively local embedding fallback assets are missing or corrupted. Please reinstall Natively.',
+        : 'Talkloom local embedding fallback assets are missing or corrupted. Please reinstall Talkloom.',
       recoverable: status.recoverable,
       details: { backend: status.backend, reason: status.reason, error: status.message },
     });
@@ -503,7 +503,7 @@ export class LocalEmbeddingProvider implements IEmbeddingProvider {
       health: 'missing_required_asset',
       requiredForStartup: false,
       requiredForCoreFallback: true,
-      message: 'Natively local embedding fallback assets are missing or corrupted. Please reinstall Natively.',
+      message: 'Talkloom local embedding fallback assets are missing or corrupted. Please reinstall Talkloom.',
       recoverable: false,
       details: { reason: 'worker-died-before-ready', error: message },
     });

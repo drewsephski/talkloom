@@ -279,7 +279,7 @@ async function saveExport(appState: AppState, event: any, doc: NotesDocument, fo
     } catch (err: any) {
         console.warn('[Outputs] export failed:', err?.code || 'write failed');
         return { ok: false, kind: 'unknown', message: err?.code === 'EACCES' || err?.code === 'EPERM'
-            ? 'Natively is not allowed to write there. Pick another folder.'
+            ? 'Talkloom is not allowed to write there. Pick another folder.'
             : 'The file could not be saved. Try another folder.' };
     }
 }
@@ -573,7 +573,7 @@ export function registerOutputsIpc(
                 : describeConnectionError(kind, 'Slack') };
         }
         const webhook = getConnectionsStore().addSlackWebhook(typeof label === 'string' ? label : '', u);
-        if (!webhook) return { ok: false, kind: 'invalid_input', message: 'You have added as many Slack channels as Natively keeps. Remove one first.' };
+        if (!webhook) return { ok: false, kind: 'invalid_input', message: 'You have added as many Slack channels as Talkloom keeps. Remove one first.' };
         return { ok: true, webhook, ...(getConnectionsStore().isPersistent() ? {} : { message: describeConnectionError('storage_unavailable', 'Slack') }) };
     }));
     safeHandle('outputs:slack-remove', guard(FORBIDDEN, async (_e, id: unknown) => {

@@ -75,16 +75,16 @@ export class AppleCalendarProvider implements CalendarEventProvider {
 
     async connect(): Promise<void> {
         const native = this.native();
-        if (!native) throw new CalendarSourceError('Apple Calendar needs a newer version of Natively.');
+        if (!native) throw new CalendarSourceError('Apple Calendar needs a newer version of Talkloom.');
         let access = this.access();
         if (access === 'notDetermined' && typeof native.requestCalendarAccess === 'function') {
             access = eventKitAccessOf(await native.requestCalendarAccess());
         }
         if (access === 'missingUsageDescription') {
-            throw new CalendarSourceError('This copy of Natively can’t ask for calendar access. Install the latest version.');
+            throw new CalendarSourceError('This copy of Talkloom can’t ask for calendar access. Install the latest version.');
         }
         if (access !== 'fullAccess') {
-            throw new CalendarSourceError('Natively isn’t allowed to read your calendars. Turn it on in System Settings.');
+            throw new CalendarSourceError('Talkloom isn’t allowed to read your calendars. Turn it on in System Settings.');
         }
         this.enabled = true;
         writeSourcesFile(this.deps.userDataDir, { apple: true });

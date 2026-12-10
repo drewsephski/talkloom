@@ -62,5 +62,5 @@ test('step 12 keeps Stop on screen beside an open Ask and says where it is', () 
   const page = read('src/components/NotesWindow.tsx');
   assert.ok(page.includes("const foldListening = askOpen && notesGuide.live !== 'stop2';"));
   assert.ok(page.includes('animate={foldListening'), 'the listening pill folds on foldListening, not askOpen');
-  assert.ok(read('src/components/guide/NotesGuide.tsx').includes("'Press the stop button ■ in the bar at the bottom. Natively writes up your notes.'"));
+  assert.ok(read('src/components/guide/NotesGuide.tsx').includes("'Press the stop button ■ in the bar at the bottom. Talkloom writes up your notes.'"));
 });

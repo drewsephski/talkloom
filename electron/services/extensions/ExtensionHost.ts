@@ -336,7 +336,7 @@ class UtilityProcessExtensionHost implements ExtensionHost {
     };
 
     return utilityProcess.fork(bootstrapPath(), [], {
-      serviceName: `Natively Extension (${this.extensionId})`,
+      serviceName: `Talkloom Extension (${this.extensionId})`,
       // Inherited so the child's stdout/stderr land in the app log alongside
       // everything else; the extension's own logging goes over RPC.
       stdio: 'inherit',

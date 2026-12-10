@@ -41,7 +41,7 @@ It helps when you're stuck for words, then writes everything up when the call en
 
 <img src=".github/images/natively-full-demo.gif" width="900" alt="Screen recording: suggestions appear over a live call, then the finished meeting notes open">
 
-<sub>A real recording. Talkloom is based on an app called Natively, so you'll still see that name on screen.</sub>
+<sub>A real recording. Talkloom is based on an app called Natively, and this was recorded before the new name and icon.</sub>
 
 </div>
 

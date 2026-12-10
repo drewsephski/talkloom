@@ -265,16 +265,19 @@ describe('splash wiring', () => {
     assert.match(app, /if \(showWelcome\) cameFromWelcome\.current = true;/);
   });
 
-  // The splash is frozen on the mark it was designed with: every stroke 68 wide. On 2026-10-03 the
-  // white logo everywhere else went to 75 and the owner asked for this animation to stay exactly as
-  // it is, so the splash and the app logo are no longer one path. Do not make them agree again by
-  // editing the splash.
-  test('the splash keeps its own equal-stroke mark (every stroke 68 wide)', () => {
-    const d = renderer.match(/const MARK_D = '([^']+)'/)[1];
-    assert.ok(d.includes('A338 338'), 'ring: outer radius 406, inner 338');
-    assert.ok(d.includes('M288 192.77 H356') && d.includes('M668 192.77 H736'), 'uprights 68 wide');
+  // The splash, the in-app logo and the brand file are three copies of one path.
+  test('the splash and TalkloomLogoMark draw the mark master (brand/talkloom-mark-white.svg)', () => {
+    const svg = read('../../../brand/talkloom-mark-white.svg');
+    const master = svg.match(/ d="([^"]+)"/)[1];
+    assert.equal(renderer.match(/const MARK_D = '([^']+)'/)[1], master, 'the splash mark has drifted from its master');
+    const [, x, y, box] = renderer.match(/const MARK_X = (\d+), MARK_Y = (\d+), MARK_BOX = (\d+);/);
+    const viewBox = `viewBox="${x} ${y} ${box} ${box}"`;
+    assert.ok(svg.includes(viewBox), 'the splash crops the mark differently from its master');
+    const mark = read('../TalkloomLogoMark.tsx');
+    assert.ok(mark.includes(`d="${master}"`) && mark.includes(viewBox), 'the app logo and its master have drifted apart');
   });
 
+  // Still drawn beside the Natively API, which is Natively's own service.
   test('NativelyLogoMark draws the white logo master (brand/natively-mark-white.svg)', () => {
     const mark = read('../NativelyLogoMark.tsx');
     const master = read('../../../brand/natively-mark-white.svg').match(/ d="([^"]+)"/)[1];

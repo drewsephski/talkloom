@@ -11113,7 +11113,7 @@ let isMultimodal = !!(imagePaths?.length);
       // generic text below ("check the proxy is reachable") is the wrong advice
       // for a model that answered the test and could not read the image.
       if (selectedGateway && sel && storedVisionTest(sel.provider, sel.model, this.visionStoreBaseURL(sel.provider))?.reads === false) {
-        throw new Error(`No vision-capable provider configured. The selected ${selectedGateway} model can't read screenshots — Natively tested it with an image and it could not read it. Pick a model that can, or add another vision provider in Settings.`);
+        throw new Error(`No vision-capable provider configured. The selected ${selectedGateway} model can't read screenshots — Talkloom tested it with an image and it could not read it. Pick a model that can, or add another vision provider in Settings.`);
       }
       // AgentRouter is a hosted service with a fixed catalogue, so "check the
       // proxy is reachable" is the wrong advice there: the only way to land

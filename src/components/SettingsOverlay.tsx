@@ -2628,7 +2628,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                     onClick={() => window.electronAPI.quitApp()}
                                     className="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors flex items-center gap-3"
                                 >
-                                    <LogOut size={16} /> {t('Quit Natively')}
+                                    <LogOut size={16} /> {t('Quit Talkloom')}
                                 </button>
                             </div>
                         </div>
@@ -2689,7 +2689,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                     <div className="space-y-3.5">
                                         <div data-settings-stagger>
                                             <h3 className="settings-heading text-text-primary mb-1">{t('General settings')}</h3>
-                                            <p className="text-xs text-text-secondary mb-2">{t('Customize how Natively works for you')}</p>
+                                            <p className="text-xs text-text-secondary mb-2">{t('Customize how Talkloom works for you')}</p>
 
                                             <div className="rounded-xl border bg-transparent border-transparent divide-y divide-border-subtle/20">
                                             <div className="space-y-0">
@@ -2728,7 +2728,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                             </h3>
                                                             <p className="text-xs text-text-secondary mt-0.5">
                                                                 <Presence kind="text" id={isUndetectable ? 'undetectable' : 'detectable'}>
-                                                                    {isUndetectable ? t('Natively is currently undetectable by screen-sharing.') : t('Natively is currently detectable by screen-sharing.')}
+                                                                    {isUndetectable ? t('Talkloom is currently undetectable by screen-sharing.') : t('Talkloom is currently detectable by screen-sharing.')}
                                                                 </Presence>{' '}
                                                                 {/* The underline fades in with the hover rather than snapping on. */}
                                                                 <button onClick={() => window.electronAPI?.openExternal?.('https://natively.software/supportedapps')} className="text-accent-primary underline decoration-transparent hover:decoration-current transition-colors duration-150 ease-out">{t('Supported apps here')}</button>
@@ -2758,7 +2758,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                             <div className="min-w-0">
                                                                 <h3 className="settings-title text-text-primary">{t('Keep running when closed')}</h3>
                                                                 <p className="text-xs text-text-secondary mt-0.5">
-                                                                    {t('In Undetectable mode, closing hides Natively. Bring it back with {keys}.')
+                                                                    {t('In Undetectable mode, closing hides Talkloom. Bring it back with {keys}.')
                                                                         .replace('{keys}', (shortcuts.toggleVisibility ?? []).join('+') || t('the Toggle Visibility shortcut'))}
                                                                 </p>
                                                                 {launcherClosePreferenceError && (
@@ -2786,13 +2786,13 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                             <Power size={20} />
                                                         </div>
                                                         <div>
-                                                            <h3 className="settings-title text-text-primary">{t('Open Natively when you log in')}</h3>
-                                                            <p className="text-xs text-text-secondary mt-0.5">{t('Natively will open automatically when you log in to your computer')}</p>
+                                                            <h3 className="settings-title text-text-primary">{t('Open Talkloom when you log in')}</h3>
+                                                            <p className="text-xs text-text-secondary mt-0.5">{t('Talkloom will open automatically when you log in to your computer')}</p>
                                                         </div>
                                                     </div>
                                                     <SettingsToggle
                                                         checked={openOnLogin}
-                                                        label={t('Open Natively when you log in')}
+                                                        label={t('Open Talkloom when you log in')}
                                                         onChange={() => {
                                                             const newState = !openOnLogin;
                                                             setOpenOnLogin(newState);
@@ -2813,13 +2813,13 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                                 <Keyboard size={20} />
                                                             </div>
                                                             <div>
-                                                                <h3 className="settings-title text-text-primary">{t('Protect Natively shortcuts')}</h3>
+                                                                <h3 className="settings-title text-text-primary">{t('Protect Talkloom shortcuts')}</h3>
                                                                 <p className="text-xs text-text-secondary mt-0.5">{t('Keeps shortcuts from typing into the app below.')}</p>
                                                             </div>
                                                         </div>
                                                         <SettingsToggle
                                                             checked={shortcutGuard}
-                                                            label={t('Protect Natively shortcuts')}
+                                                            label={t('Protect Talkloom shortcuts')}
                                                             onChange={async () => {
                                                                 const previous = shortcutGuard;
                                                                 const newState = !previous;
@@ -2928,7 +2928,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                         </div>
                                                         <div>
                                                             <h3 className="settings-title text-text-primary">{t('Theme')}</h3>
-                                                            <p className="text-xs text-text-secondary mt-0.5">{t('Customize how Natively looks on your device')}</p>
+                                                            <p className="text-xs text-text-secondary mt-0.5">{t('Customize how Talkloom looks on your device')}</p>
                                                         </div>
                                                     </div>
 
@@ -2990,7 +2990,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                         </div>
                                                         <div>
                                                             <h3 className="settings-title text-text-primary">{t('Language')}</h3>
-                                                            <p className="text-xs text-text-secondary mt-0.5">{t('Interface language for Natively')}</p>
+                                                            <p className="text-xs text-text-secondary mt-0.5">{t('Interface language for Talkloom')}</p>
                                                         </div>
                                                     </div>
 
@@ -3057,7 +3057,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                         <div>
                                                             <h3 className="settings-title text-text-primary">{t('Version')}</h3>
                                                             <p className="text-xs text-text-secondary mt-0.5">
-                                                                {t('You are currently using Natively version')} {packageJson.version}
+                                                                {t('You are currently using Talkloom version')} {packageJson.version}
                                                             </p>
                                                         </div>
                                                     </div>
@@ -3420,7 +3420,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                 <h3 className="settings-heading text-text-primary">{t('Process Disguise')}</h3>
                                             </div>
                                             <p className="text-xs text-text-secondary">
-                                                {t('Disguise Natively as another application to prevent detection during screen sharing.')}
+                                                {t('Disguise Talkloom as another application to prevent detection during screen sharing.')}
                                                 <span className="block mt-1 text-text-tertiary">
                                                     {t('Select a disguise to be automatically applied when Undetectable mode is on.')}
                                                 </span>
@@ -3512,7 +3512,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                     <div className="flex items-start justify-between">
                                         <div>
                                             <h3 className="settings-heading text-text-primary mb-1">{t('Keyboard shortcuts')}</h3>
-                                            <p className="text-xs text-text-secondary">{t('Natively works with these easy to remember commands.')}</p>
+                                            <p className="text-xs text-text-secondary">{t('Talkloom works with these easy to remember commands.')}</p>
                                         </div>
                                         <button
                                             onClick={resetShortcuts}
@@ -3533,7 +3533,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                 <DescriptionSwap id={globalShortcutsEnabled ? 'global' : 'focused'}>
                                                     {globalShortcutsEnabled
                                                         ? t('Shortcuts work even when another app is focused.')
-                                                        : t('Shortcuts work only while Natively is focused. Toggle Visibility stays global so you can always bring Natively back.')}
+                                                        : t('Shortcuts work only while Talkloom is focused. Toggle Visibility stays global so you can always bring Talkloom back.')}
                                                 </DescriptionSwap>
                                             </p>
                                         </div>
@@ -4318,7 +4318,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                                 />
                                                             </div>
                                                             <p className="text-[11px] text-text-secondary mt-2">
-                                                                {t('macOS is fetching this language. You can keep using Natively; the download continues in the background.')}
+                                                                {t('macOS is fetching this language. You can keep using Talkloom; the download continues in the background.')}
                                                             </p>
                                                         </>
                                                     ) : (
@@ -4639,7 +4639,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                         </div>
                                                         <div>
                                                             <h3 className="settings-title text-text-primary">{t("Follow the meeting app's mute")}</h3>
-                                                            <p className="text-xs text-text-secondary mt-0.5">{t("While you're muted in Zoom, Teams or Meet, Natively doesn't transcribe your microphone.")}</p>
+                                                            <p className="text-xs text-text-secondary mt-0.5">{t("While you're muted in Zoom, Teams or Meet, Talkloom doesn't transcribe your microphone.")}</p>
                                                         </div>
                                                     </div>
                                                     <SettingsToggle
@@ -4670,7 +4670,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                         <div>
                                                             <h3 className="settings-title text-text-primary">{t('Dictation')}</h3>
                                                             <p className="text-xs text-text-secondary mt-0.5">
-                                                                {t('Press {keys}, speak, then press it again. Natively tidies what you said and copies it, ready to paste with {paste}. Not during a meeting.')
+                                                                {t('Press {keys}, speak, then press it again. Talkloom tidies what you said and copies it, ready to paste with {paste}. Not during a meeting.')
                                                                     .replace('{keys}', (shortcuts.dictation ?? []).join(isMac ? '' : '+') || t('the dictation shortcut'))
                                                                     .replace('{paste}', isMac ? '⌘V' : 'Ctrl+V')}
                                                             </p>

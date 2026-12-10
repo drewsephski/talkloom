@@ -47,6 +47,12 @@ describe('ProfileOutputValidator: catches the spec §7 failure modes', () => {
     assert.ok(r.errorCodes.includes('assistant_identity_leak'));
   });
 
+  test('1b. the same leak under the current app name ("I am Talkloom")', () => {
+    const r = validate("I am Talkloom, your meeting copilot.", 'What is your name?');
+    assert.equal(r.ok, false);
+    assert.ok(r.errorCodes.includes('assistant_identity_leak'));
+  });
+
   test('2. "I am an AI assistant" leak on a profile question', () => {
     const r = validate("I'm an AI assistant and don't have a personal name.", 'What is your name?');
     assert.equal(r.ok, false);
@@ -106,7 +112,7 @@ describe('ProfileOutputValidator: repair instructions', () => {
     const r = validate('I am Natively, an AI assistant.', 'What is your name?');
     const instr = buildProfileRepairInstruction(r);
     assert.match(instr, /first person/i);
-    assert.match(instr, /Never say you are Natively/i);
+    assert.match(instr, /Never say you are Talkloom/i);
   });
   test('coding leak yields a remove-profile correction', () => {
     const r = validate("Based on the candidate's resume, here is the code.", 'Write two sum', { candidateDirected: false });

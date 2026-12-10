@@ -22,7 +22,7 @@ const KNOWN_ORIGINS = new Set(['stt', 'manual_chat', 'assistant', 'system_instru
  */
 const SAVED_CHAT_REPLY = 'assistant_chat';
 
-const ASSISTANT_SPEAKER_RE = /^(assistant|ai|model|natively)$/i;
+const ASSISTANT_SPEAKER_RE = /^(assistant|ai|model|talkloom|natively)$/i;
 
 export interface SavedTranscriptLine {
   speaker?: string;

@@ -323,8 +323,8 @@ test('provider: connect failures are plain sentences', async () => {
         'Use the https:// or webcal:// version of this link.',
         'That doesn’t look like a calendar link. Paste the address that ends in .ics.',
         'This link doesn’t lead to a calendar. Paste the address that ends in .ics.',
-        'Natively couldn’t open this link. Check that it is the private or public address and try again.',
-        'Natively couldn’t reach this link. Check your connection and try again.',
+        'Talkloom couldn’t open this link. Check that it is the private or public address and try again.',
+        'Talkloom couldn’t reach this link. Check your connection and try again.',
         'This calendar is too large to read (over 5 MB).',
     ]);
     for (const r of reasons) assert.doesNotMatch(r, /\b\d{3}\b|HTTP|ENOTFOUND|fetch failed/);

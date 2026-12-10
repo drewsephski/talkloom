@@ -171,8 +171,8 @@ test('macOS Dock/Finder show the brand, and CFBundleName is left to the builder 
   const extendInfo = pkg.build?.mac?.extendInfo ?? {};
   assert.equal(
     extendInfo.CFBundleDisplayName,
-    'Natively',
-    'build.mac.extendInfo.CFBundleDisplayName must be "Natively" (Dock/Finder brand)'
+    'Talkloom',
+    'build.mac.extendInfo.CFBundleDisplayName must be "Talkloom" (Dock/Finder brand)'
   );
   assert.ok(
     !('CFBundleName' in extendInfo),
@@ -182,9 +182,9 @@ test('macOS Dock/Finder show the brand, and CFBundleName is left to the builder 
   for (const key of Object.keys(extendInfo).filter((k) => k.endsWith('UsageDescription'))) {
     assert.match(
       extendInfo[key],
-      /^Natively needs |^Natively uses /,
+      /^Talkloom needs |^Talkloom uses /,
       `${key} renders next to the displayed app name, so it must address the ` +
-        `user as Natively, not as the disguise alias`
+        `user as Talkloom, not as the disguise alias`
     );
   }
 });
@@ -199,7 +199,7 @@ test('ad-hoc-sign.js does NOT hand-set the MAIN app CFBundleName (Electron finds
   // so it always matches the helper bundles; only CFBundleDisplayName is set explicitly.
   const src = fs.readFileSync(path.join(repoRoot, 'scripts', 'ad-hoc-sign.js'), 'utf8');
   assert.ok(
-    !/Set :CFBundleName ['"]Natively/.test(src),
+    !/Set :CFBundleName ['"]Talkloom/.test(src),
     'scripts/ad-hoc-sign.js must NOT hand-set the MAIN app CFBundleName to a literal: ' +
       'Electron locates its helper app by CFBundleName, so it must stay the builder ' +
       'default (= productName). Brand the main app only via CFBundleDisplayName.'
@@ -210,7 +210,7 @@ test('committed productName matches the single source of truth (release builds u
   // release-macos.yml invokes electron-builder DIRECTLY (it hand-rolls stages to
   // dodge a rimraf race, so package-app.js's per-platform productName swap never
   // runs). The committed productName IS the release on-disk identity, so it must
-  // equal scripts/disguise-name.cjs (now "Natively" — stealth reverted). If a
+  // equal scripts/disguise-name.cjs (now "Talkloom" — stealth reverted). If a
   // per-platform name is ever reintroduced there, this keeps the committed
   // default in lockstep with it.
   const disguise = createRequire(import.meta.url)('../disguise-name.cjs');
@@ -249,7 +249,7 @@ test('the default mac build makes a DMG, and only on an electron-builder whose D
 
 test('the mac DMG names its file and volume from productName', () => {
   // The DMG file and the mounted volume both resolve from productName (now the
-  // brand, "Natively"): its own artifactName template keeps the file name from
+  // brand, "Talkloom"): its own artifactName template keeps the file name from
   // inheriting the updater zip's, and the title names the mounted volume.
   assert.equal(pkg.build?.dmg?.artifactName, '${productName}-${version}-${arch}.${ext}');
   assert.equal(pkg.build?.dmg?.title, '${productName}');

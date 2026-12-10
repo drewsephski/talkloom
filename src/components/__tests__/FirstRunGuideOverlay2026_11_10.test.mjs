@@ -29,7 +29,7 @@ test('OverlayGuide reports answers and screenshots and teaches the real keys', (
   for (const s of ["type: 'answer_shown'", 'onIntelligenceSuggestedAnswer', 'onIntelligenceManualResult',
     "'chat:whatToAnswer'", "'general:take-screenshot'", "'general:selective-screenshot'",
     '[data-guide="what-to-answer"]', "'Not on a call? Play any interview video, or ask a question out loud.'",
-    "'They just asked you something.'", "'Show Natively your screen.'", "'Stop the meeting when you’re ready.'"]) {
+    "'They just asked you something.'", "'Show Talkloom your screen.'", "'Stop the meeting when you’re ready.'"]) {
     assert.ok(g.includes(s), s);
   }
   assert.ok(!/\.focus\(|autoFocus/.test(g), 'the strip never takes focus from the call');
