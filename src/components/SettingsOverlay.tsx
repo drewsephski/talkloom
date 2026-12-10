@@ -3,6 +3,7 @@ import { LANG_NATIVE_NAMES, useLanguage, useT } from '../i18n';
 import { AutoAnswerAccessDialog, AutoAnswerModelCard, AutoAnswerStopSharingDialog } from '../premium';
 import { CalendarSettings } from './settings/CalendarSettings';
 import { ConnectionsSettings } from './settings/ConnectionsSettings';
+import { InterviewSettings } from './settings/InterviewSettings';
 import packageJson from '../../package.json';
 import {
     X, Mic, Speaker, Monitor, Keyboard, User, LifeBuoy, LogOut, Upload,
@@ -458,6 +459,7 @@ const ProviderSelect: React.FC<ProviderSelectProps> = ({ value, options, onChang
    direction rather than guessing. Keep in sync with the <nav> below. */
 const SETTINGS_NAV_ORDER = [
     'general',
+    'interview',
     'plans',
     'ai-providers',
     'retrieval',
@@ -2527,6 +2529,13 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                     >
                                         {activeTab === 'general' && navActivePill}
                                         <Monitor size={16} /> {t('General')}
+                                    </button>
+                                    <button
+                                        onClick={() => setActiveTab('interview')}
+                                        className={navItemClass(activeTab === 'interview')}
+                                    >
+                                        {activeTab === 'interview' && navActivePill}
+                                        <Briefcase size={16} /> {t('Interview')}
                                     </button>
                                     <button
                                         data-guide="nav-plans"
@@ -4723,6 +4732,8 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                     }}
                                 />
                             )}
+
+                            {activeTab === 'interview' && <InterviewSettings />}
 
                             {activeTab === 'calendar' && <CalendarSettings />}
 

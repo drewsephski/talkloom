@@ -213,6 +213,7 @@ export interface ElectronAPI {
   localWhisperGetModels?: () => Promise<{ models: any[]; activeModelId: string }>
   /** People sharing the microphone: diarize the mic channel and split its voices at save. */
   /** "About you" (Profile Intelligence › Cue Cards, Pro): a few lines the meeting notes prompt reads as the user's own bio. */
+  interviewProfile?: import('./interviewProfile').InterviewProfileApi
   userBioGet?: () => Promise<{ bio: string }>
   userBioSet?: (bio: string) => Promise<{ success: boolean; bio?: string; error?: string }>
   /** The notes window's "Shorten": the tightened line, or null when it must not replace the original. */

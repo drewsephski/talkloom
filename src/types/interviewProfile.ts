@@ -121,6 +121,26 @@ export interface InterviewProfilePreview {
   withheld: 'off' | 'privacy' | null;
 }
 
+/** A picked file's text. null: the user cancelled. */
+export type InterviewProfileFile = { ok: true; name: string; text: string } | InterviewProfileFailure | null;
+
+/** window.electronAPI.interviewProfile, answered by electron/services/interviewProfile/interviewProfileIpc.ts. */
+export interface InterviewProfileApi {
+  get(): Promise<InterviewProfileResult>;
+  reload(): Promise<InterviewProfileResult>;
+  update(patch: InterviewProfilePatch): Promise<InterviewProfileResult>;
+  /** `category` is a FactCategory, or 'communication.' and a CommunicationKey. */
+  deleteFact(category: string, fact: string): Promise<InterviewProfileResult>;
+  clearFacts(): Promise<InterviewProfileResult>;
+  deleteAll(): Promise<InterviewProfileResult>;
+  importJson(text: string): Promise<InterviewProfileImportResult | InterviewProfileFailure>;
+  exportJson(): Promise<{ ok: true; json: string } | InterviewProfileFailure>;
+  /** The request to paste into another AI assistant, which answers with the JSON to import. */
+  exportRequest(): Promise<string | InterviewProfileFailure>;
+  preview(): Promise<InterviewProfilePreview | InterviewProfileFailure>;
+  readFile(kind: 'document' | 'json'): Promise<InterviewProfileFile>;
+}
+
 export const emptyVoice = (): VoiceProfile => ({ samples: [], phrases: [], avoidPhrases: [] });
 
 export function emptyPersonalContext(): PersonalContext {
