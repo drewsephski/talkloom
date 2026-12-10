@@ -1863,6 +1863,32 @@ export class IntelligenceEngine extends EventEmitter {
         return text;
     }
 
+    /** The dispatch adopted this prefetch while it streamed: it is the automatic answer, not a draft. */
+    private adoptedPrefetchIsLive(generationId: number): boolean {
+        return this.speculativeAdoptedGenerationId === generationId && this.currentGenerationId === generationId;
+    }
+
+    /**
+     * An adopted prefetch ended with nothing to show (a "nothing actionable"
+     * reply, an empty stream or a provider error). A prefetch may end silently,
+     * but this one had already been dispatched as the answer, so the question
+     * would vanish. Run it once more as the normal automatic run, which always
+     * shows something. That run is not speculative, so it cannot come back here.
+     */
+    private restartAdoptedPrefetch(question: string | undefined, confidence: number, why: 'non_answer' | 'empty' | 'error'): void {
+        console.log(`[IntelligenceEngine] Adopted prefetch showed nothing (${why}) — answering the question again`);
+        this.speculativeText = null;
+        this.speculativeTextExpiry = Infinity;
+        this.speculativeQuestionId = null;
+        this.speculativeAnswer = null;
+        this.speculativeAdoptedGenerationId = null;
+        this.nextRunIsAutomatic = true;
+        // The run stamps itself automatic before its first await.
+        const run = this.runWhatShouldISay(question, confidence, undefined, { skipCooldown: true });
+        this.nextRunIsAutomatic = false;
+        run.catch((err) => console.warn('[IntelligenceEngine] Restarted automatic answer failed:', err));
+    }
+
     /**
      * Show a prefetched answer the dispatch adopted. Mirrors the tail of the
      * live path in the smallest honest way: the always-on artifact cleanup,
@@ -1901,6 +1927,8 @@ export class IntelligenceEngine extends EventEmitter {
             console.warn('[IntelligenceEngine] Prefetched answer was empty — nothing to reveal');
             // An adopted stream already opened a row; it gets no final, so close it.
             if (streamed?.emitted) this.emit('suggested_answer_discard', 'empty_after_strip', finished.generationId);
+            // The ask was dispatched and nothing is on screen for it: answer it the normal way.
+            if (automatic && finished.question !== 'inferred') this.restartAdoptedPrefetch(finished.question, finished.confidence, 'empty');
             return;
         }
         // "Repetition guard" covers THIS path too. An adopted prefetch (the most
@@ -7322,6 +7350,11 @@ export class IntelligenceEngine extends EventEmitter {
                 // path also resolves null via the renderer, but the discard is
                 // idempotent and covers the auto-trigger path too).
                 if (openedStreamRow) this.emit('suggested_answer_discard', 'no_answer', generationId);
+                // Already dispatched: this run was the answer the overlay is waiting for.
+                if (this.adoptedPrefetchIsLive(generationId)) {
+                    this.restartAdoptedPrefetch(question, confidence, 'non_answer');
+                    return null;
+                }
                 this.speculativeText = null;
                 this.speculativeTextExpiry = Infinity;
                 // Only a prefetch reaches here (a real run returned its honest
@@ -8037,6 +8070,12 @@ export class IntelligenceEngine extends EventEmitter {
             // no 'suggested_answer' would otherwise fire) so the error row below is
             // the only artifact, not an orphaned half-streamed answer.
             if (openedStreamRow) this.emit('suggested_answer_discard', 'error', generationId);
+            // A prefetch the dispatch had adopted failed: the normal run retries it, and says why if it fails too.
+            if (isSpeculative && this.adoptedPrefetchIsLive(generationId)) {
+                console.warn('[IntelligenceEngine] Adopted prefetch failed:', (error as Error)?.name || 'error');
+                this.restartAdoptedPrefetch(question, confidence, 'error');
+                return null;
+            }
             this.emit('error', error as Error, 'what_to_say');
             this.setMode('idle');
             // A provider failure must not be dressed as "Could you repeat that?"
