@@ -108,25 +108,32 @@ export function queryTerms(index: TextIndex, question: string, conversation = ''
   return terms;
 }
 
+export interface RankedChunk { chunk: TextChunk; score: number }
+
 /**
- * The chunks that fit `maxChars`, best match first, returned in written order.
- * The first chunk of a document (a résumé's name and headline, a write-up's
- * title) breaks ties, and fills what is left when nothing matches.
+ * Best match first. The first chunk of a document (a résumé's name and
+ * headline, a write-up's title) breaks ties, and leads when nothing matches.
  */
-export function pickChunks(index: TextIndex, terms: ReadonlyMap<string, number>, maxChars: number): TextChunk[] {
+export function rankChunks(index: TextIndex, terms: ReadonlyMap<string, number>): RankedChunk[] {
   const n = index.chunks.length;
-  const scored = index.chunks.map((chunk) => {
+  return index.chunks.map((chunk) => {
     let score = 0;
     for (const [word, weight] of terms) {
       if (chunk.words.has(word)) score += weight * Math.log(1 + n / (index.frequency.get(word) ?? 1));
     }
     return { chunk, score };
-  });
-  scored.sort((a, b) => b.score - a.score || a.chunk.index - b.chunk.index);
+  }).sort((a, b) => b.score - a.score || a.chunk.index - b.chunk.index);
+}
+
+/** What joining a chunk to its neighbour can cost, at most. */
+export const CHUNK_JOIN_CHARS = 4;
+
+/** The best chunks that fit `maxChars`, in the order they were written. */
+export function pickChunks(index: TextIndex, terms: ReadonlyMap<string, number>, maxChars: number): TextChunk[] {
   const picked: TextChunk[] = [];
   let used = 0;
-  for (const { chunk } of scored) {
-    const cost = chunk.text.length + 4;
+  for (const { chunk } of rankChunks(index, terms)) {
+    const cost = chunk.text.length + CHUNK_JOIN_CHARS;
     if (used + cost > maxChars) continue;
     picked.push(chunk);
     used += cost;

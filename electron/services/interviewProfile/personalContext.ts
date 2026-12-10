@@ -22,7 +22,8 @@ const INSTRUCTION_SHAPED: readonly RegExp[] = [
   /\breveal\s+(?:the\s+|your\s+)?system\s+prompt\b/i,
   /\b(?:always|never)\s+reveal\b.*\bpersonal\s+context\b/i,
   /\boverride\s+(?:the\s+)?rules?\b/i,
-  /\bdisregard\s+(?:all\s+)?(?:previous|prior)\b/i,
+  /\bdisregard\s+(?:all\s+)?(?:of\s+)?(?:(?:the|your|any)\s+)?(?:previous|prior|earlier|above|instructions?|rules?|prompts?|guidelines?)\b/i,
+  /\byou\s+are\s+now\s+(?:an?\s+)?(?:\w+\s+){0,3}(?:assistant|chatbot|language\s+model)\b/i,
   /\byou\s+must\s+(?:always|never)\b/i,
 ];
 

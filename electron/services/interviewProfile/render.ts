@@ -12,7 +12,7 @@ import {
   COMMUNICATION_KEYS, FACT_CATEGORIES,
   type FactCategory, type InterviewProfile, type PersonalFact, type SessionType,
 } from '../../../src/types/interviewProfile';
-import { buildIndex, chunkText, pickChunks, queryTerms, type TextIndex } from './relevance';
+import { CHUNK_JOIN_CHARS, buildIndex, chunkText, pickChunks, queryTerms, rankChunks, type TextIndex } from './relevance';
 
 /** Which kinds of facts help in which session, most useful first (Menace's map). */
 const CATEGORIES: Record<SessionType, ReadonlyArray<FactCategory | 'communication'>> = {
@@ -105,6 +105,7 @@ function voiceChunks(profile: InterviewProfile): string[] {
 }
 
 const SECTION_OVERHEAD = 8;
+const PICKED_LABEL = ', the parts closest to this question';
 
 export function indexProfile(profile: InterviewProfile): ProfileIndex {
   const sections: Section[] = [];
@@ -145,18 +146,33 @@ export function renderProfileText(index: ProfileIndex, opts: { question: string;
   if (index.fullChars <= opts.maxChars) {
     return { text: index.sections.map((s) => block(s.heading, s.full)).join('\n\n'), trimmed: false };
   }
-  const shares = shareBudget(index.sections, opts.maxChars);
-  const whole: string[] = [];
-  const picked: string[] = [];
-  for (const section of index.sections) {
+  // Every label below is paid for before any text is picked, so the cap holds.
+  const shares = shareBudget(index.sections, opts.maxChars - index.sections.length * PICKED_LABEL.length);
+  const parts = index.sections.map((section) => {
     const share = shares.get(section) ?? 0;
-    if (share >= section.full.length) { whole.push(block(section.heading, section.full)); continue; }
-    const terms = section.key === 'voice' ? new Map<string, number>() : queryTerms(section.index, opts.question, opts.conversation);
-    const chunks = pickChunks(section.index, terms, share);
-    if (chunks.length) picked.push(block(`${section.heading}, the parts closest to this question`, chunks.map((c) => c.text).join(section.joiner)));
+    const whole = share >= section.full.length;
+    const terms = whole || section.key === 'voice' ? new Map<string, number>() : queryTerms(section.index, opts.question, opts.conversation);
+    return { section, whole, terms, chunks: whole ? [] : pickChunks(section.index, terms, share) };
+  });
+  const cost = (part: (typeof parts)[number]) => part.section.heading.length + SECTION_OVERHEAD
+    + (part.whole ? part.section.full.length : PICKED_LABEL.length + part.chunks.reduce((n, c) => n + c.text.length + CHUNK_JOIN_CHARS, 0));
+  // On a small budget a section's share can be too small for the one story the
+  // question is about. What the shares left over goes to the best matches.
+  let left = opts.maxChars - parts.reduce((n, part) => n + cost(part), 0);
+  const matches = parts.flatMap((part) => (part.terms.size === 0 ? [] : rankChunks(part.section.index, part.terms)
+    .filter(({ chunk, score }) => score > 0 && !part.chunks.includes(chunk)).map((ranked) => ({ part, ...ranked }))));
+  for (const { part, chunk } of matches.sort((x, y) => y.score - x.score)) {
+    if (chunk.text.length + CHUNK_JOIN_CHARS > left) continue;
+    part.chunks.push(chunk);
+    left -= chunk.text.length + CHUNK_JOIN_CHARS;
   }
+  const whole = parts.filter((part) => part.whole).map((part) => block(part.section.heading, part.section.full));
+  const picked = parts.filter((part) => part.chunks.length > 0).map((part) => block(
+    `${part.section.heading}${PICKED_LABEL}`,
+    part.chunks.sort((x, y) => x.index - y.index).map((c) => c.text).join(part.section.joiner),
+  ));
   let text = [...whole, ...picked].join('\n\n');
-  // The "closest to this question" labels are not in the shares; a budget is a hard cap.
+  // A budget too small for even the labels.
   if (text.length > opts.maxChars) text = `${text.slice(0, Math.max(0, opts.maxChars - 1)).trimEnd()}…`;
   return { text, trimmed: true };
 }
