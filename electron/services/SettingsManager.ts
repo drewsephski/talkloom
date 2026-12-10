@@ -19,6 +19,7 @@ export interface AppSettings {
     // Only boot-critical or non-encrypted settings should live here.
     // In the future, other non-secret data like 'language' or 'theme'
     // can be moved here from CredentialsManager to allow early boot access.
+    // Unset means ON (stealthPromptGate.ts undetectableFromSetting).
     isUndetectable?: boolean;
     // Windows/Linux, Undetectable mode only: what the launcher's X does.
     // Unset or true quits (the 2026-09-12 no-tray rule); false hides, while
