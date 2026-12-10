@@ -4001,7 +4001,8 @@ export class LLMHelper {
       imagePaths,
       sandboxMode: this.codexCliConfig.sandboxMode,
       serviceTier: tuning?.serviceTier ?? this.codexCliConfig.serviceTier,
-      modelReasoningEffort: tuning?.modelReasoningEffort ?? this.codexCliConfig.modelReasoningEffort,
+      // No pick: low. Left to the backend, the first word of a live answer took 3 to 9 s instead of 1 to 2.
+      modelReasoningEffort: tuning?.modelReasoningEffort ?? this.codexCliConfig.modelReasoningEffort ?? 'low',
       signal,
     });
   }

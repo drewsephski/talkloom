@@ -6136,14 +6136,14 @@ export const AIProvidersSettings: React.FC<AIProvidersSettingsProps> = ({
                                         options={(() => {
                                             const valid = getValidCodexReasoningEfforts(codexCliConfig.model);
                                             return [
-                                                { id: '', name: t('None (default)') },
+                                                { id: '', name: t('Default') },
                                                 ...CODEX_MODEL_REASONING_EFFORTS
                                                     .filter(e => e !== 'none' && valid.includes(e))
                                                     .map(e => ({ id: e, name: e.charAt(0).toUpperCase() + e.slice(1) })),
                                             ];
                                         })()}
                                         onChange={(effort) => saveCodexCliConfig({ ...codexCliConfig, modelReasoningEffort: effort || undefined })}
-                                        placeholder={t("None (default)")}
+                                        placeholder={t('Default')}
                                     />
                                     {(() => {
                                         const valid = getValidCodexReasoningEfforts(codexCliConfig.model);
