@@ -50,6 +50,14 @@ test('the undisguised app uses the installer shortcut AppUserModelID (build.appI
   assert.equal(appUserModelIdForDisguise('none', true), pkg.build.appId);
 });
 
+test('the app ID is our own, the running app and the package agree, and the old one is only cleaned up', () => {
+  assert.equal(pkg.build.appId, 'com.talkloom.app');
+  assert.doesNotMatch(pkg.build.appId, /^com\.(apple|microsoft)\./);
+  assert.ok(LEGACY_LOGIN_ITEM_NAMES.includes('com.apple.corespeechd'), 'win32: the previous open-at-login entry is removed');
+  const ipc = fs.readFileSync(path.join(repoRoot, 'electron/ipcHandlers.ts'), 'utf8');
+  assert.match(ipc, /app\.isPackaged \? APP_ID : 'com\.github\.Electron'/, 'darwin: permission reset names this app');
+});
+
 test('disguise modes keep their own AppUserModelIDs (they must NOT group with the real app)', () => {
   assert.equal(appUserModelIdForDisguise('terminal', true), 'com.natively.assistant.terminal');
   assert.equal(appUserModelIdForDisguise('settings', true), 'com.natively.assistant.settings');

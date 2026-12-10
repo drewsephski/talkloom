@@ -140,7 +140,7 @@
   },
   "build": {
     "generateUpdatesFilesForAllChannels": true,
-    "appId": "com.apple.corespeechd",
+    "appId": "com.talkloom.app",
     "afterPack": "./scripts/after-pack.cjs",
     "afterAllArtifactBuild": "./scripts/afterAllArtifactBuild.default.cjs",
     "productName": "Talkloom",

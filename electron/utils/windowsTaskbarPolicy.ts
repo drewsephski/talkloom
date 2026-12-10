@@ -21,17 +21,20 @@
 // __tests__/windowsTaskbarPolicy.test.mjs, which also pins the ID to
 // package.json build.appId).
 
+import { APP_ID, PREVIOUS_APP_ID } from '../config/appId';
+
 export type DisguiseModeId = 'terminal' | 'settings' | 'activity' | 'none';
 
 /** Must equal package.json build.appId (the NSIS shortcut AppUserModelID). */
-export const WINDOWS_APP_USER_MODEL_ID = 'com.apple.corespeechd';
+export const WINDOWS_APP_USER_MODEL_ID = APP_ID;
 
 const DISGUISE_MODES: readonly DisguiseModeId[] = ['none', 'terminal', 'settings', 'activity'];
 
-/** Open-at-login value names written by builds before 2026-09-23. */
-export const LEGACY_LOGIN_ITEM_NAMES: readonly string[] = DISGUISE_MODES.map(
-  (mode) => `com.natively.assistant.${mode}`,
-);
+/** Open-at-login value names written by earlier builds: one per disguise before 2026-09-23, then the previous app ID. */
+export const LEGACY_LOGIN_ITEM_NAMES: readonly string[] = [
+  ...DISGUISE_MODES.map((mode) => `com.natively.assistant.${mode}`),
+  PREVIOUS_APP_ID,
+];
 
 // Dev runs get their own IDs. Electron writes a Start-menu shortcut stamped with
 // the current ID whenever a notification shows, named after the exe's product

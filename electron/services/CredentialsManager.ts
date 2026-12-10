@@ -261,6 +261,8 @@ export interface StoredCredentials {
     sttProvider?: 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'natively' | 'local-whisper' | 'apple-speech';
     /** sttProvider went from "never chosen" to 'natively' when a key was saved; removing the key undoes it. */
     sttMovedFromDefault?: boolean;
+    /** sttProvider 'none' was set on purpose, by this version or later (see dropInheritedSttOff). */
+    sttOffChosen?: boolean;
     nvidiaNimSttModel?: string;
     /** Model per provider where the model is only a value on the app's own
         endpoint (sttModelCatalog.ts). Absent = the provider's default. */
@@ -545,6 +547,7 @@ export class CredentialsManager {
      */
     public init(): void {
         this.loadCredentials();
+        this.dropInheritedSttOff();
         console.log('[CredentialsManager] Initialized');
         // One-shot diagnostic so we can confirm, from real telemetry, WHICH
         // population hits the "key not persisted" path: the expected Linux-
@@ -1159,6 +1162,19 @@ export class CredentialsManager {
             return 'natively';
         }
         return provider;
+    }
+
+    /**
+     * Earlier versions wrote 'none' when a trial ended or a Natively key was
+     * removed. Settings has no "off" to pick, so nobody chose it, and the app
+     * then sat through whole calls without hearing them. Read it as "never
+     * chosen": the on-device default. In memory only; the next save keeps it.
+     */
+    private dropInheritedSttOff(): void {
+        if (this.credentials.sttProvider !== 'none' || this.credentials.sttOffChosen) return;
+        if (this.credentials.nativelyApiKey) return; // getSttProvider() restores 'natively'
+        this.credentials.sttProvider = undefined;
+        console.log("[CredentialsManager] Speech was left off by an earlier version: using the on-device default");
     }
 
     /** False while the speech provider is the app's default rather than the user's choice. */
@@ -1896,6 +1912,7 @@ export class CredentialsManager {
         if (this.refuseWriteWhileDegraded('set stt provider')) return false;
         this.credentials.sttProvider = provider;
         this.credentials.sttMovedFromDefault = undefined;
+        this.credentials.sttOffChosen = provider === 'none' || undefined;
         const persisted = this.saveCredentials();
         console.log(`[CredentialsManager] STT Provider set to: ${provider}`);
         return persisted;

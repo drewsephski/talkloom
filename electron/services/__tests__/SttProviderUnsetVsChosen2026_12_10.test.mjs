@@ -77,3 +77,24 @@ test('a refused Natively key goes back to the on-device default, not to silence'
   assert.equal(cm.isSttProviderChosen(), false);
   assert.ok(ON_DEVICE.includes(cm.getSttProvider()));
 });
+
+// Writes the credentials file the way an earlier version left it.
+function managerFrom(saved) {
+  userData = fs.mkdtempSync(path.join(os.tmpdir(), 'stt inherited '));
+  fs.writeFileSync(path.join(userData, 'credentials.enc'), Buffer.concat([Buffer.from('KR'), Buffer.from(JSON.stringify(saved))]));
+  return manager({ fresh: false });
+}
+
+test("a 'none' an earlier version left after a trial goes back to the on-device default", () => {
+  const cm = managerFrom({ sttProvider: 'none', defaultModel: 'codex-cli' });
+  assert.equal(cm.getDefaultModel(), 'codex-cli', 'the file was read');
+  assert.equal(cm.isSttProviderChosen(), false);
+  assert.ok(ON_DEVICE.includes(cm.getSttProvider()), cm.getSttProvider());
+  // Still so after another setting is saved and the app restarts.
+  cm.setDefaultModel('gemini-3.1-flash-lite');
+  assert.ok(ON_DEVICE.includes(manager({ fresh: false }).getSttProvider()));
+});
+
+test('a provider chosen in an earlier version is not touched', () => {
+  assert.equal(managerFrom({ sttProvider: 'deepgram' }).getSttProvider(), 'deepgram');
+});

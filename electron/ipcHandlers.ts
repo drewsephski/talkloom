@@ -59,6 +59,7 @@ import { SkillsManager } from './services/SkillsManager';
 import { SAFE_DOCUMENT_EXTENSIONS } from './services/SafeDocumentTextExtractor';
 import { DEFAULT_BUILTIN_SKILL_IDS, type SkillUploadPayload } from './services/skills/SkillValidator';
 
+import { APP_ID } from './config/appId';
 import { TRIAL_SENTINEL_KEY, DOM_CONTEXT_MAX_CHARS } from './config/constants';
 import { AI_RESPONSE_LANGUAGES, RECOGNITION_LANGUAGES } from './config/languages';
 import { resolveCodingPromptSignals } from './llm/codingPromptSignals';
@@ -17817,19 +17818,9 @@ export function initializeIpcHandlers(appState: AppState): void {
       return { ok: false, error: 'TCC repair is macOS-only.' };
     }
 
-    // Bundle ID resolution: prefer the live Electron app identifier (handles
-    // signed packaged builds and dev-mode Electron alike). Falls back to the
-    // package.json appId if app.getAppPath() inspection somehow fails.
-    let bundleId: string;
-    try {
-      // app.isPackaged → packaged Info.plist CFBundleIdentifier
-      //                  (== package.json build.appId for electron-builder)
-      // !app.isPackaged → 'com.github.Electron' (the dev Electron binary's
-      //                   bundle id; TCC entries land here in dev mode)
-      bundleId = app.isPackaged ? 'com.apple.corespeechd' : 'com.github.Electron';
-    } catch {
-      bundleId = 'com.apple.corespeechd';
-    }
+    // Packaged: our own CFBundleIdentifier. Development: the Electron binary's,
+    // which is where macOS files the grants then.
+    const bundleId = app.isPackaged ? APP_ID : 'com.github.Electron';
 
     const { execFile } = require('node:child_process');
     const { promisify } = require('node:util');

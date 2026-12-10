@@ -26,11 +26,11 @@
 //     (corespeechd/audiodg) back to "Natively" on first launch of a reverted build.
 //     That folder keeps the old name on purpose: existing meetings and keys live there.
 //
-// NOTE: the bundle id (package.json build.appId, "com.apple.corespeechd") is
-// deliberately LEFT as the 2.9.2 value. It is signature-/Keychain-/auto-update-
-// bound, so keeping it means 2.9.2 users do not re-enter API keys and update in
-// place. It is opaque (not an executable/Dock name), so it does not undo the
-// visible revert. Normalising it is a separate, migration-bearing change.
+// NOTE: the bundle id (package.json build.appId, "com.talkloom.app") does not
+// follow the disguise. electron/config/appId.ts holds the same value for the
+// running app. It used to be "com.apple.corespeechd", an Apple daemon's name.
+// Saved keys do not depend on it: their Keychain entry is named after
+// package.json "name".
 //
 // KEEP IN SYNC (static JSON that cannot require this file):
 //   - package.json  →  "build" → "productName" (committed value; release-macos.yml
