@@ -66,6 +66,37 @@ pub fn audio_capture_permission() -> AudioCapturePermission {
     }
 }
 
+/// TCCAccessRequest(service, options, completion): asks if unanswered.
+type Request = unsafe extern "C" fn(*const c_void, *const c_void, *const c_void);
+
+/// Asks for the grant when it has not been answered. Returns at once: the
+/// answer is read back through `audio_capture_permission`.
+pub fn request_audio_capture() -> bool {
+    if audio_capture_permission() != AudioCapturePermission::Unknown {
+        return false;
+    }
+    unsafe {
+        let handle = dlopen(c"/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC".as_ptr(), RTLD_NOW);
+        if handle.is_null() {
+            return false;
+        }
+        let sym = dlsym(handle, c"TCCAccessRequest".as_ptr());
+        if sym.is_null() {
+            return false;
+        }
+        let request: Request = std::mem::transmute(sym);
+        let service = cf::String::from_str("kTCCServiceAudioCapture");
+        // TCC copies the block; ours may go as soon as the call returns.
+        let done = block2::RcBlock::new(|_granted: u8| {});
+        request(
+            &*service as *const cf::String as *const c_void,
+            std::ptr::null(),
+            &*done as *const block2::Block<dyn Fn(u8)> as *const c_void,
+        );
+    }
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

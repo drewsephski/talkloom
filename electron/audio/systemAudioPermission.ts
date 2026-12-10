@@ -63,3 +63,22 @@ export function systemAudioRecordingBlocked(audioRecording: string, screenRecord
 export function zeroFillMeansSystemAudioRecordingDenied(activeBackend: string, audioRecording: string, screenRecording: string): boolean {
   return activeBackend === 'coreaudio' && systemAudioRecordingBlocked(audioRecording, screenRecording);
 }
+
+/**
+ * Whether to put up macOS's System Audio Recording question now, ahead of the
+ * first meeting. Left to itself macOS asks when the tap first opens: in the
+ * middle of a call, possibly on a shared screen, with the tap held until it is
+ * answered. Only once the microphone is allowed, so a first launch asks one
+ * thing at a time, and never again once answered.
+ */
+export function shouldAskForSystemAudio(p: {
+  platform: NodeJS.Platform;
+  osVersion: string;
+  audioRecording: string;
+  microphone: string;
+}): boolean {
+  if (p.platform !== 'darwin') return false;
+  return systemAudioGrant(p.platform, p.osVersion) === 'system-audio-recording'
+    && p.audioRecording === 'unknown'
+    && p.microphone === 'granted';
+}

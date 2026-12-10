@@ -21255,7 +21255,10 @@ export function initializeIpcHandlers(appState: AppState): void {
     // is permissions:open-mic-settings.
     if (process.platform !== 'darwin') return false;
     try {
-      return await systemPreferences.askForMediaAccess('microphone');
+      const granted = await systemPreferences.askForMediaAccess('microphone');
+      // The other half of a meeting's audio: asked now, not mid-call.
+      if (granted) appState.askForSystemAudioEarly();
+      return granted;
     } catch {
       return false;
     }

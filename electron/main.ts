@@ -34,7 +34,8 @@ import { resolveDebugLogPath } from "./utils/debugLogPath.mjs"
 import { startupLogAction, startupLogMarker, type StartupLogLock } from "./utils/startupLogPolicy"
 import { MeetingLifecycleQueue, type MeetingLifecycleState } from "./audio/meetingLifecycleQueue"
 import { describeMicRate } from "./audio/micRateDiagnostics"
-import { systemAudioGrant, systemAudioRecordingBlocked, zeroFillMeansScreenRecordingLost, zeroFillMeansSystemAudioRecordingDenied } from "./audio/systemAudioPermission"
+import { systemAudioGrant, systemAudioRecordingBlocked, zeroFillMeansScreenRecordingLost, zeroFillMeansSystemAudioRecordingDenied, shouldAskForSystemAudio } from "./audio/systemAudioPermission"
+import { SilentTapWatch, SILENT_TAP_TICK_MS, type SilentTapAction } from "./audio/silentTap"
 import { defaultInputDecision } from "./audio/defaultInputFollow"
 import { CaptureStallMonitor } from "./audio/captureStall"
 import { MeetingKeepAwake } from "./services/meeting/keepAwake"
@@ -1119,6 +1120,8 @@ type PermissionReason =
   | 'mac-screen-recording-restricted'
   | 'mac-screen-recording-revoked-rebuild'
   | 'mac-system-audio-recording-denied'
+  | 'mac-system-audio-recording-pending'
+  | 'mac-system-audio-silent'
   | 'mic-denied'
   | 'mic-zero-fill'
   | 'mac-same-device-input-output'
@@ -1158,6 +1161,12 @@ function formatPermissionMessage(reason: PermissionReason, extra?: { device?: st
       // Defense-in-depth: see comment on `mac-screen-recording-revoked-rebuild`.
       if (!isMac) return formatPermissionMessage('system-audio-stuck');
       return "Interviewer audio won't be captured. Enable Natively under Privacy & Security → Screen & System Audio Recording, then restart.";
+    case 'mac-system-audio-recording-pending':
+      if (!isMac) return formatPermissionMessage('system-audio-stuck');
+      return 'Find the system audio question on your screen and choose Allow, so Talkloom can hear the other side.';
+    case 'mac-system-audio-silent':
+      if (!isMac) return formatPermissionMessage('system-audio-stuck');
+      return 'If they are talking, allow Talkloom under Privacy & Security → Screen & System Audio Recording, and check which device the meeting plays on.';
     // Windows has no per-app toggle for desktop (Win32) apps — "enable Natively"
     // sent users hunting for an entry that never exists. The gate is the
     // desktop-apps switch; its wording and page path differ between Windows 10
@@ -1238,6 +1247,12 @@ function permissionTitleKey(reason: PermissionReason): string {
     case 'mac-system-audio-recording-denied':
       if (!isMac) return permissionTitleKey('system-audio-stuck');
       return 'System Audio Recording Blocked';
+    case 'mac-system-audio-recording-pending':
+      if (!isMac) return permissionTitleKey('system-audio-stuck');
+      return 'macOS Is Waiting for Your Answer';
+    case 'mac-system-audio-silent':
+      if (!isMac) return permissionTitleKey('system-audio-stuck');
+      return 'No Sound From the Other Side Yet';
     case 'mic-denied':
       return 'Microphone Blocked';
     case 'mic-zero-fill':
@@ -1273,6 +1288,8 @@ const FORCEABLE_PERMISSION_REASONS: readonly PermissionReason[] = [
   'screen-recording-denied',
   'mac-screen-recording-restricted',
   'mac-screen-recording-revoked-rebuild',
+  'mac-system-audio-recording-pending',
+  'mac-system-audio-silent',
   'mic-denied',
   'mic-zero-fill',
   'mac-same-device-input-output',
@@ -5268,6 +5285,10 @@ export class AppState {
       }
     };
     let stuckTimer: NodeJS.Timeout | null = null;
+    const stopSilentTapWatch = this.watchForSilentTap(capture, prefix, () => ({
+      chunks: chunkCount,
+      heardSignal: systemAudioHealth.lastMeaningfulSignalAtMs != null,
+    }));
     const armStuckWatchdog = () => {
       stall.start();
       handleSystemAudioHealthDecision(systemAudioHealth.handle({ kind: 'capture-started', nowMs: Date.now() }));
@@ -5323,6 +5344,7 @@ export class AppState {
     });
     const disarmStuckWatchdog = () => {
       stall.stop();
+      stopSilentTapWatch();
       if (stuckTimer) { clearTimeout(stuckTimer); stuckTimer = null; }
       handleSystemAudioHealthDecision(systemAudioHealth.handle({ kind: 'capture-stopped', nowMs: Date.now() }));
     };
@@ -5464,6 +5486,115 @@ export class AppState {
     // setupAudioRecoveryHandler registers its own 'error' listener — do not
     // add a duplicate logger here or the same error reports twice.
     this.setupAudioRecoveryHandler();
+  }
+
+  // What the silent-tap watch has already done in this meeting (audio/silentTap.ts).
+  private _silentTapTaken: { generation: number; actions: SilentTapAction[] } = { generation: -1, actions: [] };
+
+  /**
+   * macOS: follows a capture that has heard nothing yet and acts on what
+   * audio/silentTap.ts decides. Returns its stop function. Does nothing on
+   * Windows, whose loopback capture has no such grant.
+   */
+  private watchForSilentTap(
+    capture: SystemAudioCapture,
+    prefix: string,
+    heard: () => { chunks: number; heardSignal: boolean },
+  ): () => void {
+    if (process.platform !== 'darwin') return () => {};
+    const native: any = loadNativeModule();
+    const watch = new SilentTapWatch(process.platform);
+    let timer: NodeJS.Timeout | null = null;
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+    const tick = () => {
+      if (this.systemAudioCapture !== capture || !this.isMeetingActive) return stop();
+      let startBlocked = false;
+      let otherAppPlaying: boolean | null = null;
+      let screen = 'unknown';
+      try {
+        startBlocked = !!native?.systemAudioStartBlocked?.();
+        otherAppPlaying = native?.otherAppPlayingAudio?.() ?? null;
+        screen = systemPreferences.getMediaAccessStatus('screen');
+      } catch { /* decide without them */ }
+      const action = watch.tick({
+        nowMs: Date.now(),
+        backend: capture.getActiveBackend(),
+        startBlocked,
+        ...heard(),
+        permission: readSystemAudioRecordingPermission(),
+        otherAppPlaying,
+        screenRecordingGranted: screen === 'granted',
+      });
+      if (action === 'done') return stop();
+      if (action === 'none') return;
+
+      // A rebuild makes a new capture and a new watch, so each step is taken
+      // once per meeting: a Mac that stays quiet must not be rebuilt in a loop.
+      const taken = this._silentTapTaken.generation === this._meetingGeneration
+        ? this._silentTapTaken
+        : (this._silentTapTaken = { generation: this._meetingGeneration, actions: [] });
+      if (taken.actions.includes(action)) return;
+      taken.actions.push(action);
+      console.warn(`${prefix}System audio has heard nothing yet: ${action}.`);
+
+      switch (action) {
+        case 'ask-user-to-allow':
+        case 'tell-user-silent': {
+          const waiting = action === 'ask-user-to-allow';
+          const reason = waiting ? 'mac-system-audio-recording-pending' : 'mac-system-audio-silent';
+          this.sendAudioCaptureFailed({
+            channel: 'system',
+            message: formatPermissionMessage(reason),
+            titleKey: permissionTitleKey(reason),
+            attempt: 0,
+            maxAttempts: 3,
+            terminal: false,
+            stuck: true,
+            // An unanswered permission: the overlay shows it even when hidden.
+            permission: waiting,
+          });
+          return;
+        }
+        case 'use-screencapturekit':
+          void this.rebuildSystemCaptureForSck().catch((err) => {
+            console.error(`${prefix}Switching system audio to ScreenCaptureKit failed:`, err);
+          });
+          return;
+        case 'reopen-tap':
+          // Through the ordinary recovery, which rebuilds on the same output.
+          capture.emit('error', new Error('System audio was just allowed. Reconnecting.'));
+          return;
+      }
+    };
+    capture.on('start', () => {
+      stop();
+      timer = setInterval(tick, SILENT_TAP_TICK_MS);
+      timer.unref?.();
+    });
+    return stop;
+  }
+
+  private _askedForSystemAudio = false;
+  /**
+   * macOS: puts its System Audio Recording question up before the first
+   * meeting instead of in the middle of it. Once per run; harmless when it has
+   * been answered.
+   */
+  public askForSystemAudioEarly(): void {
+    if (process.platform !== 'darwin' || this._askedForSystemAudio || this.getAmbientChatEnabled()) return;
+    try {
+      if (!shouldAskForSystemAudio({
+        platform: process.platform,
+        osVersion: process.getSystemVersion(),
+        audioRecording: readSystemAudioRecordingPermission(),
+        microphone: systemPreferences.getMediaAccessStatus('microphone'),
+      })) return;
+      this._askedForSystemAudio = true;
+      const asked = (loadNativeModule() as any)?.requestSystemAudioRecordingPermission?.();
+      console.log(`[Init] System Audio Recording has not been answered; asked now: ${asked === true}`);
+    } catch (e) {
+      console.warn('[Init] Asking for System Audio Recording failed:', e);
+    }
   }
 
   private wireMicCapture(capture: MicrophoneCapture, label: string = ''): void {
@@ -12498,6 +12629,8 @@ if (process.env.THINKING_MATRIX === '1') {
           // 'granted' or 'restricted' — nothing to do for screen recording.
           console.log(`[Init] Screen recording permission already resolved: ${screenStatus}`);
         }
+        // One question at a time: not while the Screen Recording one is up.
+        if (screenStatus !== 'not-determined') appState.askForSystemAudioEarly();
 
         // UX1: also check Microphone permission at startup. The existing
         // screen-recording check above gave returning users with a denied

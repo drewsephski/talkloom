@@ -351,6 +351,21 @@ export declare function getOutputDevices(): Array<AudioDeviceInfo>
  */
 export declare function getSystemAudioRecordingPermission(): string
 
+/**
+ * macOS: puts up the System Audio Recording question when it has not been
+ * answered yet. Returns at once; false where there is nothing to ask.
+ */
+export declare function requestSystemAudioRecordingPermission(): boolean
+
+/**
+ * macOS: a Core Audio tap has been starting for several seconds, in practice
+ * because that question is waiting for an answer. False on other platforms.
+ */
+export declare function systemAudioStartBlocked(): boolean
+
+/** macOS 14.2+: whether another process is playing audio. Null elsewhere. */
+export declare function otherAppPlayingAudio(): boolean | null
+
 /** The visible top-level windows; null where the OS can't say. */
 export declare function getVisibleWindows(): Array<WindowInfo> | null
 

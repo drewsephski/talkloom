@@ -24,6 +24,12 @@ export interface NativeModule {
   getDefaultInputDeviceId?: () => string;
   // macOS System Audio Recording grant: "granted" | "denied" | "unknown".
   getSystemAudioRecordingPermission?: () => string;
+  // macOS: put up that grant's question if it is unanswered; whether a tap start
+  // is being held by it; whether another process is playing audio. Off macOS:
+  // false, false, null. Optional: an older binary does without them.
+  requestSystemAudioRecordingPermission?: () => boolean;
+  systemAudioStartBlocked?: () => boolean;
+  otherAppPlayingAudio?: () => boolean | null;
   // macOS-only: apply NSPanel-nonactivating + becomesKeyOnlyIfNeeded +
   // hidesOnDeactivate=NO + the right collectionBehavior on the overlay
   // window so clicks/keystrokes don't activate Natively (foreground app

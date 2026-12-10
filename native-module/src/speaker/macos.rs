@@ -1,7 +1,60 @@
+use super::bounded_start::{self, Outcome};
 use super::core_audio;
 use super::sck;
+use crate::capture_log;
 use anyhow::Result;
 use ringbuf::HeapCons;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::{Mutex, MutexGuard};
+use std::time::{Duration, Instant};
+
+/// How long a Core Audio tap may take to open before ScreenCaptureKit is tried.
+/// It opens in well under a second unless macOS is asking the user for the
+/// System Audio Recording permission, which holds the call for up to 90 s.
+const TAP_START_LIMIT: Duration = Duration::from_secs(4);
+
+/// When each tap start that has not returned yet began.
+static TAP_STARTS: Mutex<Vec<(u32, Instant)>> = Mutex::new(Vec::new());
+static NEXT_TAP_START: AtomicU32 = AtomicU32::new(0);
+
+/// Held by the thread that is starting a tap.
+struct TapStart(u32);
+
+impl TapStart {
+    fn begin() -> Self {
+        let id = NEXT_TAP_START.fetch_add(1, Ordering::Relaxed);
+        starts().push((id, Instant::now()));
+        TapStart(id)
+    }
+}
+
+impl Drop for TapStart {
+    fn drop(&mut self) {
+        starts().retain(|(id, _)| *id != self.0);
+    }
+}
+
+fn starts() -> MutexGuard<'static, Vec<(u32, Instant)>> {
+    TAP_STARTS.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+/// Whether macOS is holding a tap start, which in practice means its System
+/// Audio Recording question is on screen, unanswered.
+pub fn tap_start_blocked() -> bool {
+    starts().iter().any(|(_, began)| began.elapsed() >= TAP_START_LIMIT)
+}
+
+/// Whether a device name is our own tap's aggregate device.
+pub fn is_own_tap_device(name: &str) -> bool {
+    name == core_audio::TAP_DEVICE_NAME
+}
+
+/// Carries the opened tap from the thread that started it to the capture thread.
+struct Handover(Result<core_audio::SpeakerInput>);
+// SAFETY: the tap and its aggregate device are HAL object ids, usable from any
+// thread; the format object is immutable with atomic reference counts; the ring
+// buffer halves are Send. Ownership moves whole, nothing stays behind.
+unsafe impl Send for Handover {}
 
 pub use super::sck::active_display_count;
 pub use super::sck::list_output_devices;
@@ -16,32 +69,64 @@ enum BackendInput {
 }
 
 impl SpeakerInput {
-    pub fn new(device_id: Option<String>) -> Result<Self> {
-        let force_sck = device_id.as_deref() == Some("sck");
-
-        if !force_sck {
-            // Try CoreAudio Tap first (Default)
-            println!("[SpeakerInput] Initializing CoreAudio Tap backend...");
-            match core_audio::SpeakerInput::new(device_id.clone()) {
-                Ok(input) => {
-                    println!("[SpeakerInput] CoreAudio Tap backend initialized.");
-                    return Ok(Self {
-                        backend: BackendInput::CoreAudio(input),
-                    });
-                }
-                Err(e) => {
-                    println!("[SpeakerInput] CoreAudio Tap initialization failed: {}. Falling back to ScreenCaptureKit.", e);
-                }
-            }
-        } else {
+    /// `stop` is the capture's own stop flag: a start that macOS holds must not
+    /// outlive the meeting, because stop() joins this thread from the JS thread.
+    pub fn new_until(device_id: Option<String>, stop: &AtomicBool) -> Result<Self> {
+        if device_id.as_deref() == Some("sck") {
             println!("[SpeakerInput] SCK backend explicitly requested.");
+            return Self::open_sck(device_id);
         }
 
-        // Fallback to ScreenCaptureKit
-        let input = sck::SpeakerInput::new(device_id)?;
-        Ok(Self {
-            backend: BackendInput::Sck(input),
-        })
+        // An earlier start is still held: another tap would only join the queue.
+        let screen_recording = core_graphics::access::ScreenCaptureAccess.preflight();
+        if tap_start_blocked() && screen_recording {
+            capture_log::record("[SpeakerInput] An earlier CoreAudio tap start is still held by macOS; using ScreenCaptureKit.".to_string());
+            return Self::open_sck(device_id);
+        }
+
+        // Try CoreAudio Tap first (Default)
+        println!("[SpeakerInput] Initializing CoreAudio Tap backend...");
+        let id = device_id.clone();
+        let pending = match bounded_start::run(TAP_START_LIMIT, stop, move || {
+            let _held = TapStart::begin();
+            Handover(core_audio::SpeakerInput::new(id))
+        }) {
+            Outcome::Ready(Handover(Ok(input))) => {
+                println!("[SpeakerInput] CoreAudio Tap backend initialized.");
+                return Ok(Self { backend: BackendInput::CoreAudio(input) });
+            }
+            Outcome::Ready(Handover(Err(e))) => {
+                println!("[SpeakerInput] CoreAudio Tap initialization failed: {}. Falling back to ScreenCaptureKit.", e);
+                return Self::open_sck(device_id);
+            }
+            Outcome::Stopped => return Err(anyhow::anyhow!("stopped while the CoreAudio tap was starting")),
+            Outcome::Late(pending) => pending,
+        };
+
+        capture_log::record(format!(
+            "[SpeakerInput] CoreAudio tap still not open after {} ms: macOS is most likely waiting for the System Audio Recording question to be answered.",
+            TAP_START_LIMIT.as_millis()
+        ));
+        // Only with the Screen Recording grant in hand: without it this would put
+        // a second question on top of the one the user has not answered yet.
+        if screen_recording {
+            match Self::open_sck(device_id) {
+                Ok(input) => {
+                    capture_log::record("[SpeakerInput] Using ScreenCaptureKit for this capture instead.".to_string());
+                    return Ok(input);
+                }
+                Err(e) => capture_log::record(format!("[SpeakerInput] ScreenCaptureKit could not stand in: {}. Waiting for the tap.", e)),
+            }
+        }
+        match pending.wait(stop) {
+            Some(Handover(Ok(input))) => Ok(Self { backend: BackendInput::CoreAudio(input) }),
+            Some(Handover(Err(e))) => Err(e),
+            None => Err(anyhow::anyhow!("stopped while the CoreAudio tap was starting")),
+        }
+    }
+
+    fn open_sck(device_id: Option<String>) -> Result<Self> {
+        Ok(Self { backend: BackendInput::Sck(sck::SpeakerInput::new(device_id)?) })
     }
 
     pub fn stream(self) -> Result<SpeakerStream> {

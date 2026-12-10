@@ -8,6 +8,10 @@ pub mod stop_signal;
 /// platform; only windows.rs uses it).
 pub mod loopback_target;
 
+/// A backend start that must not hold the capture thread (pure, tested on every
+/// platform; only macos.rs uses it).
+pub mod bounded_start;
+
 #[cfg(target_os = "macos")]
 pub mod audio_capture_permission;
 #[cfg(target_os = "macos")]
