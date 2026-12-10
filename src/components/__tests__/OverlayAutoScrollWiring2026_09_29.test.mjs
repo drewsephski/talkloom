@@ -28,7 +28,7 @@ const between = (text, start, end) => {
 
 test('no bare scrollIntoView remains — sends go through scrollToLatest', () => {
   assert.ok(!/\.scrollIntoView\(/.test(code), 'scrollIntoView bypasses the interrupt state machine');
-  assert.equal((code.match(/scrollToLatest\(\);/g) ?? []).length, 6);
+  assert.equal((code.match(/scrollToLatest\(\);/g) ?? []).length, 8); // 6 sends, and stepping to the newest answer (2)
 });
 
 test('scrollToLatest hands control back to auto-follow before scrolling', () => {
@@ -80,7 +80,7 @@ test('arming while idle never stores null (which reads as "not suppressed")', ()
 });
 
 test('every path that hands control back also restores the sticky-bottom pin', () => {
-  const resume = between(code, 'const resumeAutoScroll = useCallback(', '}, [setJumpToLatestVisible]);');
+  const resume = between(code, 'const resumeAutoScroll = useCallback(', '}, [setJumpToLatestVisible, showAnswerView]);');
   assert.ok(resume.includes('wasAtBottomRef.current = true'));
   const jump = between(code, 'const handleJumpToLatest = useCallback(', '}, [resumeAutoScroll]);');
   assert.ok(jump.includes('resumeAutoScroll()'));

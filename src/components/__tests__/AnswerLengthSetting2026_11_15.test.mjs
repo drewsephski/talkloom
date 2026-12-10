@@ -19,7 +19,7 @@ const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 test('every Answer length string is translated, and the table has no leftover rows', async () => {
   const src = read('components/settings/OverlaySettings.tsx');
   const start = src.indexOf('type AnswerLength');
-  const end = src.indexOf('type ScreenshotDisplay', start);
+  const end = src.indexOf('const TextSizeRow', start);
   assert.ok(start > 0 && end > start, 'AnswerLengthRow found');
   const block = src.slice(start, end);
 
