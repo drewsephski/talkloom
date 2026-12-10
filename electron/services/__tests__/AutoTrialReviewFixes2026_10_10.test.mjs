@@ -8,6 +8,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// These cover the automatic Natively trial, which this fork leaves off.
+process.env.NATIVELY_REPORT_UPSTREAM = '1';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const ipc = fs.readFileSync(path.join(ROOT, 'electron/ipcHandlers.ts'), 'utf8');
 const main = fs.readFileSync(path.join(ROOT, 'electron/main.ts'), 'utf8');

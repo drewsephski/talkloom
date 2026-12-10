@@ -61,3 +61,10 @@ test('the review service never calls the server', async () => {
   assert.equal((await svc.submitReview('key', 'hwid', { rating: 5, review_text: null })).ok, false);
   assert.deepEqual(requests, []);
 });
+
+test('starting a meeting never signs the device up for a Natively trial', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'electron/ipcHandlers.ts'), 'utf8');
+  const fn = src.slice(src.indexOf('const autoStartTrialForMeeting = async'));
+  assert.ok(fn.indexOf('if (!reportsToUpstream()) return;') < fn.indexOf('startTrialFlow('), 'the gate comes before any trial call');
+  assert.ok(fn.indexOf('if (!reportsToUpstream()) return;') > 0);
+});

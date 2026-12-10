@@ -10,6 +10,9 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadIpcHandlers, LIVE_TRIAL } from './autoTrialHarness.mjs';
 
+// These cover the automatic Natively trial, which this fork leaves off.
+process.env.NATIVELY_REPORT_UPSTREAM = '1';
+
 let ipc;
 before(() => { ipc = loadIpcHandlers('meeting-starts-trial'); });
 

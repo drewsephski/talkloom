@@ -21,6 +21,7 @@ import { hasOwnAiKey, resolveExpiredTrial } from '../src/lib/trialPolicy.mjs';
 import { CARDS, OUTCOMES } from '../src/lib/cards/cardPolicy.mjs';
 import { TRIAL_CAMPAIGN, TRIAL_PROMO_ID, runTrialCampaignReset } from '../src/lib/trialCampaign.mjs';
 import { autoTrialFollowUp, runAutoTrial, shouldAutoStartTrial } from '../src/lib/trial/autoTrial.mjs';
+import { reportsToUpstream } from './config/upstreamReporting';
 import { shouldEndTrialForUsedAllowance, isTrialAllowanceLow } from '../src/lib/trial/trialAllowance.mjs';
 import { onNativelyPlanLimit } from './llm/nativelyPlanLimitEvents';
 import { stripGistTrailer } from '../src/lib/displayMarkup';
@@ -14522,6 +14523,9 @@ export function initializeIpcHandlers(appState: AppState): void {
   // does not ask again for a while. In memory only: a new launch may ask.
   let autoTrialQuietUntil = 0;
   const autoStartTrialForMeeting = async (): Promise<void> => {
+    // Never sign this device up with Natively without being asked: the trial
+    // sends its hardware id there. Plans & Billing can still start one.
+    if (!reportsToUpstream()) return;
     if (autoTrialInFlight) return;
     autoTrialInFlight = true;
     const tell = (data: { state: 'pending' | 'settled' } | { state: 'failed'; reason: 'unreachable' | 'rate_limited' }) => {
