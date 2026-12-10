@@ -141,6 +141,8 @@ describe('a clear ask is answered without a key press', () => {
     'You are given an array of integers and a target. Return the indices of the two numbers that add up to the target.',
     "I'd love to hear how you approached testing there.",
     'Do you have any questions for me?',
+    'Give me two minutes on your background.',
+    'Take a minute to walk me through your resume.',
   ]) {
     test(`no question mark needed: "${text}"`, async () => {
       const r = rig();
@@ -261,7 +263,10 @@ describe('a clear ask is answered without a key press', () => {
 describe('what stays quiet, without a model call', () => {
   for (const text of [
     'Okay.', 'Mm-hmm.', 'Got it, thank you.', 'Hi, how are you doing today?', 'Can you hear me okay?',
-    'One second, let me share my screen.', 'Just give me a moment.', 'Can you see my screen?', 'Thanks for watching!', 'you',
+    'One second, let me share my screen.', 'Just give me a moment.',
+    'Hi there, thanks for joining today. Give me one second while I share my screen.',
+    // How Apple Speech wrote that line down.
+    'Hi there, thanks for joining today. Give me 12nd while I share my screen.', 'Give me 1 second.', 'Can you see my screen?', 'Thanks for watching!', 'you',
     'Feel free to use any language you like.', "I'll ask you a few questions and then we'll do some coding.",
     'I joined the company about three years ago.', 'Does that make sense?', "We'll get to that later.",
   ]) {
