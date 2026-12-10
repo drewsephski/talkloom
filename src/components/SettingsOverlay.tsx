@@ -2177,12 +2177,16 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
             // Load settings
             const loadDevices = async () => {
                 try {
-                    const [inputs, outputs] = await Promise.all([
+                    const [inputs, realOutputs] = await Promise.all([
                         // @ts-ignore
                         window.electronAPI?.getInputDevices() || Promise.resolve([]),
                         // @ts-ignore
                         window.electronAPI?.getOutputDevices() || Promise.resolve([])
                     ]);
+                    // Nothing chosen means the system default is captured. Without this
+                    // row the first device was shown as if it had been chosen, and a
+                    // chosen one could not be undone.
+                    const outputs = [{ id: 'default', name: t('Default Speakers') }, ...realOutputs.filter((d: any) => d.id !== 'default')];
 
                     // Map to shape compatible with CustomSelect (which expects MediaDeviceInfo-like objects)
                     const formatDevices = (devs: any[]) => devs.map(d => ({
@@ -2208,8 +2212,8 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
 
                     if (savedOutput && outputs.find((d: any) => d.id === savedOutput)) {
                         setSelectedOutput(savedOutput);
-                    } else if (outputs.length > 0 && !selectedOutput) {
-                        setSelectedOutput(outputs[0].id);
+                    } else if (!selectedOutput) {
+                        setSelectedOutput('default');
                     }
                 } catch (e) {
                     console.error("Error loading native devices:", e);
