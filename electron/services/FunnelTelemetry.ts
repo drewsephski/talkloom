@@ -45,6 +45,7 @@ import { createInstallRegistrar, INSTALL_MEETING_REST_MS, type InstallRegistrar 
 import { getAppSessionId, usageFlagEnabled } from './UsageOutbox';
 import { SettingsManager } from './SettingsManager';
 import { nativelyApiBase } from './nativelyApiBase';
+import { reportsToUpstream } from '../config/upstreamReporting';
 import { normalizeMeetingSurface, type MeetingSurface } from '../utils/meetingSurface';
 import { NOTEPAD_ACTIONS, NOTE_RECIPE_IDS } from '../../src/lib/funnel/funnelCatalog.mjs';
 import { summarizeRunEnd, processGoneProps } from '../../src/lib/funnel/runEnd.mjs';
@@ -158,7 +159,9 @@ export class FunnelTelemetry {
         try {
             if (!usageFlagEnabled(process.env.NATIVELY_FUNNEL_ENABLED)) return false;
             if (SettingsManager.getInstance().get('telemetryEnabled') === false) return false;
-            return app.isPackaged || !!this.devEndpoint();
+            // A test endpoint named on purpose always works; the real server only
+            // for a build that reports upstream (this fork does not).
+            return !!this.devEndpoint() || (app.isPackaged && reportsToUpstream());
         } catch {
             return false;
         }

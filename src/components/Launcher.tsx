@@ -15,7 +15,7 @@ import MeetingDetails from './MeetingDetails';
 import TopSearchPill from './TopSearchPill';
 import GlobalChatOverlay from './GlobalChatOverlay';
 import { motion, AnimatePresence, useReducedMotion, type TargetAndTransition, type Variants } from 'framer-motion';
-import { FeatureSpotlight } from './FeatureSpotlight';
+import { InterviewSetupCard } from './InterviewSetupCard';
 import './LauncherCta.css';
 import { analytics } from '../lib/analytics/analytics.service'; // Added analytics import
 import { useShortcuts } from '../hooks/useShortcuts';
@@ -1226,10 +1226,10 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
 
                                     {/* 2. Hero Section Cards */}
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3 h-[198px]">
-                                        {/* Default Intro — natively support & upcoming features.
+                                        {/* Opens the interview profile, the thing that makes answers personal.
                                             Calendar "Up Next" lives in Settings → Calendar, not here. */}
                                         <div className="md:col-span-2 h-full">
-                                            <FeatureSpotlight />
+                                            <InterviewSetupCard onOpen={() => onOpenSettings('interview')} />
                                         </div>
 
 

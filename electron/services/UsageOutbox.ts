@@ -44,6 +44,7 @@ import { app } from 'electron';
 import { randomUUID } from 'node:crypto';
 import { DatabaseManager } from '../db/DatabaseManager';
 import { nativelyApiBase } from './nativelyApiBase';
+import { reportsToUpstream } from '../config/upstreamReporting';
 
 /**
  * Install id, resolved lazily.
@@ -161,7 +162,8 @@ export class UsageOutbox {
     }
 
     /**
-     * On by default. `NATIVELY_USAGE_OUTBOX_ENABLED=0` (or `false`/`off`/`no`)
+     * Off in this fork (config/upstreamReporting.ts). In a build that reports
+     * upstream it is on by default, and `NATIVELY_USAGE_OUTBOX_ENABLED=0` (or `false`/`off`/`no`)
      * turns it off.
      *
      * HONEST LIMIT OF THIS SWITCH. It reads `process.env`, and a packaged app
@@ -178,7 +180,7 @@ export class UsageOutbox {
      * therefore costs no data, which is why one lever is enough.
      */
     public isEnabled(): boolean {
-        return usageFlagEnabled(process.env.NATIVELY_USAGE_OUTBOX_ENABLED);
+        return reportsToUpstream() && usageFlagEnabled(process.env.NATIVELY_USAGE_OUTBOX_ENABLED);
     }
 
     /**

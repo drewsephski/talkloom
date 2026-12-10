@@ -24,7 +24,7 @@ import { useResolvedTheme } from '../hooks/useResolvedTheme';
 import { useT } from '../i18n';
 import { bareVersion as stripVersionPrefix, digestReleaseNotes } from '../lib/releaseNotesDigest.mjs';
 
-export const LATEST_RELEASE_URL = 'https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant/releases/latest';
+export const LATEST_RELEASE_URL = 'https://github.com/drewsephski/talkloom/releases/latest';
 
 interface ReleaseNoteSection {
     title: string;

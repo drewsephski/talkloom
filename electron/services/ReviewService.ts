@@ -20,6 +20,7 @@ import fs from "fs"
 import path from "path"
 import { loadNativeModule } from "../audio/nativeModuleLoader"
 import { nativelyApiBase } from "./nativelyApiBase"
+import { reportsToUpstream } from "../config/upstreamReporting"
 
 const NATIVELY_API_URL = nativelyApiBase()
 const REVIEW_STATE_FILE = "review-state.json"
@@ -241,6 +242,7 @@ export class ReviewService {
     /** Sync the local ledger with the server's view of the world. Useful
      *  on app launch so a "Don't show again" from another install sticks. */
     async syncWithBackend(apiKey: string | null, hardwareId: string | null): Promise<void> {
+        if (!reportsToUpstream()) return
         try {
             const headers: Record<string, string> = {}
             if (apiKey) headers["x-natively-key"] = apiKey
@@ -279,6 +281,7 @@ export class ReviewService {
 
     /** Fire-and-forget usage sync after a session ends. */
     async reportUsage(apiKey: string | null, hardwareId: string | null, usageMs: number): Promise<void> {
+        if (!reportsToUpstream()) return
         try {
             const headers: Record<string, string> = { "Content-Type": "application/json" }
             if (apiKey) headers["x-natively-key"] = apiKey
@@ -299,6 +302,7 @@ export class ReviewService {
     }
 
     async reportEvent(apiKey: string | null, hardwareId: string | null, event: Record<string, unknown>): Promise<void> {
+        if (!reportsToUpstream()) return
         try {
             const headers: Record<string, string> = { "Content-Type": "application/json" }
             if (apiKey) headers["x-natively-key"] = apiKey
@@ -323,6 +327,7 @@ export class ReviewService {
         build_channel: string
         email: string | null
     }): Promise<{ ok: boolean; id?: string; error?: string; status?: number }> {
+        if (!reportsToUpstream()) return { ok: false, error: "reviews_off" }
         try {
             const headers: Record<string, string> = { "Content-Type": "application/json" }
             if (apiKey) headers["x-natively-key"] = apiKey
@@ -351,6 +356,7 @@ export class ReviewService {
         can_use_publicly: boolean
         display_name_publicly: boolean
     }): Promise<{ ok: boolean; error?: string; status?: number }> {
+        if (!reportsToUpstream()) return { ok: false, error: "reviews_off" }
         try {
             const headers: Record<string, string> = { "Content-Type": "application/json" }
             if (apiKey) headers["x-natively-key"] = apiKey
@@ -373,6 +379,7 @@ export class ReviewService {
     }
 
     async getPromptState(apiKey: string | null, hardwareId: string | null): Promise<{ ok: boolean; state?: ReviewPromptLocalState; eligible?: boolean; reason?: string }> {
+        if (!reportsToUpstream()) return { ok: false }
         try {
             const headers: Record<string, string> = {}
             if (apiKey) headers["x-natively-key"] = apiKey

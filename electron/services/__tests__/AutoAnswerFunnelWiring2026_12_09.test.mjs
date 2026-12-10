@@ -8,6 +8,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
+// These cover the upstream reporting code, which this fork leaves off.
+process.env.NATIVELY_REPORT_UPSTREAM = '1';
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const main = readFileSync(path.join(root, 'electron/main.ts'), 'utf8');
 

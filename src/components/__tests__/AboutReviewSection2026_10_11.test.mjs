@@ -32,38 +32,9 @@ const MODAL = live(read('../ReviewModal.tsx'));
 const HOST = live(read('../ReviewPromptHost.tsx'));
 const GENIE = read('../ui/GenieModal.tsx');
 
-describe('About: the Reviews section', () => {
-    test('the row opens the review card, and the card is told the user opened it', () => {
-        assert.match(ABOUT, /title=\{t\('Reviews'\)\}/, 'the section has its heading');
-        assert.match(ABOUT, /onClick=\{\(\) => setReviewOpen\(true\)\}/, 'the button opens the card');
-        assert.match(ABOUT, /<ReviewModal[\s\S]*?isOpen=\{reviewOpen\}[\s\S]*?prompted=\{false\}[\s\S]*?\/>/,
-            'opened from About the card is not a prompt');
-    });
-
-    test('the card is drawn on <body>, outside Settings\' clipped card', () => {
-        assert.match(ABOUT, /createPortal\(\s*<ReviewModal[\s\S]*?\/>,\s*document\.body,?\s*\)/,
-            'inside the Settings card it would be clipped, and cut into bands with it while the genie runs');
-    });
-
-    test('a review from About goes through the prompt\'s two calls', () => {
-        assert.match(ABOUT, /electronAPI\?\.reviewSubmit\?\.\(payload\)/);
-        assert.match(ABOUT, /electronAPI\?\.reviewUpdateTestimonial\?\.\(\{ review_id: reviewId, \.\.\.payload \}\)/);
-    });
-
-    test('one review per install: the button gives way once a review was sent', () => {
-        assert.match(ABOUT, /res\.local\?\.has_reviewed \|\| res\.backend\?\.state\?\.has_reviewed/,
-            'this device\'s record or the server\'s, whichever knows');
-        assert.match(ABOUT, /if \(res\?\.ok\) setHasReviewed\(true\)/, 'and a review sent just now counts at once');
-        assert.match(ABOUT, /control=\{hasReviewed \? \([\s\S]*?t\('Sent'\)[\s\S]*?\) : \([\s\S]*?t\('Write a review'\)/,
-            'the row shows "Sent" in place of the button');
-    });
-
-    test('closing the card from About records no "Maybe later" and no "Never ask"', () => {
-        const mount = ABOUT.match(/<ReviewModal[\s\S]*?\/>/)?.[0] ?? '';
-        assert.ok(mount, 'the card is mounted');
-        assert.doesNotMatch(mount, /onDismissLater|onDismissForever/,
-            'those start the prompt\'s seven-day wait, or switch the prompt off for good');
-        assert.doesNotMatch(ABOUT, /reviewDismissLater|reviewDismissForever|reviewMarkShown/);
+describe('About: no review row in this fork', () => {
+    test('About neither opens the review card nor sends a review', () => {
+        assert.doesNotMatch(ABOUT, /ReviewModal|reviewSubmit|reviewUpdateTestimonial/);
     });
 });
 
@@ -223,34 +194,4 @@ describe('Review card: the fine print on the name step is one line', () => {
     test('the words are the same', () => {
         assert.ok(read('../ReviewModal.tsx').includes('Never published without permission. Removal on request.'));
     });
-});
-
-describe('About: the Reviews section is translated', () => {
-    const STRINGS = [
-        'Reviews',
-        'Tell us how Talkloom is working for you.',
-        'Rate Talkloom',
-        'A star rating and a few words, if you like.',
-        'This install has already sent a review. Thank you.',
-        'Write a review',
-        'Sent',
-    ];
-    const TABLES = {
-        ru: read('../../i18n.tsx'),
-        es: read('../../i18n.es.generated.ts'),
-        ja: read('../../i18n.ja.generated.ts'),
-        zh: read('../../i18n.zh.generated.ts'),
-    };
-    const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-    for (const text of STRINGS) {
-        test(`"${text}" is used by About and has a line in every language`, () => {
-            assert.ok(ABOUT.includes(`t('${text}')`), 'About asks for it by this exact text');
-            for (const [lang, table] of Object.entries(TABLES)) {
-                const line = table.match(new RegExp(`^\\s*['"]${esc(text)}['"]: ['"](.+)['"],$`, 'm'));
-                assert.ok(line, `${lang} has no line for it`);
-                assert.notEqual(line[1], text, `${lang} only repeats the English`);
-            }
-        });
-    }
 });

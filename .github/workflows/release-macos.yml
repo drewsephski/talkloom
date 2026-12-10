@@ -33,11 +33,11 @@ name: Release (macOS signed + notarized)
 #     NATIVELY_SIGN_IDENTITY here (the .signed.cjs config treats undefined as
 #     "auto-discover").
 
+# Manual only. It needs an Apple Developer ID and the secrets above, which this
+# fork does not have yet, so running on every tag would only ever fail. An
+# unsigned (ad-hoc) build for your own Mac is `npm run app:build`.
 on:
-  push:
-    tags:
-      - 'v*'
-  workflow_dispatch: {} # manual trigger uses the branch/tag selected in the Actions UI
+  workflow_dispatch: {} # uses the branch/tag selected in the Actions UI
 
 permissions:
   contents: write # needed to upload release assets
@@ -59,36 +59,7 @@ jobs:
         with:
           # Defaults to the triggering ref (tag on push, selected ref on dispatch).
           # No untrusted-input ref interpolation.
-          # Keep the checkout credential available to the explicit, path-limited
-          # private-submodule step below. The release needs only `premium`; an
-          # explicit checkout avoids fetching the unrelated natively-api tree
-          # and provides credentials for the separate private repository.
-          persist-credentials: true
-
-      - name: Detect submodule token
-        id: submodule_token
-        env:
-          SUBMODULE_TOKEN: ${{ secrets.SUBMODULE_TOKEN || secrets.GH_APP_TOKEN }}
-        shell: bash
-        run: |
-          if [ -n "${SUBMODULE_TOKEN:-}" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::error::A SUBMODULE_TOKEN or GH_APP_TOKEN with access to Natively-AI-assistant/natively-premium is required for a release build."
-            exit 1
-          fi
-
-      - name: Checkout premium submodule
-        if: steps.submodule_token.outputs.available == 'true'
-        env:
-          SUBMODULE_TOKEN: ${{ secrets.SUBMODULE_TOKEN || secrets.GH_APP_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          git -c url."https://x-access-token:${SUBMODULE_TOKEN}@github.com/".insteadOf="https://github.com/" \
-              submodule update --init --force -- premium
-          test -f premium/electron/knowledge/CompanyResearchEngine.ts
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v4

@@ -366,7 +366,7 @@ We follow industry-standard practices for the limited data we do hold:
 - **Secrets in code:** API keys and secrets are never embedded in shipped builds.
 - **Access:** as a single-developer project, server-side data is accessible only to the developer, and only for legitimate operational purposes (handling support requests, debugging billing issues, fraud prevention).
 
-For information on how to report a security vulnerability, see our [Security Policy](https://github.com/evinjohnn/natively-cluely-ai-assistant/blob/main/SECURITY.md).
+For information on how to report a security vulnerability, see our [Security Policy](https://github.com/drewsephski/talkloom/blob/main/SECURITY.md).
 
 ---
 
@@ -404,7 +404,7 @@ By using paid products you'll receive **operational emails** related to your pur
 
 ## 12. Source transparency
 
-The desktop application source is available on GitHub at <https://github.com/evinjohnn/natively-cluely-ai-assistant> under the Natively Personal Use Source License v1.0. You are welcome to audit the code to verify the claims in this policy.
+The desktop application source is available on GitHub at <https://github.com/drewsephski/talkloom> under the Natively Personal Use Source License v1.0. You are welcome to audit the code to verify the claims in this policy.
 
 A small caveat: source availability does **not** by itself guarantee that the binaries we distribute are byte-for-byte produced from that source — reproducible builds are a separate effort we don't currently provide. If you require reproducible binaries, build from source.
 

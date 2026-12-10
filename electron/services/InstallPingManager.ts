@@ -48,6 +48,7 @@ import { app } from 'electron';
 import fs from 'fs';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
+import { reportsToUpstream } from '../config/upstreamReporting';
 
 // ============================================================================
 // Configuration
@@ -136,6 +137,8 @@ function markInstallPingSent(): void {
  * - Fails silently on any error
  */
 export async function sendAnonymousInstallPing(): Promise<void> {
+    // This fork does not count its installs on Natively's server.
+    if (!reportsToUpstream()) return;
     try {
         // Early exit if ping already sent
         if (hasInstallPingBeenSent()) {

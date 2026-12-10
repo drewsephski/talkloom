@@ -301,6 +301,22 @@ export const STAGES: StageConfig[] = [
   },
 ];
 
+/**
+ * Cards that sell, promote or report to the original Natively project: its
+ * plans, API, extension and demo film, its donation page, its review form and
+ * its two surveys. Talkloom never schedules them (App.tsx starts `appStages`).
+ * They stay in STAGES so the scheduler's own tests keep covering the rules.
+ */
+export const UPSTREAM_ONLY_STAGES: ReadonlySet<ToasterId> = new Set<ToasterId>([
+  'plans', 'demo_video', 'natively_api_new', 'natively_api_existing', 'browser_extension',
+  'found_us', 'max_ultra', 'profile_ad', 'jd_ad', 'review_prompt', 'support', 'purchase_reason',
+]);
+
+/** The stages this app runs. */
+export function appStages(): StageConfig[] {
+  return STAGES.filter((s) => !UPSTREAM_ONLY_STAGES.has(s.id));
+}
+
 // ─── Quiet window stage ───────────────────────────────────────────
 // Inserted dynamically after trial_promo dismisses. Resolves on 3 user turns
 // via customPredicate. No React component — pure orchestrator gate.

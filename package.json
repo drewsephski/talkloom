@@ -391,8 +391,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "Natively-AI-assistant",
-        "repo": "natively-cluely-ai-assistant",
+        "owner": "drewsephski",
+        "repo": "talkloom",
         "releaseType": "release"
       }
     ],

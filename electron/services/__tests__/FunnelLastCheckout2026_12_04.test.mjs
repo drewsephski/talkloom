@@ -17,6 +17,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
+// These cover the upstream reporting code, which this fork leaves off.
+process.env.NATIVELY_REPORT_UPSTREAM = '1';
+
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const FT = path.join(ROOT, 'dist-electron/electron/services/FunnelTelemetry.js');

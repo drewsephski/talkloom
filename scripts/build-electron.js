@@ -12,11 +12,6 @@ const { build, context } = require('esbuild');
 // TS7-legal setting) — and tsc has not been the emitter for dist-electron for a
 // long time anyway. Type-checking in watch mode is `tsc --noEmit --watch`.
 const WATCH = process.argv.includes('--watch');
-// Fork pull requests cannot receive the repository secret needed to fetch the
-// private premium submodule. This opt-in mode still bundles every core Electron
-// entrypoint, but leaves private runtime imports unresolved for the packaged
-// premium build to supply. Normal development and release builds are unchanged.
-const CORE_SMOKE = process.env.NATIVELY_CORE_SMOKE === '1';
 const path = require('path');
 const fs = require('fs');
 
@@ -41,9 +36,14 @@ if (fs.existsSync(electronDir)) {
   entryPoints.push(...findTs(electronDir).map(f => path.relative(rootDir, f)));
 }
 
-// Also include premium electron files if they exist
+// Natively's private `premium` folder is not part of this fork. Where it is
+// absent, its runtime requires are left unresolved: every one sits behind a
+// try/catch that treats premium as missing, so the app runs without it.
+// NATIVELY_CORE_SMOKE=1 builds that way even when the folder is there.
 const premiumDir = path.resolve(rootDir, 'premium/electron');
-if (fs.existsSync(premiumDir)) {
+const PREMIUM_PRESENT = fs.existsSync(premiumDir);
+const CORE_SMOKE = process.env.NATIVELY_CORE_SMOKE === '1' || !PREMIUM_PRESENT;
+if (PREMIUM_PRESENT) {
   entryPoints.push(...findTs(premiumDir).map(f => path.relative(rootDir, f)));
 }
 

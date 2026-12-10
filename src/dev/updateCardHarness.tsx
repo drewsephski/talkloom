@@ -40,7 +40,7 @@ const NOTES = {
         { title: 'Improvements', items: fill(6, 'Improvement') },
         { title: 'Fixes', items: fill(11, 'Fix') },
     ],
-    url: 'https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant/releases/tag/V2.8.8',
+    url: 'https://github.com/drewsephski/talkloom/releases/tag/V2.8.8',
 };
 
 type Status = 'idle' | 'downloading' | 'ready' | 'error';

@@ -135,19 +135,38 @@ test('the release workflow allows enough time for the notary retry budget', () =
   );
 });
 
-test('the release workflow checks out only the required premium submodule', () => {
+test('the release workflow needs nothing from the private premium repository', () => {
   const workflow = fs.readFileSync(
     path.join(repoRoot, '.github', 'workflows', 'release-macos.yml'),
     'utf8'
   );
-  assert.doesNotMatch(
-    workflow,
-    /submodules:\s*(?:recursive|true)/,
-    'release should explicitly authenticate and fetch only its required private submodule'
-  );
-  assert.match(workflow, /submodule update --init --force -- premium/);
-  assert.match(workflow, /SUBMODULE_TOKEN\s*\|\|\s*secrets\.GH_APP_TOKEN/);
-  assert.match(workflow, /test -f premium\/electron\/knowledge\/CompanyResearchEngine\.ts/);
+  assert.doesNotMatch(workflow, /submodule|SUBMODULE_TOKEN|GH_APP_TOKEN/);
+  assert.ok(!fs.existsSync(path.join(repoRoot, '.gitmodules')), 'no submodule is registered, so a clone never asks for one');
+});
+
+// package.json's publish block is what the packaged updater reads. Every other
+// place that names the release repository must agree with it, or the app checks
+// one project's releases and links to another's.
+test('every release link points at the repository the updater reads', () => {
+  const { owner, repo } = [].concat(
+    JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8')).build.publish
+  )[0];
+  assert.equal(`${owner}/${repo}`, 'drewsephski/talkloom');
+  const read = (...p) => fs.readFileSync(path.join(repoRoot, ...p), 'utf8');
+  const notes = read('electron', 'update', 'ReleaseNotesManager.ts');
+  assert.match(notes, new RegExp(`repoOwner = "${owner}"`));
+  assert.match(notes, new RegExp(`repoName = "${repo}"`));
+  const releases = `https://github.com/${owner}/${repo}/releases/latest`;
+  for (const file of [
+    ['src', 'components', 'UpdateModal.tsx'],
+    ['electron', 'lib', 'nativeArch.cjs'],
+    ['electron', 'lib', 'nativeArch.mjs'],
+  ]) {
+    const text = read(...file);
+    assert.ok(text.includes(releases), `${file.join('/')} links to ${releases}`);
+    assert.ok(!text.includes('natively-cluely-ai-assistant'), `${file.join('/')} no longer names the original repository`);
+  }
+  assert.match(read('scripts', 'release-gate.mjs'), new RegExp(`owner:\\\\s\\*${owner}`));
 });
 
 test('renderer builds carry version and commit provenance', () => {

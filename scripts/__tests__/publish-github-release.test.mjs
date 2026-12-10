@@ -143,8 +143,8 @@ test('refuses a stale manifest (size mismatch) and a wrong-version manifest', ()
 
 test('old-blockmap derivation mirrors electron-updater (version replaced in the TAG too)', () => {
   assert.equal(
-    deriveOldPath('/Natively-AI-assistant/natively-cluely-ai-assistant/releases/download/V2.9.0/Natively-2.9.0-arm64-mac.zip', '2.9.0', '2.8.8'),
-    '/Natively-AI-assistant/natively-cluely-ai-assistant/releases/download/V2.8.8/Natively-2.8.8-arm64-mac.zip'
+    deriveOldPath('/drewsephski/talkloom/releases/download/V2.9.0/Natively-2.9.0-arm64-mac.zip', '2.9.0', '2.8.8'),
+    '/drewsephski/talkloom/releases/download/V2.8.8/Natively-2.8.8-arm64-mac.zip'
   );
   assert.equal(deriveOldPath('Natively-Setup-2.9.0-x64.exe', '2.9.0', '2.8.8'), 'Natively-Setup-2.8.8-x64.exe');
 });

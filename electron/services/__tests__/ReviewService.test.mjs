@@ -11,6 +11,9 @@ import assert from 'node:assert/strict'
 
 import { shouldShowPromptLocal } from '../ReviewPromptLogic.ts'
 
+// These cover the upstream review calls, which this fork leaves off.
+process.env.NATIVELY_REPORT_UPSTREAM = '1'
+
 // ─── shouldShowPromptLocal ──────────────────────────────────────────────
 
 test('returns false when has_reviewed', () => {
