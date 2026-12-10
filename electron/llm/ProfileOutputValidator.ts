@@ -380,9 +380,11 @@ export const CANDIDATE_VOICE_ANSWER_TYPES: ReadonlySet<AnswerType> = new Set<Ans
 // share the exact revenue figure"), a real "AI Researcher/Scientist/Lead" title, a
 // product description ("I provide a resume-screening feature"), and an honest "I don't
 // have ratings YET" must all survive.
+const AI_ASSISTANT_SELF_RE = /\b(?:as your|as an?|as the|be an?|be the|me an?|i(?:'m| am) an?|i(?:'m| am) the|being (?:your|an?|the)|a (?:reliable|helpful|valuable|capable|dedicated|great|strong)|the (?:right|best|ideal|perfect|ultimate))\s+(?:\w+\s+)?AI\s+assistant\b(?!\s+(?:product|app|application|tool|platform|feature|service|company|startup|space|domain|market|that|which|called|like))/i;
+const AS_AN_AI_RE = /\bas an AI(?:\s+(?:language\s+)?(?:model|assistant))\b/i;
 const CANDIDATE_META_MARKERS: RegExp[] = [
   // "as an AI (model/assistant), I …" — the assistant framing, not a bare "as an AI".
-  /\bas an AI(?:\s+(?:language\s+)?(?:model|assistant))\b/i,
+  AS_AN_AI_RE,
   /\bas an AI,?\s+I\s+(?:cannot|can'?t|do(?:n'?t| not)|am|was)\b/i,
   // The model calling the CANDIDATE "an AI assistant" — "as your AI assistant", "a
   // reliable AI assistant for your team", "I would be a valuable AI assistant". This
@@ -391,7 +393,7 @@ const CANDIDATE_META_MARKERS: RegExp[] = [
   // built/sells) so a real product description survives (code-review release
   // 2026-06-07c). Requires a self-referential frame (as/your/be a/me a … AI assistant)
   // NOT immediately followed by a product noun.
-  /\b(?:as your|as an?|as the|be an?|be the|me an?|i(?:'m| am) an?|i(?:'m| am) the|being (?:your|an?|the)|a (?:reliable|helpful|valuable|capable|dedicated|great|strong)|the (?:right|best|ideal|perfect|ultimate))\s+(?:\w+\s+)?AI\s+assistant\b(?!\s+(?:product|app|application|tool|platform|feature|service|company|startup|space|domain|market|that|which|called|like))/i,
+  AI_ASSISTANT_SELF_RE,
   // "I'm an AI assistant / language model / chatbot" — the assistant identity. A real
   // job title ("AI Engineer/Researcher/Scientist/Lead/…") is NOT matched because the
   // noun after "AI" must be a model/assistant word.
@@ -477,6 +479,20 @@ export interface CandidateSanitizeResult {
 }
 
 /**
+ * "I built it as an AI assistant for support teams", from a user whose interview
+ * profile (Settings › Interview) says they built one: their project, not the
+ * model talking about itself. Only with such a profile, and only next to a word
+ * for making something; "as your AI assistant" and "I'm an AI assistant" still go.
+ */
+function describesOwnAssistantProject(sentence: string): boolean {
+  if (!/\b(?:built|building|build|made|designed|created|developed|started|founded|launched|shipped|wrote|turned)\b/i.test(sentence)) return false;
+  if (/\bas your\b|\bI(?:'m| am)\s+(?:an?|the)\b/i.test(sentence)) return false;
+  try {
+    return (require('../services/interviewProfile/runtime') as typeof import('../services/interviewProfile/runtime')).interviewProfileMentions(/\bassistant\b/i);
+  } catch { return false; }
+}
+
+/**
  * Strip trailing/embedded assistant-meta sentences from a candidate-facing answer.
  * Splits on sentence boundaries (preserving fenced code, though candidate answers
  * rarely have any), drops any sentence that trips a meta marker, keeps the rest.
@@ -491,7 +507,10 @@ export function sanitizeCandidateAnswer(answer: string): CandidateSanitizeResult
   const markerHit = (s: string): boolean => {
     let hit = false;
     for (let i = 0; i < CANDIDATE_META_MARKERS.length; i++) {
-      if (CANDIDATE_META_MARKERS[i].test(s)) { removed.add(`m${i}`); hit = true; }
+      const marker = CANDIDATE_META_MARKERS[i];
+      if (!marker.test(s)) continue;
+      if ((marker === AS_AN_AI_RE || marker === AI_ASSISTANT_SELF_RE) && describesOwnAssistantProject(s)) continue;
+      removed.add(`m${i}`); hit = true;
     }
     return hit;
   };

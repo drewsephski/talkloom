@@ -65,6 +65,7 @@ import { resolveDiagramTurn, v3DiagramTurn, withDiagramContract, withDiagramTurn
 import { registerDiagramIpc, broadcastDiagramsEnabled } from './services/diagram/diagramIpc';
 import { registerAssistIpc } from './services/assist/assistIpc';
 import { registerOutputsIpc } from './services/outputs/outputsIpc';
+import { registerInterviewProfileIpc } from './services/interviewProfile/interviewProfileIpc';
 import { registerOrganiseIpc, reindexOrganisePeople, organiseFolderMeetingIds, organiseScopeMeetingIds } from './services/organise/organiseIpc';
 import { isBareCodeRequest, looksLikeCodingAnswer, buildPriorCodingContextBlock as buildPriorCodingBlockForV3 } from './llm/codingFollowup';
 import { planAnswer, formatAnswerPlanForPrompt, isCodingAnswerType, validateAnswerStructure, validateProfileOutput, validateProfileEvidence, buildProfileRepairInstruction, raceStreamWithDeadline, firstUsefulDeadlineMs, totalHardTimeoutMs, repairDeadlineMs, LIVE_LOCAL_FIRST_USEFUL_TIMEOUT_MS, CODING_REGEN_ABORT_CHARS, stripProfileTokensFromCoding, isBareFollowUp, isRefinementFollowUp, buildContextFreeClarification, sanitizeCandidateAnswer, acceptRepairedAnswer, CANDIDATE_VOICE_ANSWER_TYPES, detectAssistantVoiceMisfire, ASSISTANT_VOICE_ANSWER_TYPES, piTelemetry, classifyProviderError, detectExplicitCodingContract, isCodingContinuation, buildPriorCodingContextBlock, buildCodingContractPrompt, explicitContractProducesCode, CODING_VERIFICATION_INSTRUCTION, humanizeDirectiveFor, detectCorporateFiller, humanizeForAnswerType, applySpeakabilityBudget, compressTechnicalConcept, checkCodeCompleteness, varySpokenOpening, type ExplicitCodingContract, type AnswerType } from './llm';
@@ -409,6 +410,9 @@ export function initializeIpcHandlers(appState: AppState): void {
 
   // Folders, tags, People and Companies (services/organise). One module.
   registerOrganiseIpc(appState, safeHandle);
+
+  // Settings › Interview: who the user is, the job and how they talk.
+  registerInterviewProfileIpc(appState, safeHandle);
 
   // Brief me, the daily brief and You owe, the catch-up after back-to-back
   // meetings, the "Last time" recap and reminder drafts (services/assist).
@@ -3626,11 +3630,15 @@ export function initializeIpcHandlers(appState: AppState): void {
               try {
                 const cv = require('./llm/claimVerifier') as typeof import('./llm/claimVerifier');
                 const cvMode = modeInfo?.templateType ?? null;
-                const cvKind = cv.claimVerifierKind({ modeId: cvMode, question: String(message || ''), draft: finalText, surface: 'typed' });
+                const cvNoDocuments = cv.materialHasNoDocuments(composed.user);
+                // Settings › Interview, as on the hotkey pass (claimCheckFor).
+                const { claimCheckFor, joinDetailCue } = require('./services/interviewProfile/answerStyle') as typeof import('./services/interviewProfile/answerStyle');
+                const cvProfile = claimCheckFor(composed.user, finalText, cvNoDocuments);
+                const cvKind = cvProfile.skip ? null : cv.claimVerifierKind({ modeId: cvMode, question: String(message || ''), draft: cvProfile.answer, surface: 'typed' });
                 if (cvKind && cvMode) {
-                  const cvSystem = cv.claimVerifierSystemPrompt(cvMode, 'typed', { noDocuments: cv.materialHasNoDocuments(composed.user) });
+                  const cvSystem = cv.claimVerifierSystemPrompt(cvMode, 'typed', { noDocuments: cvNoDocuments });
                   const run = await cv.runClaimVerifier({
-                    answer: finalText,
+                    answer: cvProfile.answer,
                     material: composed.user,
                     budgetMs: cv.CLAIM_VERIFIER_BUDGET_MS,
                     startStream: (body, signal) => llmHelper.streamChat(
@@ -3643,7 +3651,7 @@ export function initializeIpcHandlers(appState: AppState): void {
                     observe: secondaryStreamObserver('verification'),
                   });
                   console.log(`[ClaimVerifier] typed kind=${cvKind} ${run.changed ? 'edited' : 'kept'} (${run.outcome}) ${run.ms}ms`);
-                  if (run.changed) finalText = run.text;
+                  if (run.changed) finalText = joinDetailCue(run.text, cvProfile.cue);
                 }
               } catch (cvErr: any) {
                 console.warn('[IPC] claim verifier skipped:', cvErr?.message);
@@ -5705,6 +5713,11 @@ export function initializeIpcHandlers(appState: AppState): void {
             answerType: answerPlan.answerType,
             modeId: manualActiveMode?.id ?? null,
             explicitSkillId: activatedSkillId,
+            // A prompt the caller owns (a question about a past meeting) is read, not said aloud.
+            interviewProfile: {
+              use: answerSurface === 'chat' || (options?.skipSystemPrompt === true && options?.liveQuestion !== true) ? 'read' : 'answer',
+              question: message,
+            },
           });
           // AFTER the rest: an over-budget context is trimmed from its head.
           if (personalBlock) context = context ? `${context}\n\n${personalBlock}` : personalBlock;
@@ -9367,6 +9380,28 @@ export function initializeIpcHandlers(appState: AppState): void {
       }
       const facts = personal.renderPersonalContextBlock(ctx, { includeSkills: false });
       if (facts) directManualContext = directManualContext ? `${directManualContext}\n\n${facts}` : facts;
+      // Settings › Interview. The record joins the same user-context block (the
+      // builder fences and escapes it); the answer style joins the skill slot,
+      // ahead of a skill, which outranks it. A tenth of the window at most: the
+      // builder drops this whole block when a request is over its budget.
+      const profile = personal.interviewProfileForAnswers({
+        use: 'answer',
+        question: resolvedSkill.currentRequest,
+        conversation: meetingTranscript,
+        ...(contextWindowTokens ? { maxChars: Math.floor(contextWindowTokens * 0.4) } : {}),
+      });
+      if (profile?.text) {
+        const { profileIntro } = require('./services/interviewProfile/render') as typeof import('./services/interviewProfile/render');
+        const block = `# The user's interview profile\n${profileIntro(profile.sessionType)}\n${profile.text}`;
+        directManualContext = directManualContext ? `${directManualContext}\n\n${block}` : block;
+      }
+      if (profile?.style) {
+        directSkill = Object.freeze({
+          id: directSkill?.id ?? 'interview-profile',
+          name: directSkill?.name ?? 'Interview answer style',
+          instructions: directSkill ? `${profile.style}\n\n${directSkill.instructions}` : profile.style,
+        });
+      }
     } catch (error) {
       console.warn('[direct-assist] personal context unavailable, proceeding without it:', (error as Error)?.message);
     }
