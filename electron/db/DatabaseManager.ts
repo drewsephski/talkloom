@@ -4080,6 +4080,10 @@ export class DatabaseManager {
      */
     private ensureLiveMeetingSchema(): void {
         if (!this.db) return;
+        // Deleted rows are overwritten, not only unlinked: the running meeting's
+        // row is rewritten every few seconds, and Emergency erase must not leave
+        // the words in the file's free pages (eraseLiveSession).
+        try { this.db.pragma('secure_delete = ON'); } catch { /* older copies stay until their pages are reused */ }
         try {
             this.db.exec(`
                 CREATE TABLE IF NOT EXISTS live_meeting_journal (
@@ -4158,6 +4162,28 @@ export class DatabaseManager {
                 usage_json = excluded.usage_json,
                 meta_json = excluded.meta_json
         `).run(row.id, row.startedAt, row.updatedAt, JSON.stringify(row.transcript ?? []), JSON.stringify(row.usage ?? []), JSON.stringify(row.meta ?? {}));
+    }
+
+    /**
+     * Emergency erase: everything the running session wrote here, then the
+     * write-ahead log emptied into the file. Saved meetings are not touched: a
+     * resumed one keeps the row it had before the resume. `id` is the live
+     * meeting's, or null when it never got one.
+     */
+    public eraseLiveSession(id: string | null, sinceMs: number): void {
+        if (!this.db) return;
+        const run = (sql: string, ...args: unknown[]) => {
+            try { this.db!.prepare(sql).run(...args); } catch (e: any) { console.warn('[DatabaseManager] erase step failed:', e?.message); }
+        };
+        if (id) {
+            run('DELETE FROM live_meeting_journal WHERE id = ?', id);
+            run('DELETE FROM live_meeting_usage_overflow WHERE meeting_id = ?', id);
+        }
+        run('DELETE FROM screenshot_descriptions WHERE created_at >= ?', sinceMs);
+        const since = Math.floor(sinceMs / 1000);
+        run("DELETE FROM assistant_claims WHERE CAST(strftime('%s', created_at) AS INTEGER) >= ?", since);
+        run("DELETE FROM turn_context_contracts WHERE CAST(strftime('%s', created_at) AS INTEGER) >= ?", since);
+        this.checkpoint();
     }
 
     public removeLiveMeeting(id: string): void {

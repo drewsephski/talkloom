@@ -560,6 +560,13 @@ export class RAGManager {
         this.liveIndexer.feedSegments(segments);
     }
 
+    /** Emergency erase: the live index goes without its final flush, synchronously. */
+    discardLiveIndexing(meetingId: string): void {
+        this._meetingLive = false;
+        this.liveIndexer.abandon();
+        this.deleteMeetingData(meetingId);
+    }
+
     /**
      * Stop JIT indexing (flushes remaining segments).
      * Call when the meeting session ends.

@@ -475,6 +475,14 @@ export class IntelligenceManager extends EventEmitter {
         return this.persistence.resumedMeetingId;
     }
 
+    /** Emergency erase: stop answering and forget the running meeting (MeetingPersistence.discardLiveMeeting). */
+    discardLiveMeeting(): { meetingId: string | null; startedAt: number } {
+        try { this.engine.cancelAnswersForMeetingEnd(); } catch (err) { console.warn('[IntelligenceManager] answer cancel at erase failed:', err); }
+        const live = this.persistence.discardLiveMeeting();
+        this.engine.endMeetingConversation();
+        return live;
+    }
+
     /**
      * Write the running meeting now, synchronously, for the next launch to
      * recover (quit, the OS ending the session). No notes are written here.

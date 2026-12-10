@@ -218,6 +218,23 @@ export function describeDoubleCaptureFailure(
   };
 }
 
+/** "Screenshot and answer" (Cmd/Ctrl+Shift+Enter) could not take the screenshot. */
+export function describeScreenshotFailure(
+  screenshotError: unknown,
+  /** The user's platform. Callers pass `process.platform`. */
+  platform: NodeJS.Platform,
+): PageCaptureFallbackNotice {
+  const reason = String(
+    (screenshotError as { message?: unknown } | null)?.message ?? screenshotError ?? 'unknown',
+  ).trim() || 'unknown';
+  return {
+    kind: 'error',
+    label: 'Screenshot failed, nothing was sent',
+    detail: `Screenshot: ${reason}. ${screenshotPermissionHint(platform)}`,
+    reason,
+  };
+}
+
 /**
  * Platform-correct closing hint for a failed SCREENSHOT leg (code review
  * 2026-08-19). This sentence used to name macOS Screen Recording

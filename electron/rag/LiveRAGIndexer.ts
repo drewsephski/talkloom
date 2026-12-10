@@ -361,6 +361,24 @@ export class LiveRAGIndexer {
         }
 
         const meetingId = this.meetingId;
+        this.forget();
+
+        console.log(`[LiveRAGIndexer] Stopped for meeting ${meetingId}`);
+    }
+
+    /**
+     * Emergency erase: stop at once, index nothing more. A tick already waiting
+     * on the embedder drops its batch when it resumes (stillOwns).
+     */
+    abandon(): void {
+        if (this.timer) {
+            clearInterval(this.timer);
+            this.timer = null;
+        }
+        this.forget();
+    }
+
+    private forget(): void {
         this.isActive = false;
         this.meetingId = null;
         this.sessionToken = 0;
@@ -371,8 +389,6 @@ export class LiveRAGIndexer {
         this.pendingEmbeds = [];
         this.embeddedChunks = [];
         this.questionCarry = [];
-
-        console.log(`[LiveRAGIndexer] Stopped for meeting ${meetingId}`);
     }
 
     /**

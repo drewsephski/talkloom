@@ -606,6 +606,25 @@ export class MeetingPersistence {
         return this.liveJournal.flush(endedBy);
     }
 
+    /**
+     * Emergency erase: the running meeting is forgotten, here and on disk. The
+     * journal is ended first, so the quit that follows has nothing to write.
+     * Returns the live id and when the session started, for the stores that
+     * keep their own rows. A resumed meeting stays saved as it was before.
+     */
+    public discardLiveMeeting(): { meetingId: string | null; startedAt: number } {
+        const meetingId = this.liveJournal.meetingId;
+        const startedAt = this.session.getSessionStartTime();
+        this.session.setUsageOverflowSink?.(null);
+        this.liveJournal.end();
+        this.liveUserNotes = '';
+        this.liveNoteTemplateId = null;
+        this.resumeBase = null;
+        this.liveSurface = null;
+        this.session.reset();
+        return { meetingId, startedAt };
+    }
+
     public get liveMeetingId(): string | null {
         return this.liveJournal.meetingId;
     }
