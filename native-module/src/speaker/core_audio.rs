@@ -30,6 +30,9 @@ struct Ctx {
 /// supports it. Only the native A/B harness passes it; the app never does.
 pub const GLOBAL_TAP_DEVICE_ID: &str = "tap-global";
 
+/// Name of the private aggregate device behind the tap.
+pub const TAP_DEVICE_NAME: &str = "NativelySystemAudioTap";
+
 /// How the process tap is built on this macOS.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum TapMode {
@@ -170,7 +173,7 @@ impl SpeakerInput {
         // CoreAudio only accepts `main_sub_device` when the same UID is also present in
         // `sub_device_list`; otherwise HAL silently leaves the main sub-device empty
         // and the tap can start without producing input buffers.
-        let agg_name = cf::String::from_str("NativelySystemAudioTap");
+        let agg_name = cf::String::from_str(TAP_DEVICE_NAME);
         let agg_uid = cf::Uuid::new().to_cf_string();
 
         let sub_device = cf::DictionaryOf::with_keys_values(

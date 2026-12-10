@@ -352,12 +352,27 @@ impl SystemAudioCapture {
                 if inject_init_failure {
                     return Err(anyhow::anyhow!("injected init failure (fault-injection)"));
                 }
+                // macOS can hold a tap start until the user answers its permission
+                // question, so that start also ends when this capture is stopped.
+                #[cfg(target_os = "macos")]
+                return speaker::SpeakerInput::new_until(id, &stop_signal);
+                #[cfg(not(target_os = "macos"))]
                 speaker::SpeakerInput::new(id)
             };
             // 1. SpeakerInput Init (takes 5-7 seconds — runs OFF main thread)
             println!("[SystemAudioCapture] Background init starting...");
             let input = match open(device_id.clone()) {
                 Ok(i) => i,
+                Err(_) if stop_signal.load(Ordering::SeqCst) => {
+                    // Stopped before the device opened: nothing failed.
+                    capture_log::record(format!(
+                        "[SystemAudioCapture] {}: stopped while starting, after {} ms",
+                        tag,
+                        run_started.elapsed().as_millis()
+                    ));
+                    ending.set();
+                    return;
+                }
                 Err(e) => {
                     capture_log::record(format!(
                         "[SystemAudioCapture] {}: init on requested device failed after {} ms: {}. Trying default...",
@@ -1027,6 +1042,45 @@ pub fn get_system_audio_recording_permission() -> String {
     {
         "unknown".to_string()
     }
+}
+
+/// macOS: puts up the System Audio Recording question when it has not been
+/// answered yet, so it is asked before a call and not in the middle of one.
+/// Returns at once; false where there is nothing to ask (already answered, no
+/// such permission on this macOS, or another platform).
+#[napi]
+pub fn request_system_audio_recording_permission() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        speaker::audio_capture_permission::request_audio_capture()
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        false
+    }
+}
+
+/// macOS: a Core Audio tap has been starting for several seconds, which in
+/// practice means the System Audio Recording question is waiting for an
+/// answer. Always false on other platforms.
+#[napi]
+pub fn system_audio_start_blocked() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        speaker::macos::tap_start_blocked()
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        false
+    }
+}
+
+/// macOS 14.2+: whether another process is playing audio right now. Tells a
+/// capture that hears nothing apart from a Mac that is quiet. None when the OS
+/// cannot say (older macOS, and every other platform).
+#[napi]
+pub fn other_app_playing_audio() -> Option<bool> {
+    meeting_signals::other_app_playing()
 }
 
 #[napi(object)]

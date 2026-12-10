@@ -27,13 +27,37 @@ pub fn default_input_device_name() -> String {
         .unwrap_or_default()
 }
 
+/// The devices that can record.
+///
+/// cpal's own `input_devices()` opens an audio unit on every device to find
+/// out. On macOS that list includes the private aggregate behind our own
+/// system-audio tap, and while macOS holds that tap's start (its permission
+/// question is unanswered) opening a unit on it blocks too: a device list read
+/// on the JS thread froze the whole app for up to 90 s. Our tap is never a
+/// microphone, so it is skipped by name before anything is opened.
+fn input_devices(host: &cpal::Host) -> Result<Vec<cpal::Device>> {
+    #[cfg(target_os = "macos")]
+    {
+        use crate::speaker::macos::is_own_tap_device;
+        Ok(host
+            .devices()?
+            .filter(|d| !d.name().map(|n| is_own_tap_device(&n)).unwrap_or(false))
+            .filter(|d| d.supported_input_configs().map(|mut c| c.next().is_some()).unwrap_or(false))
+            .collect())
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        Ok(host.input_devices()?.collect())
+    }
+}
+
 /// List available input devices
 pub fn list_input_devices() -> Result<Vec<(String, String)>> {
     let host = cpal::default_host();
     let mut list = Vec::new();
     list.push(("default".to_string(), "Default Microphone".to_string()));
 
-    if let Ok(devices) = host.input_devices() {
+    if let Ok(devices) = input_devices(&host) {
         for device in devices {
             if let Ok(name) = device.name() {
                 list.push((name.clone(), name));
@@ -80,7 +104,7 @@ fn resolve_input_device(host: &cpal::Host, device_id: Option<&str>) -> Result<cp
         let mut best: Option<(u8, cpal::Device, String)> = None;
         let mut available_devices = Vec::new();
 
-        for device in host.input_devices()? {
+        for device in input_devices(host)? {
             let name = device
                 .name()
                 .unwrap_or_else(|_| "<unknown input>".to_string());

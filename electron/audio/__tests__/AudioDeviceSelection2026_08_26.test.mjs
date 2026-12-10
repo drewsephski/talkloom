@@ -192,8 +192,9 @@ test('the internal-device name matches the aggregate Rust actually creates', () 
     path.resolve(__dirname, '../../../native-module/src/speaker/core_audio.rs'),
     'utf8',
   );
-  const match = /let\s+agg_name\s*=\s*cf::String::from_str\("([^"]+)"\)/.exec(coreAudioSource);
-  assert.ok(match, 'could not find agg_name in native-module/src/speaker/core_audio.rs');
+  const match = /pub const TAP_DEVICE_NAME: &str = "([^"]+)";/.exec(coreAudioSource);
+  assert.ok(match, 'could not find TAP_DEVICE_NAME in native-module/src/speaker/core_audio.rs');
+  assert.match(coreAudioSource, /let\s+agg_name\s*=\s*cf::String::from_str\(TAP_DEVICE_NAME\)/, 'the aggregate is created under that name');
   assert.ok(
     INTERNAL_CAPTURE_DEVICE_NAMES.includes(match[1]),
     `BUG: core_audio.rs creates an aggregate named "${match[1]}" but ` +

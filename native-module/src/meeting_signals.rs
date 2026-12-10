@@ -73,6 +73,19 @@ pub fn input_in_use() -> Option<bool> {
     imp::input_in_use()
 }
 
+/// Whether a process other than this one is playing audio (macOS 14+). None
+/// where there is no per-process list; callers then decide without it.
+pub fn other_app_playing() -> Option<bool> {
+    #[cfg(target_os = "macos")]
+    {
+        imp::other_app_playing()
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        None
+    }
+}
+
 /// Bounds a window list (a machine with hundreds of windows gets the first 300).
 const MAX_WINDOWS: usize = 300;
 
@@ -125,6 +138,14 @@ mod imp {
                 })
                 .collect(),
         )
+    }
+
+    pub fn other_app_playing() -> Option<bool> {
+        let own = std::process::id() as i32;
+        let procs = ca::System::processes().ok()?;
+        Some(procs.iter().any(|p| {
+            p.is_running_output().unwrap_or(false) && p.pid().map(|pid| pid as i32 != own).unwrap_or(false)
+        }))
     }
 
     /// The name of the first input device a mic-capturing process is using
