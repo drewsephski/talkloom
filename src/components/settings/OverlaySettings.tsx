@@ -17,7 +17,7 @@
 // and buttons slide to their new places with a FLIP transform.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { AlignLeft, AppWindow, Camera, ChevronDown, Layout, Monitor, NotebookPen, RotateCcw } from 'lucide-react';
+import { AlignLeft, AppWindow, Camera, ChevronDown, Layout, Monitor, NotebookPen, RotateCcw, Type } from 'lucide-react';
 import NotesWindow, { type NotesWindowPreview } from '../NotesWindow';
 import { NOTEPAD_DEMO_PEOPLE, NOTEPAD_DEMO_TEMPLATE, NOTEPAD_DEMO_THEM, NOTEPAD_DEMO_TITLE } from '../notes/notepadDemo';
 import { useT } from '../../i18n';
@@ -40,6 +40,7 @@ import { overlayButtonFace } from '../overlay/overlayButtons';
 import { BOX_FOCUS, CustomButtonsSection, TEXT_BTN } from './OverlayCustomButtons';
 import { OverlayChipContent, OverlayMockup, overlayChipClass, useOverlayAppearance } from './OverlayMockup';
 import { Presence, SETTINGS_CARD, SettingsMenu, SettingsRow, SettingsSectionHeading } from './SettingsRow';
+import { OVERLAY_TEXT_SIZES, OVERLAY_TEXT_SIZE_KEY, readOverlayTextSize } from '../../lib/overlayTextSize.mjs';
 import { useScreenshotPresetPrompt, DEFAULT_SCREENSHOT_PROMPT, SCREENSHOT_PRESET_PROMPT_MAX } from '../../lib/screenshotPrompt';
 import { failureText } from '../../lib/proRefusal.mjs';
 
@@ -691,6 +692,71 @@ const AnswerLengthRow: React.FC = () => {
     );
 };
 
+/**
+ * How large the overlay's chat is drawn (lib/overlayTextSize.mjs). Saved on
+ * pick, and a meeting that is already open changes with it. The same segmented
+ * control as Answer length above.
+ */
+const TextSizeRow: React.FC = () => {
+    const t = useT();
+    const [value, setValue] = useState(readOverlayTextSize);
+    const cells = useRef<Array<HTMLButtonElement | null>>([]);
+    const index = OVERLAY_TEXT_SIZES.findIndex((o) => o.value === value);
+
+    const choose = (next: number) => {
+        setValue(next);
+        try { localStorage.setItem(OVERLAY_TEXT_SIZE_KEY, String(next)); } catch { /* storage off: nothing to keep it in */ }
+    };
+    const onKeyDown = (e: React.KeyboardEvent) => {
+        const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const next = (index + step + OVERLAY_TEXT_SIZES.length) % OVERLAY_TEXT_SIZES.length;
+        cells.current[next]?.focus();
+        choose(OVERLAY_TEXT_SIZES[next].value);
+    };
+
+    return (
+        <div className={SETTINGS_CARD}>
+            <SettingsRow
+                icon={<Type size={20} />}
+                title={t('Text size')}
+                description={t('How large answers are in the overlay')}
+                control={(
+                    <div
+                        role="radiogroup"
+                        aria-label={t('Text size')}
+                        onKeyDown={onKeyDown}
+                        className="relative grid grid-cols-4 rounded-lg border border-border-subtle bg-bg-input p-0.5"
+                    >
+                        <span
+                            aria-hidden="true"
+                            className="absolute inset-y-0.5 left-0.5 rounded-md border border-border-subtle bg-bg-component shadow-sm transition-transform duration-[250ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                            style={{ width: 'calc((100% - 4px) / 4)', transform: `translateX(${index * 100}%)` }}
+                        />
+                        {OVERLAY_TEXT_SIZES.map((o, i) => (
+                            <button
+                                key={o.value}
+                                ref={(el) => { cells.current[i] = el; }}
+                                type="button"
+                                role="radio"
+                                aria-checked={o.value === value}
+                                tabIndex={o.value === value ? 0 : -1}
+                                onClick={() => choose(o.value)}
+                                className={`relative z-10 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150 ease-out ${
+                                    o.value === value ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
+                                }`}
+                            >
+                                {t(o.label)}
+                            </button>
+                        ))}
+                    </div>
+                )}
+            />
+        </div>
+    );
+};
+
 type ScreenshotDisplay = { id: number; number: number; name: string; width: number; height: number; primary: boolean };
 
 /**
@@ -874,6 +940,8 @@ export const OverlaySettings: React.FC<{
             </div>
 
             {opacityControl}
+
+            <TextSizeRow />
 
             <AnswerLengthRow />
 

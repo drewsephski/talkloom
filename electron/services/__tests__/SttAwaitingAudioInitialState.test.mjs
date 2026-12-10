@@ -204,12 +204,12 @@ describe('Apple Speech language-asset preparation status', () => {
   it('bridges helper status to preparing and returns to awaiting-audio when ready', () => {
     assert.match(
       main,
-      /stt instanceof AppleSpeechSTT[\s\S]*?stt\.on\('status'[\s\S]*?state:\s*'preparing'[\s\S]*?stt\.on\('ready'[\s\S]*?state:\s*'awaiting-audio'/,
+      /LOCAL_STT_PROVIDERS\.has\(sttProvider\)[\s\S]*?\.on\('status'[\s\S]*?state:\s*'preparing'[\s\S]*?\.on\('ready'[\s\S]*?state:\s*'awaiting-audio'/,
     );
   });
 
   it('shows the asset-install message while the transcript is still empty', () => {
-    assert.match(tsx, /label:\s*'Preparing Apple Speech…'/);
+    assert.match(tsx, /label:\s*progress \? progress\.split\('\. '\)\[0\] : 'Preparing transcription…'/);
     assert.match(rollingTranscript, /text \|\| preparingMessage \|\| 'Listening…'/);
   });
 });

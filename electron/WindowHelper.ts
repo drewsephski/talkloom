@@ -2676,6 +2676,22 @@ export class WindowHelper {
     }
   }
 
+  /**
+   * The user opened the app again while it was running (Start menu, desktop
+   * shortcut). Undetectable leaves no taskbar button, so on Windows this is the
+   * way back to a launcher covered by other windows: the plain show skips a
+   * window that is already visible. Focus is fine here — opening an app already
+   * took it from whatever was in front. A meeting only gets the passive show.
+   */
+  public reopenFromLaunch(): void {
+    this.centerAndShowWindow();
+    const win = this.launcherWindow;
+    if (this.currentWindowMode !== 'launcher' || !win || win.isDestroyed()) return;
+    if (win.isMinimized()) win.restore();
+    win.moveTop();
+    win.focus();
+  }
+
   // --- Swapping Logic ---
 
   /**

@@ -30,6 +30,9 @@ export const DEFAULT_KEYBINDS: KeybindConfig[] = [
     { id: 'general:reset-cancel', label: 'Reset / Cancel', accelerator: 'CommandOrControl+R', isGlobal: false, defaultAccelerator: 'CommandOrControl+R' },
     { id: 'general:take-screenshot', label: 'Take Screenshot', accelerator: 'CommandOrControl+H', isGlobal: true, defaultAccelerator: 'CommandOrControl+H' },
     { id: 'general:selective-screenshot', label: 'Selective Screenshot', accelerator: 'CommandOrControl+Shift+H', isGlobal: true, defaultAccelerator: 'CommandOrControl+Shift+H' },
+    // Hides the app, forgets the running session and quits (services/meeting/
+    // emergencyErase.ts). Taken from other apps only while a meeting runs.
+    { id: 'general:emergency-erase', label: 'Erase Session & Quit', accelerator: 'CommandOrControl+Shift+E', isGlobal: true, defaultAccelerator: 'CommandOrControl+Shift+E' },
     // Capture the active browser tab's page context via the companion extension;
     // falls back to a screenshot when no extension/browser is reachable. Works
     // from any focused app (including the Natively overlay), which the old
@@ -49,6 +52,9 @@ export const DEFAULT_KEYBINDS: KeybindConfig[] = [
     // meeting (a no-activate panel), so an in-page key (the old Tab) never
     // reached it while Zoom or Meet had focus.
     { id: 'chat:acceptSuggestion', label: 'Use Suggestion', accelerator: 'CommandOrControl+8', isGlobal: true, defaultAccelerator: 'CommandOrControl+8' },
+    // Step through this session's answers and back to the newest, from any app.
+    { id: 'chat:previousAnswer', label: 'Previous Answer', accelerator: 'CommandOrControl+[', isGlobal: true, defaultAccelerator: 'CommandOrControl+[' },
+    { id: 'chat:nextAnswer', label: 'Next Answer', accelerator: 'CommandOrControl+]', isGlobal: true, defaultAccelerator: 'CommandOrControl+]' },
     // Scroll shortcuts are global so they work in stealth mode without the user
     // having to click the Natively window first (regression fix for issue #233).
     // Each press kicks an inertial scroll loop in the renderer: a single tap

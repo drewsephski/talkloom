@@ -740,7 +740,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
             </span>
         ) : null
     );
-    const [isUndetectable, setIsUndetectable] = useState(false);
+    const [isUndetectable, setIsUndetectable] = useState(true); // on until main says otherwise
     const [isMousePassthrough, setIsMousePassthrough] = useState(false);
     const [disguiseMode, setDisguiseMode] = useState<'terminal' | 'settings' | 'activity' | 'none'>('none');
     const [openOnLogin, setOpenOnLogin] = useState(false);
@@ -3667,6 +3667,22 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                         />
                                                     </div>
                                                 </div>
+                                                <div className="flex items-center justify-between py-1.5 group">
+                                                    <div className="flex items-center gap-3">
+                                                        <span className="text-text-tertiary group-hover:text-text-primary transition-colors w-5 flex justify-center"><Trash2 size={14} /></span>
+                                                        <div>
+                                                            <span className="text-sm text-text-secondary font-medium group-hover:text-text-primary transition-colors">{t('Erase Session & Quit')}</span>
+                                                            <p className="text-xs text-text-tertiary">{t('During a meeting: hides Talkloom at once, then forgets this session and quits. Toggle Visibility within 2 seconds undoes it.')}</p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        {renderShortcutConflictBadge('emergencyErase')}
+                                                        <KeyRecorder
+                                                            currentKeys={shortcuts.emergencyErase}
+                                                            onSave={(keys) => updateShortcut('emergencyErase', keys)}
+                                                        />
+                                                    </div>
+                                                </div>
                                                 {/* Dictation: taken from other apps only while Settings › Audio › Dictation is on. */}
                                                 <div className="flex items-center justify-between py-1.5 group">
                                                     <div className="flex items-center gap-3">
@@ -3699,6 +3715,8 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                     { id: 'codeHint', label: 'Get Code Hint', icon: <Zap size={14} /> },
                                                     { id: 'brainstorm', label: 'Brainstorm Approaches', icon: <Zap size={14} /> },
                                                     { id: 'acceptSuggestion', label: 'Use Suggestion', icon: <CornerDownRight size={14} /> },
+                                                    { id: 'previousAnswer', label: 'Previous Answer', icon: <ArrowUp size={14} /> },
+                                                    { id: 'nextAnswer', label: 'Next Answer', icon: <ArrowDown size={14} /> },
                                                     { id: 'scrollUp', label: 'Scroll Up', icon: <ArrowUp size={14} /> },
                                                     { id: 'scrollDown', label: 'Scroll Down', icon: <ArrowDown size={14} /> },
                                                     { id: 'scrollLeft', label: 'Scroll Left (code block)', icon: <ArrowLeft size={14} /> },

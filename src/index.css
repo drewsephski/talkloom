@@ -12855,6 +12855,24 @@ html[data-tooltips='off'] .t-tt {
   }
 }
 
+/* Settings › Overlay › Text size (lib/overlayTextSize.mjs). */
+.ov-chat-row {
+  zoom: var(--overlay-text-size, 1);
+}
+
+/* The answer the Previous / Next answer shortcuts brought up. */
+[data-answer-viewed] {
+  position: relative;
+}
+[data-answer-viewed]::before {
+  content: '';
+  position: absolute;
+  inset: 2px auto 2px -9px;
+  width: 2px;
+  border-radius: 1px;
+  background: rgb(59 130 246 / 0.75);
+}
+
 /* Listening (manual recording). The entrance used to be Tailwind
    `animate-in fade-in slide-in-from-bottom-2`, which never ran: the project
    has no tailwindcss-animate plugin. */

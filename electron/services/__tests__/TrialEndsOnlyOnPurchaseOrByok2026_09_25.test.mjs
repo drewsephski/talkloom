@@ -124,7 +124,8 @@ describe('a trial that runs out stands the runtime down', () => {
     assert.equal(local.expired, true, 'the read must still report the expiry to the renderer');
     assert.equal(cm.getNativelyApiKey(), undefined, 'the dead sentinel must go');
     assert.equal(cm.getDefaultModel(), 'gemini-3.1-flash-lite', 'the model must come off the managed route');
-    assert.equal(cm.getSttProvider(), 'none', 'so must the STT provider');
+    assert.equal(cm.isSttProviderChosen(), false, 'so must the STT provider');
+    assert.ok(['apple-speech', 'local-whisper'].includes(cm.getSttProvider()), 'which leaves the on-device default, not silence');
     assert.deepEqual(modelChanged, ['gemini-3.1-flash-lite'], 'the overlay chip has to be told');
   });
 

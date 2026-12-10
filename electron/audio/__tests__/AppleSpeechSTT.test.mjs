@@ -190,6 +190,29 @@ test('preserves finalize behind backpressured audio and flushes exactly once in 
   child.exit(0);
 });
 
+test('when the speaker stops, two seconds of silence go in at once so the sentence closes', () => {
+  const { child, runtime } = createHarness();
+  const stt = new AppleSpeechSTT('/fake/helper', runtime);
+  stt.on('error', () => {});
+  stt.notifySpeechEnded();
+  stt.start();
+  stt.notifySpeechEnded();
+  assert.deepEqual(protocolMessages(child.stdin.writes).map((m) => m.type), ['init'], 'nothing before ready: the queue is for speech');
+
+  child.stdout.emit('data', '{"type":"ready"}\n');
+  stt.setSampleRate(16_000);
+  stt.write(Buffer.from([1, 0, 2, 0]));
+  stt.notifySpeechEnded();
+  const audio = protocolMessages(child.stdin.writes).filter((m) => m.type === 'audio');
+  assert.equal(audio.length, 2);
+  const silence = Buffer.from(audio[1].pcm, 'base64');
+  assert.equal(silence.length, 2 * 16_000 * 2, '2 s of 16-bit mono');
+  assert.ok(silence.every((b) => b === 0));
+
+  stt.stop();
+  child.exit(0);
+});
+
 test('uses the injected app locale for automatic language selection', () => {
   const { child, runtime } = createHarness({ locale: 'fr-FR' });
   const stt = new AppleSpeechSTT('/fake/helper', runtime);
