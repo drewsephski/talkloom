@@ -3628,18 +3628,20 @@ export function initializeIpcHandlers(appState: AppState): void {
             if (v3Stream.outcome.truncated !== true && finalText.trim() && !(imagePaths?.length)
                 && !manualDiagramTurn?.signals
                 && process.env.NATIVELY_CLAIM_VERIFIER !== '0') {
+              // Settings › Interview: the answer's own "[Add: ...]" line is not a claim, so it sits this out.
+              let withDetailCue = (text: string) => text;
               try {
                 const cv = require('./llm/claimVerifier') as typeof import('./llm/claimVerifier');
                 const cvMode = modeInfo?.templateType ?? null;
-                const cvNoDocuments = cv.materialHasNoDocuments(composed.user);
-                // Settings › Interview, as on the hotkey pass (claimCheckFor).
                 const { claimCheckFor, joinDetailCue } = require('./services/interviewProfile/answerStyle') as typeof import('./services/interviewProfile/answerStyle');
-                const cvProfile = claimCheckFor(composed.user, finalText, cvNoDocuments);
-                const cvKind = cvProfile.skip ? null : cv.claimVerifierKind({ modeId: cvMode, question: String(message || ''), draft: cvProfile.answer, surface: 'typed' });
+                const cvProfile = claimCheckFor(composed.user, finalText, cv.materialHasNoDocuments(composed.user));
+                withDetailCue = (text) => joinDetailCue(text, cvProfile.cue);
+                finalText = cvProfile.answer;
+                const cvKind = cvProfile.skip ? null : cv.claimVerifierKind({ modeId: cvMode, question: String(message || ''), draft: finalText, surface: 'typed' });
                 if (cvKind && cvMode) {
-                  const cvSystem = cv.claimVerifierSystemPrompt(cvMode, 'typed', { noDocuments: cvNoDocuments });
+                  const cvSystem = cv.claimVerifierSystemPrompt(cvMode, 'typed', { noDocuments: cv.materialHasNoDocuments(composed.user) });
                   const run = await cv.runClaimVerifier({
-                    answer: cvProfile.answer,
+                    answer: finalText,
                     material: composed.user,
                     budgetMs: cv.CLAIM_VERIFIER_BUDGET_MS,
                     startStream: (body, signal) => llmHelper.streamChat(
@@ -3652,11 +3654,12 @@ export function initializeIpcHandlers(appState: AppState): void {
                     observe: secondaryStreamObserver('verification'),
                   });
                   console.log(`[ClaimVerifier] typed kind=${cvKind} ${run.changed ? 'edited' : 'kept'} (${run.outcome}) ${run.ms}ms`);
-                  if (run.changed) finalText = joinDetailCue(run.text, cvProfile.cue);
+                  if (run.changed) finalText = run.text;
                 }
               } catch (cvErr: any) {
                 console.warn('[IPC] claim verifier skipped:', cvErr?.message);
               }
+              finalText = withDetailCue(finalText);
               if (_chatStreamsBySender.get(senderId)?.streamId !== myStreamId) {
                 finishDebug(finalText, false, 'superseded_by_newer_stream');
                 return null;

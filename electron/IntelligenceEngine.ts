@@ -8866,10 +8866,7 @@ export class IntelligenceEngine extends EventEmitter {
             // No V3 composition here. V3 composes an ANSWER prompt, and Clarify
             // sent with it answered the question instead of asking one (15 of
             // 15, measured 2026-10-09). See ClarifyLLM.resolvePrompt.
-            // The interview profile, short: what the job is, so the question back is about this role.
-            const clarifyProfile = (require('./services/answerPersonalContext') as typeof import('./services/answerPersonalContext'))
-                .interviewProfileForAnswers({ use: 'clarify', question: context.slice(-1500) })?.data;
-            const stream = this.clarifyLLM.generateStream(context, { contextIsRendered: actionContext?.rendered === true, ...(clarifyProfile ? { profile: clarifyProfile } : {}) });
+            const stream = this.clarifyLLM.generateStream(context, { contextIsRendered: actionContext?.rendered === true });
             let streamAborted = false;
 
             for await (const token of stream) {

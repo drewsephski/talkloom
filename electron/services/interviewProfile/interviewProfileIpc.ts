@@ -44,22 +44,23 @@ export function registerInterviewProfileIpc(appState: AppState, safeHandle: Safe
   // Once, in the background: answers read the copy in memory.
   void app.whenReady().then(() => profile().get()).catch(() => undefined);
 
-  const handle = (channel: string, fn: (event: any, ...args: any[]) => unknown) => safeHandle(`interview-profile:${channel}`, async (event, ...args) => {
+  // Named in full below, so a search for a channel finds its handler.
+  const registerHandler = (channel: string, fn: (event: any, ...args: any[]) => unknown) => safeHandle(channel, async (event, ...args) => {
     const launcher = appState.getWindowHelper().getLauncherWindow();
     if (!launcher || launcher.isDestroyed() || launcher.webContents !== event?.sender) return FORBIDDEN;
     return fn(event, ...args);
   });
 
-  handle('get', () => profile().get());
-  handle('reload', () => profile().reload());
-  handle('update', (_event, patch: unknown) => profile().update(patch));
-  handle('delete-fact', (_event, category: unknown, fact: unknown) => profile().deleteFact(category, fact));
-  handle('clear-facts', () => profile().clearFacts());
-  handle('delete-all', () => profile().deleteAll());
-  handle('import-json', (_event, text: unknown) => profile().importJson(text));
-  handle('export-json', () => profile().exportJson());
-  handle('export-request', () => buildExportRequest());
-  handle('preview', () => {
+  registerHandler('interview-profile:get', () => profile().get());
+  registerHandler('interview-profile:reload', () => profile().reload());
+  registerHandler('interview-profile:update', (_event, patch: unknown) => profile().update(patch));
+  registerHandler('interview-profile:delete-fact', (_event, category: unknown, fact: unknown) => profile().deleteFact(category, fact));
+  registerHandler('interview-profile:clear-facts', () => profile().clearFacts());
+  registerHandler('interview-profile:delete-all', () => profile().deleteAll());
+  registerHandler('interview-profile:import-json', (_event, text: unknown) => profile().importJson(text));
+  registerHandler('interview-profile:export-json', () => profile().exportJson());
+  registerHandler('interview-profile:export-request', () => buildExportRequest());
+  registerHandler('interview-profile:preview', () => {
     let allowed = false;
     try { allowed = !isScopeDenied('profile_history', readProviderScopePolicy()); } catch { /* unreadable: show it as withheld, which is what answers do */ }
     return profile().preview(allowed);
@@ -67,7 +68,7 @@ export function registerInterviewProfileIpc(appState: AppState, safeHandle: Safe
 
   // A résumé, notes or job description from a file, as text for the field it
   // was opened from; or a personal-context JSON file. null: the user cancelled.
-  handle('read-file', async (event, kind: unknown) => {
+  registerHandler('interview-profile:read-file', async (event, kind: unknown) => {
     if (nativePromptsBlocked(() => appState.getUndetectable())) return PICKER_BLOCKED;
     const json = kind === 'json';
     const options = {
