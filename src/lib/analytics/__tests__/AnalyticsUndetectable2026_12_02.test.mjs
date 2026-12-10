@@ -64,27 +64,18 @@ test('if the state cannot be read, analytics stays off (fails closed)', async ()
     assert.deepEqual(injected, []);
 });
 
-test('a detectable window starts analytics once', async () => {
+test('a detectable window loads nothing either: the Google property is not ours', async () => {
     const { svc, wrap } = await freshService();
-    assert.equal(await svc.startAnalytics(async () => false), true);
-    assert.equal(injected.length, 1);
-    assert.match(injected[0], /^https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=/);
-    assert.equal(globalThis['ga-disable-G-494RMJ2G6E'], false);
+    assert.equal(await svc.startAnalytics(async () => false), false);
+    svc.initAnalytics();
     wrap();
-    svc.trackPdfExported();
-    assert.deepEqual(events, ['pdf_exported']);
-});
-
-test('switching to undetectable after start stops every event and sets GA opt-out', async () => {
-    const { svc, wrap } = await freshService();
-    await svc.startAnalytics(async () => false);
-    wrap();
-    svc.setUndetectable(true);
+    svc.trackAppOpen();
     svc.trackPdfExported();
     svc.trackAppClose();
-    svc.trackAssistantStop();
+    assert.deepEqual(injected, []);
     assert.deepEqual(events, []);
-    assert.equal(globalThis['ga-disable-G-494RMJ2G6E'], true);
+    const page = fs.readFileSync(new URL('../../../../index.html', import.meta.url), 'utf8');
+    assert.doesNotMatch(page, /googletagmanager|google-analytics|analytics\.google|campaign-sand/, 'the page may not reach those hosts');
 });
 
 test('App.tsx starts analytics through startAnalytics with the undetectable state, in every window', () => {
