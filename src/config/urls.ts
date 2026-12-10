@@ -5,6 +5,10 @@
  * will pick up the update automatically.
  */
 
+// Talkloom's own site (website/, the Vercel project "talkloom").
+export const TERMS_URL = 'https://talkloom-app.vercel.app/terms';
+export const PRIVACY_URL = 'https://talkloom-app.vercel.app/privacy';
+
 export const CHECKOUT_URLS = {
     /**
      * The Natively API Pro tier (monthly), the same product as `apiPro`.

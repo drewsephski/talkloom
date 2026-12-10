@@ -331,7 +331,11 @@ test('the Home trial card is gone', () => {
   assert.ok(read('src/lib/funnel/funnelCatalog.mjs').includes("'trial_promo'"));
 });
 
-test('the welcome screen says it before any meeting', () => {
+test('the welcome screen promises no trial, links no demo film, and uses our own policy pages', () => {
   const welcome = read('src/components/onboarding/WelcomeScreen.tsx');
-  assert.ok(welcome.includes("{tr('Your 30 free minutes start with your first meeting. No card needed.')}"));
+  assert.ok(!/free minutes|demoVideo|minute demo/i.test(welcome), 'a trial never starts by itself in Talkloom');
+  assert.ok(!welcome.includes('natively.software'));
+  const urls = read('src/config/urls.ts');
+  assert.ok(urls.includes("TERMS_URL = 'https://talkloom-app.vercel.app/terms'"));
+  assert.ok(urls.includes("PRIVACY_URL = 'https://talkloom-app.vercel.app/privacy'"));
 });

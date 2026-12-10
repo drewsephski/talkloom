@@ -6,21 +6,18 @@
 // tour (ShortcutTour), and from there to the launcher, where the permissions
 // card follows as usual.
 //
-// Left: the N mark (black on light, as-is white on dark), the pitch and one
+// Left: the Talkloom mark (black on light, as-is white on dark), the pitch and one
 // lavender liquid-glass action. The right-hand plate (MeetingDemo) is owned by
 // WelcomeFlow, so it persists — with its video — into the tour.
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Play } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import nativelyMark from '../../assets/logo.webp';
 import { useT } from '../../i18n';
 import { useWelcomeTheme, useRise, LavenderButton } from './welcomeShared';
 import { fillText } from './i18nText';
-import { DEMO_VIDEO_URL, openDemoVideo } from '../../lib/demoVideo';
-
-const TERMS_URL = 'https://natively.software/termsandconditions';
-const PRIVACY_URL = 'https://natively.software/privacy';
+import { PRIVACY_URL, TERMS_URL } from '../../config/urls';
 
 interface Props {
   onGetStarted: () => void;
@@ -57,21 +54,6 @@ export const WelcomeLeft: React.FC<Props> = ({ onGetStarted }) => {
               {tr('Get started')} <ArrowRight size={15} strokeWidth={2} aria-hidden />
             </LavenderButton>
           </motion.div>
-          {/* Said before any meeting: with no AI set up, the first meeting starts
-              the free trial by itself (src/lib/trial/autoTrial.mjs), and that
-              should not come as a surprise. -6 pulls it under the button it
-              belongs to; the column's own gap is for separate things. */}
-          <motion.div {...rise(0.3)} style={{ marginTop: -6, fontSize: 13, fontWeight: 500, letterSpacing: '-0.005em', color: t.quiet }}>
-            {tr('Your 30 free minutes start with your first meeting. No card needed.')}
-          </motion.div>
-          {/* For someone who would rather watch first. A quiet text link, not a
-              second button, so Get started stays the one thing to press. */}
-          <motion.a {...rise(0.34)} href={DEMO_VIDEO_URL} onClick={(e) => { e.preventDefault(); void openDemoVideo(); }}
-            className="inline-flex items-center underline-offset-2 hover:underline"
-            style={{ gap: 6, fontSize: 13, fontWeight: 500, letterSpacing: '-0.005em', color: t.body }}>
-            <Play size={12} strokeWidth={2.25} aria-hidden />
-            {tr('Watch a 9-minute demo')}
-          </motion.a>
         </div>
         <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: t.faint }}>
           {fillText(tr('By continuing, you agree to our {terms} and {privacy}.'), {
