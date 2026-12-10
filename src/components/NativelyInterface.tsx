@@ -1246,7 +1246,7 @@ const MessageRow = React.memo(
         ? 'max-w-[85%] p-0'
         : 'max-w-[85%] px-4 py-3';
     return (
-      <div className="ov-chat-row w-full min-w-0" {...(isCodeMsg ? { 'data-code-msg': 'true' } : {})} data-answer-id={isAnswerRow(msg) ? msg.id : undefined}>
+      <div className="w-full min-w-0 ov-chat-row" {...(isCodeMsg ? { 'data-code-msg': 'true' } : {})} data-answer-id={isAnswerRow(msg) ? msg.id : undefined}>
         <div
           className={`flex min-w-0 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
         >

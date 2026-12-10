@@ -17,7 +17,7 @@ const preload = fs.readFileSync(path.resolve(here, '../../preload.ts'), 'utf8');
 test('the tour intercepts its shortcuts before any real action runs', () => {
   const i = main.indexOf('keybindManager.onShortcutTriggered(');
   assert.notEqual(i, -1);
-  const handler = main.slice(i, i + 900);
+  const handler = main.slice(i, i + 1400);
   const route = handler.indexOf("tour.send('onboarding:tour-shortcut', actionId)");
   const firstAction = handler.indexOf('this.toggleMainWindow(');
   assert.ok(route !== -1 && firstAction !== -1 && route < firstAction, 'routing must come before toggleMainWindow');

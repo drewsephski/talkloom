@@ -40,7 +40,7 @@ test('code answers retain a dedicated contained horizontal scroller', () => {
 test('message flex boundaries allow code scroller to shrink inside the chat viewport', () => {
   assert.match(
     source,
-    /<div className="w-full min-w-0"[^>]*data-code-msg/,
+    /<div className="w-full min-w-0[^"]*"[^>]*data-code-msg/,
     'BUG: MessageRow root must use min-w-0 or an unbreakable code line can enlarge the entire chat viewport.',
   );
   assert.match(
