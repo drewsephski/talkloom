@@ -3,6 +3,7 @@ import type { SkillUploadPayload } from './services/skills/SkillValidator';
 import type { NativelyUsageResponse, NativelyPlansResponse, NativelyPackKeyState } from '../src/types/nativelyUsage';
 import type { LastCheckout } from '../src/types/lastCheckout';
 import type { MeetingOutputsApi } from '../src/types/meetingOutputs';
+import type { InterviewProfileApi } from '../src/types/interviewProfile';
 import type { ConnectorsApi } from '../src/types/connectors';
 import type { AutoAnswerModelInstall, AutoAnswerModelSavings } from './premium/autoAnswer';
 type AutoAnswerModelState = { install: AutoAnswerModelInstall; savings: AutoAnswerModelSavings; judgeViaNatively?: boolean };
@@ -660,6 +661,7 @@ interface ElectronAPI {
   exportDiagram: (payload: { format: 'svg' | 'png' | 'mmd' | 'json' | 'csv'; data: string; name?: string }) => Promise<{ saved: boolean; canceled?: boolean; fileName?: string; silent?: boolean; error?: string }>;
   /** Meeting outputs: export, Slack, Notion, CRM notes, the local MCP server, follow-up style (services/outputs). */
   meetingOutputs: MeetingOutputsApi;
+  interviewProfile: InterviewProfileApi;
   connectors: ConnectorsApi;
   /** The main process asks this window to draw a diagram for the phone. */
   onDiagramRenderRequest: (callback: (request: { requestId: string; key: string; source: string }) => void) => () => void;
@@ -2176,6 +2178,19 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // In-app recovery: resets the active local-Whisper model + per-channel
   // overrides back to the safe fallback. See electron/ipcHandlers.ts handler.
   localWhisperResetToDefault: () => ipcRenderer.invoke('local-whisper-reset-to-default'),
+  interviewProfile: {
+    get: () => ipcRenderer.invoke('interview-profile:get'),
+    reload: () => ipcRenderer.invoke('interview-profile:reload'),
+    update: (patch) => ipcRenderer.invoke('interview-profile:update', patch),
+    deleteFact: (category, fact) => ipcRenderer.invoke('interview-profile:delete-fact', category, fact),
+    clearFacts: () => ipcRenderer.invoke('interview-profile:clear-facts'),
+    deleteAll: () => ipcRenderer.invoke('interview-profile:delete-all'),
+    importJson: (text) => ipcRenderer.invoke('interview-profile:import-json', text),
+    exportJson: () => ipcRenderer.invoke('interview-profile:export-json'),
+    exportRequest: () => ipcRenderer.invoke('interview-profile:export-request'),
+    preview: () => ipcRenderer.invoke('interview-profile:preview'),
+    readFile: (kind) => ipcRenderer.invoke('interview-profile:read-file', kind),
+  },
   userBioGet: () => ipcRenderer.invoke('user-bio-get'),
   userBioSet: (bio: string) => ipcRenderer.invoke('user-bio-set', bio),
   liveNotesShortenLine: (line: string) => ipcRenderer.invoke('live-notes:shorten-line', line),

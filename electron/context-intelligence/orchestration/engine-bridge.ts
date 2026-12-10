@@ -651,6 +651,22 @@ export async function buildV3Prompt(input: BridgeInput): Promise<BridgeResult | 
       }) ?? undefined;
     } catch { personaBase = undefined; }
 
+    // The user's interview profile (Settings › Interview): their record, and
+    // how their answers should sound. Read here so every V3 surface shares one
+    // seam; from memory, so it costs no disk or network. A screenshot hint is
+    // about code on screen, and Brainstorm only borrows the evidence.
+    const interviewProfile = input.surface === 'screenshot' || input.pathTag === 'brainstorm' ? null
+      : (require('../../services/interviewProfile/runtime') as typeof import('../../services/interviewProfile/runtime')).interviewProfileForTurn({
+        use: input.readingSurface === true || (input.surface !== 'what-to-answer' && input.surface !== 'manual-chat') ? 'read' : 'answer',
+        question: result.decision.resolvedQuestion,
+        conversation: convoSummary,
+        coding: input.codingTask ?? (result.decision.questionTypes as readonly string[]).includes('CODING_TASK'),
+        modeTemplate: modeId,
+        sourceContract: modeSourceContract,
+        dataAllowed: !isScopeDenied('profile_history', scopePolicy),
+      });
+    if (interviewProfile?.withheld) auditWithheldScopes.add('profile_history');
+
     // The design on the table is prior assistant output — CONVERSATION_STATE
     // data, the same class as the history block — so it leaves with the
     // transcript scope or not at all. The note is app text and always rides.
@@ -670,6 +686,7 @@ export async function buildV3Prompt(input: BridgeInput): Promise<BridgeResult | 
       realtimeInstruction: input.realtimeInstruction,
       defaultLengthDirective: input.defaultLengthDirective,
       userBio,
+      interviewProfile: interviewProfile ?? undefined,
       modeNotes: input.modeNotes,
       standingSkills: input.standingSkills,
       answeringRules: input.answeringRules,
@@ -713,7 +730,7 @@ export async function buildV3Prompt(input: BridgeInput): Promise<BridgeResult | 
     );
     if (convoSummary) packedDataScopes.add('transcript');
     if (diagramDesignAllowed) packedDataScopes.add('transcript');
-    if (userBio) packedDataScopes.add('profile_history');
+    if (userBio || interviewProfile?.data) packedDataScopes.add('profile_history');
     if (codeRepos) packedDataScopes.add('profile_history');
     // Declared separately from `transcript`: an audit that asks "did screen
     // content leave the device this turn?" must not have to know that screen

@@ -467,6 +467,11 @@ export class IntelligenceEngine extends EventEmitter {
             }
         }
         const noDocuments = cv.materialHasNoDocuments(opts.material);
+        // Settings › Interview: its facts are the user's own, and its one bracketed cue is not a claim (claimCheckFor).
+        const { claimCheckFor, joinDetailCue } = require('./services/interviewProfile/answerStyle') as typeof import('./services/interviewProfile/answerStyle');
+        const profileCheck = claimCheckFor(opts.material, opts.answer, noDocuments);
+        if (profileCheck.skip) return opts.answer;
+        if (profileCheck.cue) return joinDetailCue(await this.verifyAnswerClaims({ ...opts, answer: profileCheck.answer }), profileCheck.cue);
         const kind = cv.claimVerifierKind({ modeId: opts.modeId, question: opts.question, draft: opts.answer, surface: 'spoken', noDocuments });
         if (!kind || !opts.modeId) return opts.answer;
         // Only when documents are attached (F-LAT-04, owner's decision 2026-11-13), except Looking for work and
@@ -8551,10 +8556,12 @@ export class IntelligenceEngine extends EventEmitter {
             // gets a source-honest line instead of silently switching. Flag-
             // gated + best-effort: null contract → legacy byte-for-byte.
             let followUpContractRule: string | undefined;
+            let followUpOwner: string | undefined;
             try {
                 const contextOs = contextOsStatic;
                 const fuContract = this.buildRecapFollowUpContract('follow_up', String(refinementRequest || ''));
                 if (fuContract) {
+                    followUpOwner = fuContract.sourceOwner;
                     const switchTo = contextOs.detectFollowUpSourceSwitch(String(refinementRequest || ''));
                     if (switchTo && switchTo !== (fuContract.sourceOwner === 'reference_files' ? 'reference_files' : fuContract.sourceOwner)) {
                         const line = 'Switching sources needs a fresh question — ask it directly and I\'ll answer from ' +
@@ -8566,6 +8573,15 @@ export class IntelligenceEngine extends EventEmitter {
                     followUpContractRule = contextOs.buildFollowUpContractRule(fuContract);
                 }
             } catch { /* Context OS is additive — never break follow-up */ }
+
+            // The interview profile, short: "add an example" needs a real one.
+            // Not when the answer is owned by the mode's files (the contract above).
+            const followUpProfile = followUpOwner === 'reference_files' ? null
+                : (require('./services/answerPersonalContext') as typeof import('./services/answerPersonalContext')).interviewProfileForAnswers({
+                    use: 'follow-up',
+                    question: `${refinementRequest || ''}\n${lastMsg}`,
+                    coding: /```/.test(lastMsg),
+                });
 
             // A refinement is about WORDING ("shorter", "rephrase"). If the
             // answer being refined holds a diagram, it must come back unchanged
@@ -8588,11 +8604,13 @@ export class IntelligenceEngine extends EventEmitter {
             const followUpOptions = {
                 ...(followUpContractRule ? { contractRule: followUpContractRule } : {}),
                 ...(keepDiagram ? { diagramRule: keepDiagram.refineRuleFor(lastMsg) || keepDiagram.REFINE_DIAGRAM_RULE } : {}),
+                ...(followUpProfile?.style ? { styleRule: followUpProfile.style } : {}),
             };
             const stream = this.followUpLLM.generateStream(
                 lastMsg,
                 refinementRequest,
-                context,
+                // After the conversation: an over-budget context is trimmed from its head.
+                followUpProfile?.data ? [context, followUpProfile.data].filter((part) => part.trim()).join('\n\n') : context,
                 Object.keys(followUpOptions).length ? followUpOptions : undefined
             );
             let streamAborted = false;
@@ -8848,7 +8866,10 @@ export class IntelligenceEngine extends EventEmitter {
             // No V3 composition here. V3 composes an ANSWER prompt, and Clarify
             // sent with it answered the question instead of asking one (15 of
             // 15, measured 2026-10-09). See ClarifyLLM.resolvePrompt.
-            const stream = this.clarifyLLM.generateStream(context, { contextIsRendered: actionContext?.rendered === true });
+            // The interview profile, short: what the job is, so the question back is about this role.
+            const clarifyProfile = (require('./services/answerPersonalContext') as typeof import('./services/answerPersonalContext'))
+                .interviewProfileForAnswers({ use: 'clarify', question: context.slice(-1500) })?.data;
+            const stream = this.clarifyLLM.generateStream(context, { contextIsRendered: actionContext?.rendered === true, ...(clarifyProfile ? { profile: clarifyProfile } : {}) });
             let streamAborted = false;
 
             for await (const token of stream) {
@@ -9349,6 +9370,7 @@ export class IntelligenceEngine extends EventEmitter {
                 const personalBlock = (require('./services/answerPersonalContext') as typeof import('./services/answerPersonalContext')).personalContextBlockForAnswers({
                     answerType: answerPlan.answerType,
                     modeId: (activeModeInfo as any)?.id ?? null,
+                    interviewProfile: { use: 'answer', question: question || '', conversation: speech },
                 });
                 // The user's repositories (#781), which the V3 composer carries as code_repos.
                 const codeReposBlock = await (require('./services/answerPersonalContext') as typeof import('./services/answerPersonalContext')).codeReposBlockForAnswers(question || '');

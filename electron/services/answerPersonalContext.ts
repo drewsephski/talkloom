@@ -11,6 +11,7 @@
 // a failing source drops just itself and the turn still composes.
 
 import type { AnswerType } from '../llm/AnswerPlanner';
+import type { InterviewProfileForTurn, InterviewProfileTurn } from './interviewProfile/runtime';
 
 export interface AnswerPersonalContext {
   /** About you (Cue Cards, Pro or trial). '' when unset or without access. */
@@ -30,6 +31,8 @@ export interface AnswerPersonalContextOptions {
   modeId?: string | null;
   /** A skill the user typed as /name this turn: carried separately, so left out here. */
   explicitSkillId?: string | null;
+  /** What the interview profile needs to know about the turn (legacy paths; the V3 bridge reads it itself). */
+  interviewProfile?: Pick<InterviewProfileTurn, 'use' | 'question' | 'conversation'>;
 }
 
 export interface PersonalContextBlockOptions {
@@ -73,6 +76,35 @@ export function renderPersonalContextBlock(ctx: AnswerPersonalContext, opts: Per
   ].filter(Boolean).join('\n\n');
 }
 
+/**
+ * The interview profile (Settings › Interview) for a path that does not go
+ * through the V3 composer. Same rules as there (services/interviewProfile/
+ * runtime): the active mode wins, a coding answer gets nothing, and the text
+ * stays home when "Profile and history" is off or cannot be read. Never throws.
+ */
+export function interviewProfileForAnswers(
+  turn: Pick<InterviewProfileTurn, 'use' | 'question' | 'conversation' | 'coding' | 'maxChars'> & { modeId?: string | null },
+): InterviewProfileForTurn | null {
+  try {
+    const { interviewProfileForTurn } = require('./interviewProfile/runtime') as typeof import('./interviewProfile/runtime');
+    let dataAllowed = false;
+    try {
+      const scopes = require('../context-intelligence/policies/provider-scope-policy') as typeof import('../context-intelligence/policies/provider-scope-policy');
+      dataAllowed = !scopes.isScopeDenied('profile_history', scopes.readProviderScopePolicy());
+    } catch { /* fail closed */ }
+    let mode: { templateType?: string; sourceContract?: any } | null = null;
+    try {
+      const { ModesManager } = require('./ModesManager') as typeof import('./ModesManager');
+      const modes = ModesManager.getInstance();
+      mode = turn.modeId ? modes.getModes().find((m) => m.id === turn.modeId) ?? null : modes.getActiveMode();
+    } catch { /* no modes store: General */ }
+    const { modeId: _modeId, ...rest } = turn;
+    return interviewProfileForTurn({ ...rest, dataAllowed, modeTemplate: mode?.templateType ?? null, sourceContract: mode?.sourceContract ?? null });
+  } catch {
+    return null;
+  }
+}
+
 /** personalContextForAnswers + renderPersonalContextBlock, for the legacy paths. */
 export function personalContextBlockForAnswers(
   opts: AnswerPersonalContextOptions = {},
@@ -86,7 +118,14 @@ export function personalContextBlockForAnswers(
     // here, so a solution is not framed by the user's background. The skills
     // still ride: a style skill ("answer in Spanish") applies to code as well.
     const technical = (require('../llm/customContextClassifier') as typeof import('../llm/customContextClassifier')).isSelfFactsForbiddenType(opts.answerType);
-    return renderPersonalContextBlock(technical ? { ...ctx, userBio: '' } : ctx, blockOpts);
+    const block = renderPersonalContextBlock(technical ? { ...ctx, userBio: '' } : ctx, blockOpts);
+    const { isCodingAnswerType } = require('../llm/AnswerPlanner') as typeof import('../llm/AnswerPlanner');
+    const profile = opts.interviewProfile
+      ? interviewProfileForAnswers({ ...opts.interviewProfile, coding: Boolean(opts.answerType && isCodingAnswerType(opts.answerType)), modeId: opts.modeId })
+      : null;
+    if (!profile) return block;
+    const { ownWordsNotice } = require('../context-intelligence/generation/prompt-composer') as typeof import('../context-intelligence/generation/prompt-composer');
+    return [profile.data, ownWordsNotice({ profile: Boolean(profile.data) }), profile.style, block].filter(Boolean).join('\n\n');
   } catch {
     return '';
   }

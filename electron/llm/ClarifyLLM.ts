@@ -67,14 +67,14 @@ export class ClarifyLLM {
     /**
      * Generate a clarification question (Streamed)
      */
-    async *generateStream(context: string, options?: QuickActionContextOptions): AsyncGenerator<string> {
+    async *generateStream(context: string, options?: QuickActionContextOptions & { profile?: string }): AsyncGenerator<string> {
         if (!context.trim()) return;
         try {
             const promptOverride = this.resolvePrompt();
             const message = this.buildTurn(promptOverride, context, options);
             // See generate() above — ignoreKnowledgeMode=true prevents the context
             // blob from being misclassified by the knowledge-mode intent gate.
-            yield* this.llmHelper.streamChat(message, undefined, undefined, promptOverride, true);
+            yield* this.llmHelper.streamChat(message, undefined, options?.profile, promptOverride, true);
         } catch (error) {
             console.error("[ClarifyLLM] Streaming generation failed:", error);
             // Thrown on, not swallowed. Ending the stream quietly here made a

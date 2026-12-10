@@ -1187,6 +1187,7 @@ The user triggered this action with a coding problem on screen and NO new questi
                         answerType: answerPlan?.answerType,
                         modeId: requestSnapshot?.modeUniqueId ?? null,
                         explicitSkillId: activeSkill?.id ?? null,
+                        interviewProfile: { use: 'answer', question: answerPlan?.question || '', conversation: transcriptForPrompt },
                     });
                 } catch { return ''; }
             })();

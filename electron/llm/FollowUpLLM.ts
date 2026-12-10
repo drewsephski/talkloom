@@ -53,7 +53,7 @@ export class FollowUpLLM {
         }
     }
 
-    async *generateStream(previousAnswer: string, refinementRequest: string, context?: string, options?: { contractRule?: string } & { diagramRule?: string }): AsyncGenerator<string> {
+    async *generateStream(previousAnswer: string, refinementRequest: string, context?: string, options?: { contractRule?: string } & { diagramRule?: string; styleRule?: string }): AsyncGenerator<string> {
         try {
             let prompt = this.resolvePrompt();
             // Envelope decision uses the UNMODIFIED resolved prompt — appending
@@ -74,6 +74,10 @@ export class FollowUpLLM {
             // (The engine also enforces it on the finished text.)
             if (options?.diagramRule) {
                 prompt = `${prompt}\n\n${options.diagramRule}`;
+            }
+            // Settings › Interview: the reworked answer stays the user's own spoken words.
+            if (options?.styleRule) {
+                prompt = `${prompt}\n\n${options.styleRule}`;
             }
             // See generate() above — ignoreKnowledgeMode=true.
             yield* this.llmHelper.streamChat(message, undefined, fittedContext, prompt, true);
