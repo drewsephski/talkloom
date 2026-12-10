@@ -48,5 +48,6 @@ export function resolveChatStreamSurfaceError(
   incomingSource: string | null | undefined,
 ): { release: boolean };
 
+export function startsNewLiveAnswer(activeId: number | null | undefined, incomingId: number | null | undefined): boolean;
 export function shouldApplyLiveAnswerDiscard(activeId: number | null | undefined, incomingId: number | null | undefined): boolean;
 export function liveAnswerDiscardKeepsThinking(reason: string | null | undefined): boolean;

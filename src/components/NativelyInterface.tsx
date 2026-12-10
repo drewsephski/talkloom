@@ -332,7 +332,7 @@ import {
   pinnedViewportBudget,
   type OverlayResizeDirection,
 } from '../lib/overlayCustomSize.mjs';
-import { resolveChatStreamToken, resolveChatStreamDone, resolveLiveAnswerBatch, resolveChatStreamSurfaceError, isStaleDesktopChatEvent, shouldApplyLiveAnswerDiscard, liveAnswerDiscardKeepsThinking } from '../lib/chatStreamGuard.mjs';
+import { resolveChatStreamToken, resolveChatStreamDone, resolveLiveAnswerBatch, resolveChatStreamSurfaceError, isStaleDesktopChatEvent, shouldApplyLiveAnswerDiscard, startsNewLiveAnswer, liveAnswerDiscardKeepsThinking } from '../lib/chatStreamGuard.mjs';
 import { buildDirectWhatToSayPayload } from '../lib/directAssistWhatToSayPayload.mjs';
 import { resolveScreenshotPromptText, getScreenshotPresetPrompt } from '../lib/screenshotPrompt';
 import { chatFailureFromError, isProviderFailureSentence } from '../lib/chatFailure.mjs';
@@ -7932,6 +7932,33 @@ const NativelyInterface: React.FC<NativelyInterfaceProps> = ({
       }),
     );
 
+    // An automatic answer is about to stream. Main holds it while a typed or
+    // Direct answer is still being written, so what is left here is an answer
+    // that has fully arrived and is only still being revealed: show the rest of
+    // it and let the new one in. A finished Direct Assist turn otherwise kept
+    // the live lane closed until the next manual press.
+    cleanups.push(
+      window.electronAPI.onIntelligenceAutoAnswerStarted?.(() => {
+        const direct = activeDirectAssistRef.current;
+        if (direct && !direct.completed) return;
+        activeDirectAssistRef.current = null;
+        if (pendingFinalizeRef.current) flushToken();
+        if (legacyIntelligenceTombstonedRef.current) {
+          legacyIntelligenceTombstonedRef.current = false;
+          liveAnswerGenIdRef.current = null;
+        }
+      }) ?? (() => {}),
+    );
+
+    // Same intent, newer answer: commit the one on screen before the new words.
+    const settlePreviousLiveAnswer = (incomingId?: number) => {
+      if (
+        streamingIntentRef.current === 'what_to_answer'
+        && streamingTextRef.current
+        && startsNewLiveAnswer(liveAnswerGenIdRef.current, incomingId)
+      ) flushToken();
+    };
+
     cleanups.push(
       window.electronAPI.onSuggestionGenerated((data) => {
         if (activeDirectAssistRef.current) return;
@@ -7989,6 +8016,7 @@ const NativelyInterface: React.FC<NativelyInterfaceProps> = ({
           liveAnswerGenIdRef.current,
           (data as { generationId?: number }).generationId,
         );
+        settlePreviousLiveAnswer((data as { generationId?: number }).generationId);
         liveAnswerGenIdRef.current = decision.activeId;
         if (!decision.accept) return;
         takeBackWhatToSayNotice(data.answer);
@@ -8126,6 +8154,7 @@ const NativelyInterface: React.FC<NativelyInterfaceProps> = ({
               liveAnswerGenIdRef.current,
               (it as any).generationId,
             );
+            settlePreviousLiveAnswer((it as any).generationId);
             liveAnswerGenIdRef.current = decision.activeId;
             if (!decision.accept) continue;
             queueToken('what_to_answer', (it as any).token);

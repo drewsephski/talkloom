@@ -818,10 +818,10 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     const [exportingLogs, setExportingLogs] = useState(false);
     const [exportResult, setExportResult] = useState<string | null>(null);
     const [ambientChatEnabled, setAmbientChatEnabled] = useState(false);
-    const [autoAnswerEnabled, setAutoAnswerEnabled] = useState(false);
-    // Auto Answer is Pro, or free with transcript sharing (autoAnswerAccess.ts).
-    const [autoAnswerAccess, setAutoAnswerAccess] = useState<{ basis: 'pro' | 'sharing' | 'none'; uploads: boolean } | null>(null);
-    // False in builds without the premium submodule: the Auto Answer rows are hidden.
+    const [autoAnswerEnabled, setAutoAnswerEnabled] = useState(true);
+    // 'local' is the core engine: no licence, nothing shared. The others belong to the premium one (autoAnswerAccess.ts).
+    const [autoAnswerAccess, setAutoAnswerAccess] = useState<{ basis: 'local' | 'pro' | 'sharing' | 'none'; uploads: boolean } | null>(null);
+    // False only when no Auto Answer engine could be loaded: its rows are hidden.
     const [autoAnswerAvailable, setAutoAnswerAvailable] = useState(true);
     /** Bumped by the first turn-on: Intelligence scrolls to its Auto Answer section once, then resets it. */
     const [autoAnswerFocus, setAutoAnswerFocus] = useState(0);
@@ -2838,7 +2838,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                     </div>
                                                 )}
 
-                                                {/* Auto Answer (premium/electron/autoAnswer; absent from builds without premium) */}
+                                                {/* Auto Answer (electron/intelligence/autoAnswer, or the premium engine) */}
                                                 {autoAnswerAvailable && (
                                                 <div className="flex items-center justify-between px-4 py-3">
                                                     <div className="flex items-center gap-4">
@@ -2871,7 +2871,8 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                                             // Free and not sharing: ask first (share or upgrade), never flip.
                                                             if (newState && autoAnswerAccess?.basis === 'none') { setAutoAnswerDialog('free'); return; }
                                                             // First turn-on: the conditions card, which turns it on itself.
-                                                            if (newState && !autoAnswerIntroSeen()) { setAutoAnswerDialog('intro'); return; }
+                                                            // The core engine has no conditions (and no card).
+                                                            if (newState && autoAnswerAccess && autoAnswerAccess.basis !== 'local' && !autoAnswerIntroSeen()) { setAutoAnswerDialog('intro'); return; }
                                                             setAutoAnswerEnabled(newState); // Optimistic update
                                                             try {
                                                                 const result = await window.electronAPI?.setAutoAnswerEnabled?.(newState);
@@ -4720,7 +4721,7 @@ const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                                 <IntelligenceSettings
                                     autoAnswerFocus={autoAnswerFocus}
                                     onAutoAnswerFocused={() => setAutoAnswerFocus(0)}
-                                    autoAnswer={autoAnswerAvailable && autoAnswerAccess && autoAnswerAccess.basis !== 'none' ? (
+                                    autoAnswer={autoAnswerAvailable && autoAnswerAccess && autoAnswerAccess.basis !== 'none' && autoAnswerAccess.basis !== 'local' ? (
                                         <>
                                             <AutoAnswerModelCard icon={<HardDriveDownload size={20} />} />
                                             {/* Transcript sharing (autoAnswerAccess.ts): opt-in with Pro,

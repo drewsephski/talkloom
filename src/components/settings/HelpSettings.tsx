@@ -744,18 +744,18 @@ const HelpPane: React.FC<{
             icon: <AutoAnswerIcon size={20} />,
             title: t('Auto Answer'),
             description: t('Answers as soon as the interviewer finishes a question.'),
-            keywords: 'automatic hands free beta background model active model on-device decision model fine-tuned local api usage',
+            keywords: 'automatic hands free beta background model active model local api usage',
             body: (
                 <>
                     {autoAnswerClip && <HelpClip clip={autoAnswerClip} label={autoAnswerClip.label} />}
                     <p>
-                        Turn it on in <HelpPath parts={['General']} />, where it is marked Beta. Each question is answered when it ends,
-                        with nothing to press, and questions meant for someone else in the call are skipped.
+                        On from the start; turn it off in <HelpPath parts={['General']} />, where it is marked Beta. Each question is
+                        answered when it ends, with nothing to press, and small talk and housekeeping are skipped.
                     </p>
                     <HelpDefinitions
                         items={[
-                            { term: 'Deciding', detail: <>Our on-device Auto Answer model decides on this computer whether a question needs an answer, with no API call. It comes with Natively Pro and Natively API keys; download it in <HelpPath parts={['Intelligence']} />.</> },
-                            { term: 'Checking', detail: <>Moments it isn't sure of, or every moment without it, go to the Background Model in <HelpPath parts={['AI Providers']} />.</> },
+                            { term: 'Deciding', detail: 'Clear questions and requests are recognised on this computer, with no API call.' },
+                            { term: 'Checking', detail: <>Moments it isn't sure of go to the Background Model in <HelpPath parts={['AI Providers']} />.</> },
                             { term: 'Answering', detail: 'The Active Model writes the answer, just as it does when you press What to answer? With Fast Response Mode on, the Background Model writes text answers.' },
                         ]}
                     />

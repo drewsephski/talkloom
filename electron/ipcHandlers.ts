@@ -8597,7 +8597,8 @@ export function initializeIpcHandlers(appState: AppState): void {
   });
 
   // Who may run Auto Answer, and whether this user's meetings are shared
-  // (autoAnswerAccess.ts). basis 'pro' | 'sharing' | 'none'.
+  // (autoAnswerAccess.ts). basis 'local' (core engine: no licence, nothing
+  // shared) | 'pro' | 'sharing' | 'none'.
   safeHandle('auto-answer:get-access', async () => {
     const SettingsManager = require('./services/SettingsManager').SettingsManager;
     const consent = SettingsManager.getInstance().get('autoAnswerTrainingConsent') ?? null;
@@ -8655,8 +8656,9 @@ export function initializeIpcHandlers(appState: AppState): void {
   });
 
   safeHandle('set-auto-answer-enabled', async (_, enabled: boolean) => {
-    // Auto Answer is Pro or trial, or free with training-data sharing
-    // (premium/electron/autoAnswer/autoAnswerAccess.ts). Switching off is always free.
+    // The core engine allows everyone. A premium one wants Pro, a trial or
+    // training-data sharing (premium/electron/autoAnswer/autoAnswerAccess.ts).
+    // Switching off is always free.
     if (enabled) {
       const access = appState.getAutoAnswerAccess();
       if (!access.allowed && access.error === 'auto_answer_unavailable') {
@@ -8687,6 +8689,14 @@ export function initializeIpcHandlers(appState: AppState): void {
   };
   const activeDirectAssistBySurface = new Map<string, ActiveDirectAssistRequest>();
   const activeDirectAssistByRequest = new Map<string, ActiveDirectAssistRequest>();
+
+  // Auto Answer waits for an answer the user asked for to finish streaming into the overlay.
+  appState.setOverlayAnswerStreamingProbe?.(() => {
+    const overlay = appState.getWindowHelper().getOverlayWindow();
+    if (!overlay || overlay.isDestroyed()) return false;
+    const id = overlay.webContents.id;
+    return _chatStreamsBySender.has(id) || [...activeDirectAssistByRequest.values()].some((a) => a.senderId === id);
+  });
 
   const directAssistSurfaceKey = (senderId: number, source: DirectAssistSource): string =>
     `${senderId}:${source}`;
@@ -9284,6 +9294,13 @@ export function initializeIpcHandlers(appState: AppState): void {
     activeDirectAssistBySurface.set(surfaceKey, active);
     activeDirectAssistByRequest.set(requestKey, active);
 
+    // A Direct "what to say" answers the speech heard so far, so Auto Answer must
+    // not answer it again (told how it ended in the stream's `finally` below).
+    let autoAnswerPress = 0;
+    if (request.source !== 'typed') {
+      try { autoAnswerPress = appState.onManualWhatToAnswer?.() ?? 0; } catch { /* never block the answer */ }
+    }
+
     const onSenderDestroyed = (): void => controller.abort();
     event.sender.once?.('destroyed', onSenderDestroyed);
 
@@ -9543,6 +9560,7 @@ export function initializeIpcHandlers(appState: AppState): void {
         if (activeDirectAssistByRequest.get(requestKey) === active) {
           activeDirectAssistByRequest.delete(requestKey);
         }
+        try { appState.onManualWhatToAnswerEnded?.(autoAnswerPress, fullText.trim() ? 'answered' : controller.signal.aborted ? 'empty' : 'failed'); } catch { /* never touches the answer */ }
       }
     })();
 

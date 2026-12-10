@@ -1357,7 +1357,7 @@ import { DeepgramStreamingSTT } from "./audio/DeepgramStreamingSTT"
 import { isIntelligenceFlagEnabled } from "./intelligence/intelligenceFlags"
 import { canDiarize, shouldDiarize, withVoiceEpoch } from "./audio/sttDiarization"
 // Auto Answer lives in the private premium submodule; without it this is an inert stand-in
-// and Auto Answer is unavailable (electron/premium/autoAnswer.ts).
+// and the core Auto Answer engine runs (electron/premium/autoAnswer.ts).
 import { loadAutoAnswerPremium, type AutoAnswerAccess, type AutoAnswerDecider, type AutoAnswerModelInstaller, type AutoAnswerSavingsLedger, type TrainingUploader } from "./premium/autoAnswer"
 import { currentWhisperGlossaryPrompt, nameTerms, setSttContextTerms, setSttDictionaryTerms } from "./audio/sttContextTerms"
 import { getUserDictionary } from "./audio/userDictionary"
@@ -1775,7 +1775,7 @@ export class AppState {
    * (meeting-audio-capture event, meeting:get-audio-capture).
    */
   private _meetingWithoutAudio: boolean = false;
-  private _autoAnswerEnabled: boolean = false;
+  private _autoAnswerEnabled: boolean = true;
   // Tracks whether STT sample-rate has been applied for the current capture
   // session. Reset on every reconfigureAudio / new pipeline build so the next
   // first-chunk handler reads the freshly-detected native rate.
@@ -1836,7 +1836,8 @@ export class AppState {
     this._verboseLogging = settingsManager.get('verboseLogging') ?? false;
     setVerboseLoggingFlag(this._verboseLogging);
     this._ambientChatEnabled = settingsManager.get('ambientChatEnabled') ?? false;
-    this._autoAnswerEnabled = settingsManager.get('autoAnswerEnabled') ?? false;
+    // Default ON: the interviewer asks, the answer starts. A saved false still wins.
+    this._autoAnswerEnabled = settingsManager.get('autoAnswerEnabled') ?? true;
     // Send any shared Auto Answer meeting left over from an earlier run (quit
     // or offline at meeting end). A minute in, off the start-up path.
     setTimeout(() => { try { this.trainingUploader().start(); } catch { /* sharing is never a blocker */ } }, 60_000);
@@ -3933,7 +3934,7 @@ export class AppState {
       } as any);
     }
   }
-  // ── AUTO ANSWER (Settings > General, default OFF) ────────────────────────
+  // ── AUTO ANSWER (Settings > General, default ON) ─────────────────────────
   // `handleSuggestionTrigger` — the method IntelligenceEngine documents as
   // "the primary auto-trigger path" — had no production caller: the only call
   // site was the __e2e__:ask harness. The speculative prefetch that runs on
@@ -3977,13 +3978,14 @@ export class AppState {
   }
 
   private readonly simpleAutoAnswer = loadAutoAnswerPremium().createEngine({
-    // Pro, trial, or a free user who shares training data (autoAnswerAccess.ts).
-    // Checked per decision, so a licence that lapses or consent that is
-    // withdrawn mid-meeting stops the next answer, not just the next toggle.
+    // Asked per decision: the toggle, and the module's own access rule. The
+    // core engine allows everyone; a premium one wants Pro, a trial or sharing,
+    // so a licence that lapses mid-meeting stops the next answer.
     isEnabled: () => this.isAutoAnswerActive(),
     isMeetingActive: () => this.isMeetingActive,
     meetingGeneration: () => this._meetingGeneration,
-    engineAccepting: () => this.intelligenceManager.canAutoAnswer(),
+    // A typed or Direct Assist answer streaming into the overlay finishes first (the question is held).
+    engineAccepting: () => this.intelligenceManager.canAutoAnswer() && !this._overlayAnswerStreaming(),
     answerStreamActive: () => this.intelligenceManager.isAnswerStreaming(),
     // 180 s — the SAME window the answer itself is written from
     // (IntelligenceEngine's getContext(180)). At 60 s the judge could not see
@@ -3995,6 +3997,8 @@ export class AppState {
       console.log(`[AutoAnswer:text] ${label}\n    “${text}”`);
     },
     dispatch: (question, { reuseSpeculative }) => {
+      // The overlay settles whatever answer it was still revealing and accepts this one.
+      this.sendToWindow(this.windowHelper.getOverlayWindow(), 'intelligence-auto-answer-started', {});
       return this.intelligenceManager.runAutoAnswer(question, { reuseSpeculative }).catch((error) => {
         console.warn('[Main] Automatic interviewer answer failed:', error);
       });
@@ -4048,6 +4052,11 @@ export class AppState {
     // review#10 parity (2026-08-25): boot on the registry's no-mode default
     // (the stricter MEETING bar), not the compiled-in interview constants.
   }, resolveAutoAnswerThresholds(null));
+  private _overlayAnswerStreaming: () => boolean = () => false;
+  /** Whether an answer the engine does not know about (typed chat, Direct Assist) is streaming into the overlay. */
+  public setOverlayAnswerStreamingProbe(probe: () => boolean): void {
+    this._overlayAnswerStreaming = () => { try { return probe(); } catch { return false; } };
+  }
   private autoAnswerEmbedder: { embed(text: string): Promise<number[]> } | null = null;
   private _autoAnswerDecider: AutoAnswerDecider | null = null;
   /**
@@ -4675,7 +4684,7 @@ export class AppState {
         });
       }
 
-      // Auto Answer (Settings > General, default OFF). Engine per the A/B
+      // Auto Answer (Settings > General, default ON). Engine per the A/B
       // switch: legacy = the PR #497 debounce on interviewer finals only;
       // v3 = every segment, any speaker, the controller decides (V2 §24).
       // Same gate: the raw STT stream, so a stoppage that judged the "wrong"
@@ -10841,7 +10850,7 @@ export class AppState {
    * the store is degraded (R-15); the in-memory flag is left untouched in that
    * case so memory, disk and the renderer's toggle cannot disagree.
    */
-  /** Who may run Auto Answer now (autoAnswerAccess.ts): Pro/trial, or free + current sharing consent. */
+  /** Who may run Auto Answer now: everyone with the core engine; Pro/trial or sharing consent with a premium one. */
   public getAutoAnswerAccess(): AutoAnswerAccess {
     const { autoAnswerAccess } = loadAutoAnswerPremium();
     let proOrTrial = false;
@@ -10852,7 +10861,7 @@ export class AppState {
     return autoAnswerAccess({ proOrTrial, consent: SettingsManager.getInstance().get('autoAnswerTrainingConsent') });
   }
 
-  /** False in builds without the premium submodule: Auto Answer is not part of them. */
+  /** False only when neither the premium engine nor the core one could be loaded. */
   public isAutoAnswerAvailable(): boolean {
     return loadAutoAnswerPremium().available;
   }
@@ -10874,6 +10883,8 @@ export class AppState {
 
   /** Record (or, with null, withdraw) the user's agreement to share Auto Answer meeting transcripts. */
   public setAutoAnswerTrainingConsent(granted: boolean): boolean {
+    // The core engine shares nothing, so there is no agreement to record.
+    if (granted && this.getAutoAnswerAccess().basis === 'local') return false;
     const { newTrainingConsent } = loadAutoAnswerPremium();
     const persisted = SettingsManager.getInstance().set('autoAnswerTrainingConsent', granted ? newTrainingConsent() : null);
     if (!persisted) return false;

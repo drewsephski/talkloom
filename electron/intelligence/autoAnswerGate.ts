@@ -1,5 +1,5 @@
 /**
- * The decision half of the Auto Answer trigger (Settings > General, default OFF).
+ * The decision half of the Auto Answer trigger (Settings > General, default ON).
  *
  * Split out of AppState so every guard is reachable from a test. AppState owns
  * the timer and the STT wiring; this owns "given the world at the moment the

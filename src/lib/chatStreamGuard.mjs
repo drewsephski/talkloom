@@ -228,6 +228,19 @@ export function resolveLiveAnswerBatch(activeId, incomingId) {
 }
 
 /**
+ * Whether these words belong to a NEWER live answer than the one on screen. Two
+ * automatic answers in a row share one intent, so the second would otherwise be
+ * appended to the first while its paced reveal is still finishing.
+ *
+ * @param {number | null | undefined} activeId generation the overlay is showing
+ * @param {number | null | undefined} incomingId generation of the words
+ * @returns {boolean}
+ */
+export function startsNewLiveAnswer(activeId, incomingId) {
+  return typeof activeId === 'number' && typeof incomingId === 'number' && incomingId > activeId;
+}
+
+/**
  * Whether a "discard the open What-to-Answer row" message applies. The overlay
  * clears that row by intent, so a discard from an OLDER generation than the one
  * now painting would wipe the newer answer (pipeline forensics 2026-11-13,

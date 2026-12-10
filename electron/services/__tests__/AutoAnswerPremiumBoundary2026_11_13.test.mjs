@@ -1,8 +1,9 @@
-// Auto Answer lives in the private premium submodule (premium/electron/autoAnswer)
-// since 2026-11-13. electron/premium/autoAnswer.ts is the app's side of that
-// boundary: a contract and a loader that falls back to an inert stand-in. These
-// tests pin both halves: a build without premium has Auto Answer off and every
-// call safe, and the real module offers exactly what the stand-in does.
+// electron/premium/autoAnswer.ts is the app's side of the Auto Answer boundary:
+// a contract and a loader. The private premium module wins when it is checked
+// out; otherwise the engine in electron/intelligence/autoAnswer runs, for
+// everyone, sharing nothing; an inert stand-in is the last resort. These tests
+// pin all three: the choice, the core module's access, and that every stand-in
+// call is safe and offers exactly what the real modules do.
 //
 // No platform branches on either side of the boundary; the premium module's own
 // macOS / Windows choices are tested in premium/electron/autoAnswer/__tests__.
@@ -19,12 +20,49 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const B = require(path.join(root, 'dist-electron/electron/premium/autoAnswer.js'));
+const noPremium = () => { throw new Error("Cannot find module '../../premium/electron/autoAnswer'"); };
+const core = B.loadAutoAnswerPremium(noPremium);
 const premiumIndex = path.join(root, 'dist-electron/premium/electron/autoAnswer/index.js');
 const premiumBuilt = fs.existsSync(premiumIndex) ? false : 'premium not checked out or not built';
 
-test('without premium: Auto Answer is unavailable and refused, never allowed', () => {
-  const m = B.loadAutoAnswerPremium(() => { throw new Error("Cannot find module '../../premium/electron/autoAnswer'"); });
-  assert.equal(m, B.UNAVAILABLE_AUTO_ANSWER);
+test('without premium: the core engine runs, for everyone, and shares nothing', async () => {
+  const m = B.loadAutoAnswerPremium(noPremium);
+  assert.equal(m.available, true);
+  assert.notEqual(m, B.UNAVAILABLE_AUTO_ANSWER);
+  // No licence, no trial, no agreement; and an old agreement still uploads nothing.
+  for (const proOrTrial of [true, false]) for (const consent of [null, undefined, { version: 99, grantedAt: new Date().toISOString() }]) {
+    assert.deepEqual(m.autoAnswerAccess({ proOrTrial, consent }), { allowed: true, basis: 'local', uploads: false });
+  }
+  // The parts that would send or store anything are the stand-in's no-ops.
+  for (const k of ['createTrainingUploader', 'offerTrainingMeeting', 'setTrainingMeetingSink', 'createUsageTelemetry', 'createModelInstaller', 'createSavingsLedger']) {
+    assert.equal(m[k], B.UNAVAILABLE_AUTO_ANSWER[k], k);
+  }
+  // Its decider is the LLM judge, untouched.
+  const controller = new AbortController();
+  const seen = [];
+  const decider = m.createDecider({ platform: 'win32', env: {}, isPackaged: true, installedModelDir: () => null, llmJudge: async (...a) => { seen.push(a); return 'raw'; } });
+  const req = { candidate: 'x' };
+  decider.warmUp();
+  assert.equal(await decider.judgeCandidate(req, controller.signal), 'raw');
+  assert.deepEqual(seen, [[req, controller.signal]]);
+  decider.dispose();
+});
+
+test('core: offers exactly the contract the stand-in does', () => {
+  assert.deepEqual(Object.keys(core).sort(), Object.keys(B.UNAVAILABLE_AUTO_ANSWER).sort());
+  for (const [k, v] of Object.entries(B.UNAVAILABLE_AUTO_ANSWER)) assert.equal(typeof core[k], typeof v, k);
+  const idle = { isEnabled: () => false, isMeetingActive: () => false, meetingGeneration: () => 0, engineAccepting: () => true, recentTurns: () => [], dispatch: async () => {} };
+  const engine = core.createEngine(idle, { autoThreshold: 0.94, offerThreshold: 0.75, speculationThreshold: 0.88 });
+  for (const k of Object.keys(B.UNAVAILABLE_AUTO_ANSWER.createEngine({}, {}))) assert.equal(typeof engine[k], 'function', k);
+});
+
+test('core: a local speech end is the end of the words only for recognisers that stream them', () => {
+  for (const p of ['natively', 'deepgram', 'soniox', 'qwen', 'elevenlabs', 'nvidia_nim', 'google']) assert.equal(core.acceptsLocalSpeechEndHint(p), true, p);
+  for (const p of ['groq', 'openai', 'azure', 'ibmwatson', 'local-whisper', 'apple-speech', '', undefined]) assert.equal(core.acceptsLocalSpeechEndHint(p), false, String(p));
+});
+
+test('the stand-in refuses, never allows', () => {
+  const m = B.UNAVAILABLE_AUTO_ANSWER;
   assert.equal(m.available, false);
   for (const proOrTrial of [true, false]) {
     const a = m.autoAnswerAccess({ proOrTrial, consent: { version: 1, grantedAt: new Date().toISOString() } });
@@ -32,7 +70,7 @@ test('without premium: Auto Answer is unavailable and refused, never allowed', (
   }
 });
 
-test('without premium: every object main.ts builds is safe to call', async () => {
+test('the stand-in: every object main.ts builds is safe to call', async () => {
   const m = B.UNAVAILABLE_AUTO_ANSWER;
   const engine = m.createEngine({}, {});
   for (const k of ['setThresholds', 'onMeetingStart', 'onModeChanged', 'onMeetingStop', 'onEngineIdle', 'onProviderEndpoint',
@@ -64,8 +102,8 @@ test('without premium: every object main.ts builds is safe to call', async () =>
 });
 
 test('a module that loads but is not the real one is treated as absent', () => {
-  assert.equal(B.loadAutoAnswerPremium(() => ({})).available, false);
-  assert.equal(B.loadAutoAnswerPremium(() => null).available, false);
+  assert.equal(B.loadAutoAnswerPremium(() => ({})).autoAnswerAccess({}).basis, 'local');
+  assert.equal(B.loadAutoAnswerPremium(() => null).autoAnswerAccess({}).basis, 'local');
 });
 
 test('with premium: the real module loads and offers exactly the contract the stand-in does', { skip: premiumBuilt }, () => {
@@ -86,4 +124,29 @@ test('main.ts reaches Auto Answer only through the loader', () => {
     assert.doesNotMatch(src, /(?:from|require\()\s*['"][./]*(?:intelligence\/autoAnswer|premium\/electron\/autoAnswer)/);
   }
   assert.match(main, /from "\.\/premium\/autoAnswer"/);
+});
+
+test('the app bundle itself carries the core engine, in a build without premium too', () => {
+  // main.js is one bundle: a path left for run time would resolve from the
+  // wrong folder there, and Auto Answer would silently be the stand-in.
+  const main = fs.readFileSync(path.join(root, 'dist-electron/electron/main.js'), 'utf8');
+  assert.match(main, /CoreAutoAnswerEngine = class|class _?CoreAutoAnswerEngine/);
+  assert.doesNotMatch(main, /require\(["'](?:\.\.\/)+premium\/autoAnswer["']\)/);
+});
+
+test('on by default: only a saved false turns it off', () => {
+  const main = fs.readFileSync(path.join(root, 'electron/main.ts'), 'utf8');
+  const settings = fs.readFileSync(path.join(root, 'src/components/SettingsOverlay.tsx'), 'utf8');
+  assert.match(main, /settingsManager\.get\('autoAnswerEnabled'\) \?\? true/);
+  assert.match(settings, /\[autoAnswerEnabled, setAutoAnswerEnabled\] = useState\(true\)/);
+  // No card, sharing row or upgrade stands between a core install and the switch.
+  assert.match(settings, /basis !== 'local' && !autoAnswerIntroSeen\(\)/);
+  assert.match(settings, /basis !== 'none' && autoAnswerAccess\.basis !== 'local' \? \(/);
+});
+
+test('the core engine has nothing to agree to: consent is never recorded for it', () => {
+  const main = fs.readFileSync(path.join(root, 'electron/main.ts'), 'utf8');
+  const body = main.slice(main.indexOf('public setAutoAnswerTrainingConsent('), main.indexOf('public setAutoAnswerEnabled('));
+  const refuse = body.indexOf("basis === 'local') return false");
+  assert.ok(refuse > 0 && refuse < body.indexOf(".set('autoAnswerTrainingConsent'"));
 });
