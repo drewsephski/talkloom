@@ -142,6 +142,9 @@ describe('a clear ask is answered without a key press', () => {
     "I'd love to hear how you approached testing there.",
     'Do you have any questions for me?',
     'Give me two minutes on your background.',
+    'Give me two minutes on why you want to work here.',
+    'Great to meet you. Tell me about yourself.',
+    'Thanks for joining. What brought you to us?',
     'Take a minute to walk me through your resume.',
   ]) {
     test(`no question mark needed: "${text}"`, async () => {
@@ -266,7 +269,8 @@ describe('what stays quiet, without a model call', () => {
     'One second, let me share my screen.', 'Just give me a moment.',
     'Hi there, thanks for joining today. Give me one second while I share my screen.',
     // How Apple Speech wrote that line down.
-    'Hi there, thanks for joining today. Give me 12nd while I share my screen.', 'Give me 1 second.', 'Can you see my screen?', 'Thanks for watching!', 'you',
+    'Hi there, thanks for joining today. Give me 12nd while I share my screen.', 'Give me 1 second.', 'Give me a minute on this.',
+    'Great. Thanks so much for your time today. Bye.', "It was great talking to you. We'll be in touch. Have a good one.", 'Can you see my screen?', 'Thanks for watching!', 'you',
     'Feel free to use any language you like.', "I'll ask you a few questions and then we'll do some coding.",
     'I joined the company about three years ago.', 'Does that make sense?', "We'll get to that later.",
   ]) {

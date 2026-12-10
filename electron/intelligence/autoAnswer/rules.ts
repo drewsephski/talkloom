@@ -85,7 +85,10 @@ const LETS = /^let's\b/i;
 const SCENARIO = /^(?:(?:let's |let us )?(?:say|suppose|imagine|assume|pretend|consider)\b|you(?:'re| are|'ve been| have been| were)? (?:given|handed|have|joining|on call|working)\b|given\b|there(?:'s| is| are)\b|we have an?\b|here(?:'s| is)\b|picture this)/i;
 
 /** "Give me two minutes on your background", "take a minute to walk me through it": a length, not a wait. */
-const TIMED_ASK = /^(?:please |just |maybe )*(?:give (?:me|us)|gimme|take|spend) (?:[\w-]+ ){1,4}?(?:seconds?|minutes?|mins?) (?:(?:on|about) (?:you|your|yourself|the)\b|(?:to |and )?(?:tell|walk|talk|introduc\w+|describ\w+|explain\w*|going (?:over|through)|go (?:over|through))\b)/i;
+const TIMED_ASK = /^(?:please |just |maybe )*(?:give (?:me|us)|gimme|take|spend) (?:[\w-]+ ){1,4}?(?:seconds?|minutes?|mins?) (?:(?:on|about) (?!(?:this|that|it|my|mute|hold|me|here)\b)\w|(?:to |and )?(?:tell|walk|talk|introduc\w+|describ\w+|explain\w*|going (?:over|through)|go (?:over|through))\b)/i;
+
+/** Goodbyes and thanks at the end of the call. Read on the whole sentence: the opener stripper would leave "so much for your time". */
+const CLOSING = /^(?:(?:ok(?:ay)?|so|well|and|great|perfect|awesome|alright|all right|cool)[,.!\s]+)*(?:(?:thanks|thank you)(?: (?:so|very) much| a lot| again)*(?: for (?:your time|joining|coming|taking the time|speaking|talking|chatting|meeting|being here)\b[^?]*)?|(?:it was |it's been )?(?:so |really |very )?(?:nice|great|good|lovely|a pleasure) (?:to (?:meet|talk|speak|chat)|meeting|talking|speaking|chatting)\b[^?]*|have a (?:good|great|nice|lovely|wonderful) [^?]*|(?:talk|speak|see you) (?:soon|later)[^?]*|take care[^?]*|(?:we'll|we will|i'll|i will|someone will) be in touch\b[^?]*|(?:good)?bye(?: (?:bye|now|for now))*)[\s.!,]*$/i;
 
 /** The person is busy, not asking: "let me share my screen". Apple Speech writes "one second" as "12nd" (1 + 2nd). */
 const SELF_BUSY = /^(?:let me (?:just )?(?:quickly )?(?:share|pull|open|find|grab|see|bring|get|load|switch|look|take|think|make sure|start|write|paste|copy|type|read|scroll|check|stop|turn|mute|unmute|fix|jot|note|note that|put|set|go|close|finish|move|do|try|drink|sip|ping|text|call|log)\b|(?:i'm|i am) (?:just )?(?:going to|gonna) (?:share|pull|open|find|grab|paste|type|mute|take (?:some )?notes?|send|drop|stop)\b|(?:just )?(?:(?:give me|gimme|allow me|need) )?(?:just )?(?:one|a|two|1|2)\s?(?:quick )?(?:sec(?:ond)?s?|2nds?|moments?|minutes?|mins?)\b(?!.*\b(?:tell|describe|explain|(?:on|about) (?:you|your|yourself|the))\b)|hold on\b|hang on\b|bear with me|wait(?: a (?:sec|second|minute|moment))?[\s.,!]*$|sorry about (?:that|this)|excuse me|(?:i'll|i will|i'm|i am) be right back|brb\b)/i;
@@ -135,6 +138,7 @@ function readSentence(raw: string, ctx: RuleContext): SentenceRead {
     if (NOTHING_QUESTION.test(text)) return of('noise', 0.05);
     if (words.every((w) => ACK_WORDS.has(w))) return of('noise', 0);
     if (COMPREHENSION_CHECK.test(text)) return of('check', 0.1);
+    if (CLOSING.test(raw)) return of('noise', 0.05);
     if (TIMED_ASK.test(text)) return of('directive', 0.9);
     if (SELF_BUSY.test(text) || WAIT_IDIOM.test(raw)) return of('logistics', 0.05);
 
