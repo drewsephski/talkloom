@@ -62,6 +62,7 @@ const GUARDED_FILES = [
   'src/components/settings/interview/parts.tsx',
   'src/components/settings/KeyResendHelp.tsx',
   'src/components/settings/ModesSettings.tsx',
+  'src/components/settings/ModesUnavailable.tsx',
   'src/components/settings/NativelyApiSettings.tsx',
   'src/components/settings/NativelyProSettings.tsx',
   'src/components/settings/OverlayCustomButtons.tsx',

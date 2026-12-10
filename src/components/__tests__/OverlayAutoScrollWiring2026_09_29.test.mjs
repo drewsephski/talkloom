@@ -28,7 +28,8 @@ const between = (text, start, end) => {
 
 test('no bare scrollIntoView remains — sends go through scrollToLatest', () => {
   assert.ok(!/\.scrollIntoView\(/.test(code), 'scrollIntoView bypasses the interrupt state machine');
-  assert.equal((code.match(/scrollToLatest\(\);/g) ?? []).length, 8); // 6 sends, and stepping to the newest answer (2)
+  // Six sends, and Next answer stepping past the newest one (two ways to get there).
+  assert.equal((code.match(/scrollToLatest\(\);/g) ?? []).length, 8);
 });
 
 test('scrollToLatest hands control back to auto-follow before scrolling', () => {
