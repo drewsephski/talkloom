@@ -1,17 +1,17 @@
 /**
- * Auto Answer's boundary with the private premium submodule.
+ * Auto Answer's contract, and the one place it is loaded.
  *
- * The implementation (the engine, the LLM judge prompt, usage telemetry, the
- * on-device decision model and its paid download, the savings card's ledger,
- * and transcript sharing) lives in premium/electron/autoAnswer. This file is
- * what the source-available app compiles against: structural types for the
- * parts main.ts, ipcHandlers.ts, preload.ts and MeetingPersistence.ts touch,
- * and a loader that falls back to an inert stand-in when premium/ is absent.
+ * Two implementations: the private premium submodule (premium/electron/autoAnswer:
+ * its own engine, the on-device decision model and its paid download, the
+ * savings card, usage rows and transcript sharing), and the core module in this
+ * repository (electron/intelligence/autoAnswer: the engine and the LLM judge).
+ * loadAutoAnswerPremium() takes premium when it is checked out and core
+ * otherwise. main.ts, ipcHandlers.ts, preload.ts and MeetingPersistence.ts only
+ * see the structural types here.
  *
- * Without premium, Auto Answer is unavailable: access is always refused
- * ('auto_answer_unavailable'), the engine ignores transcript, and Settings hides
- * the rows. Nothing here branches on the platform; the premium side owns the
- * macOS / Windows differences (deciderRuntime.ts).
+ * The core module needs no licence and never uploads anything: its access basis
+ * is 'local' and its uploader does nothing. The inert stand-in below is only
+ * for the case that neither module loads. Nothing here branches on the platform.
  *
  * premium/electron/autoAnswer/index.ts declares its export as
  * AutoAnswerPremium, so `npm run typecheck:premium` fails when the two drift.
@@ -33,6 +33,8 @@ export interface TrainingConsent {
 export type AutoAnswerAccess =
     | { allowed: true; basis: 'pro'; uploads: boolean }
     | { allowed: true; basis: 'sharing'; uploads: true }
+    /** The core module: this install's own Auto Answer, no licence, nothing uploaded. */
+    | { allowed: true; basis: 'local'; uploads: false }
     | { allowed: false; basis: 'none'; uploads: false; error: 'auto_answer_access_required' | 'auto_answer_unavailable' };
 
 // ─── Engine ──────────────────────────────────────────────────────────────────
@@ -56,7 +58,7 @@ export interface AutoAnswerTelemetryEvent {
     provider?: string;
 }
 
-/** The judge's request: built and read only by premium code. */
+/** The judge's request: built and read only by the module that made it. */
 export type AutoAnswerJudgeRequest = object;
 
 export interface AutoAnswerEngineHost {
@@ -211,7 +213,7 @@ export interface TrainingUploaderDeps {
     callerHeaders: () => Promise<Record<string, string>>;
     appVersion: string;
     platform: string;
-    access: () => { allowed: boolean; basis: 'pro' | 'sharing' | 'none'; uploads: boolean };
+    access: () => { allowed: boolean; basis: 'pro' | 'sharing' | 'local' | 'none'; uploads: boolean };
     consent: () => TrainingConsent | null | undefined;
 }
 
@@ -244,9 +246,9 @@ export interface AutoAnswerPremium {
     offerTrainingMeeting(m: TrainingOfferedMeeting): void;
 }
 
-// ─── Stand-in for builds without premium/ ────────────────────────────────────
+// ─── Stand-in: does nothing (last resort, and the core module's inert parts) ──
 
-const noop = (): void => { /* Auto Answer is not part of this build */ };
+const noop = (): void => { /* not part of this build */ };
 
 export const UNAVAILABLE_AUTO_ANSWER: AutoAnswerPremium = Object.freeze({
     available: false,
@@ -289,20 +291,31 @@ export const UNAVAILABLE_AUTO_ANSWER: AutoAnswerPremium = Object.freeze({
 
 let loaded: AutoAnswerPremium | null = null;
 
+type PremiumModule = { autoAnswerPremium?: AutoAnswerPremium } | null;
+type CoreModule = { createCoreAutoAnswer(inert: AutoAnswerPremium): AutoAnswerPremium };
+
 /**
- * The premium Auto Answer module, or the stand-in. Loaded once. `load` is for
- * tests; production uses the bundled require (esbuild inlines premium/ when it
- * is checked out; the core-smoke build marks it external and it fails here).
+ * The premium Auto Answer module when it is checked out, else the core one,
+ * else the stand-in. Loaded once. `load` stands in for the premium require in
+ * tests; production uses the bundled one (esbuild inlines premium/ when it is
+ * there). The premium require stays written inside its try: that is what lets
+ * esbuild build without premium/.
  */
 export function loadAutoAnswerPremium(load?: () => unknown): AutoAnswerPremium {
     if (loaded && !load) return loaded;
-    let mod: AutoAnswerPremium = UNAVAILABLE_AUTO_ANSWER;
+    let mod: AutoAnswerPremium | null = null;
     try {
-        const m = (load ? load() : require('../../premium/electron/autoAnswer')) as { autoAnswerPremium?: AutoAnswerPremium } | null;
+        const m = (load ? load() : require('../../premium/electron/autoAnswer')) as PremiumModule;
         if (m?.autoAnswerPremium?.available) mod = m.autoAnswerPremium;
-    } catch {
-        console.log('[AutoAnswer] premium module not available: Auto Answer is off in this build.');
+    } catch { /* no premium/ in this build: the core module below */ }
+    if (!mod) {
+        try {
+            mod = (require('../intelligence/autoAnswer') as CoreModule).createCoreAutoAnswer(UNAVAILABLE_AUTO_ANSWER);
+        } catch (error) {
+            console.warn('[AutoAnswer] could not load: it is off in this run.', (error as Error)?.message);
+        }
     }
-    if (!load) loaded = mod;
-    return mod;
+    const result = mod ?? UNAVAILABLE_AUTO_ANSWER;
+    if (!load) loaded = result;
+    return result;
 }
