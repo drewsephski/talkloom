@@ -57,14 +57,13 @@ export interface AppSettings {
      *  (utils/openAtLoginDefault.ts): 'pending' until written to the OS once,
      *  then 'done' and the user's own choice stands. */
     openAtLoginDefault?: 'pending' | 'done';
-    // Automatic answers after the interviewer finishes a question. Off by
-    // default: until the user opts in from Settings > General, an answer is
-    // produced only by the What-to-Answer hotkey, exactly as before. The
-    // trigger itself lives in AppState.scheduleAutoAnswer().
+    // Automatic answers after the interviewer finishes a question. Absent means
+    // ON (main.ts); turned off in Settings > General, an answer is produced
+    // only by the What-to-Answer hotkey.
     autoAnswerEnabled?: boolean;
     // Agreement to share the transcripts of meetings where Auto Answer runs, for
     // training the Auto Answer decider (autoAnswerAccess.ts; Evin 2026-11-13).
-    // Free users need it to run Auto Answer; for Pro/trial it is an opt-in.
+    // Only a premium engine asks for it; the core one shares nothing.
     // null/absent = not agreed. A version below TRAINING_CONSENT_VERSION does
     // not count, so a change of terms asks again.
     autoAnswerTrainingConsent?: { version: number; grantedAt: string } | null;

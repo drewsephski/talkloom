@@ -206,7 +206,7 @@ test('Direct start tombstones tagged and id-less legacy Intelligence finals beyo
   const finalMarker = 'window.electronAPI.onIntelligenceSuggestedAnswer((data) => {';
   const finalStart = interfaceSource.indexOf(finalMarker);
   assert.ok(finalStart >= 0);
-  const finalHandler = interfaceSource.slice(finalStart, finalStart + 2400);
+  const finalHandler = interfaceSource.slice(finalStart, finalStart + 2600);
   const tombstoneGuard = finalHandler.indexOf('if (legacyIntelligenceTombstonedRef.current) return;');
   const appendPath = finalHandler.indexOf("finalizeStreamingByIntent('what_to_answer', answerText)");
   assert.ok(tombstoneGuard >= 0 && appendPath > tombstoneGuard);

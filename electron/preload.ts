@@ -738,6 +738,8 @@ interface ElectronAPI {
   onIntelligenceSuggestedAnswerDiscard: (
     callback: (data: { reason: string; generationId?: number }) => void,
   ) => () => void;
+  /** Main is about to stream an automatic answer (no key press). */
+  onIntelligenceAutoAnswerStarted: (callback: () => void) => () => void;
   onIntelligenceCodeVerified: (
     callback: (data: { question: string; passed: number; total: number; language: string }) => void,
   ) => () => void;
@@ -1323,7 +1325,7 @@ interface ElectronAPI {
   onMeetingAudioCapture: (callback: (data: { withoutAudio: boolean }) => void) => () => void;
   getAutoAnswerEnabled: () => Promise<boolean>;
   setAutoAnswerEnabled: (enabled: boolean) => Promise<{ success: boolean; error?: string; message?: string }>;
-  getAutoAnswerAccess: () => Promise<{ available: boolean; allowed: boolean; basis: 'pro' | 'sharing' | 'none'; uploads: boolean; consent: { version: number; grantedAt: string } | null; enabled: boolean }>;
+  getAutoAnswerAccess: () => Promise<{ available: boolean; allowed: boolean; basis: 'local' | 'pro' | 'sharing' | 'none'; uploads: boolean; consent: { version: number; grantedAt: string } | null; enabled: boolean }>;
   setAutoAnswerTrainingConsent: (granted: boolean) => Promise<{ success: boolean; error?: string }>;
   onAutoAnswerAccessRequired: (callback: (info: { reason: string }) => void) => () => void;
   /** A Pro mode switched off, or trial data removed, without Pro (services/proStandDownNotice.ts); null when it is gone. */
@@ -2730,6 +2732,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return () => {
       ipcRenderer.removeListener('intelligence-suggested-answer-discard', subscription);
     };
+  },
+  onIntelligenceAutoAnswerStarted: (callback: () => void) => {
+    const subscription = () => callback();
+    ipcRenderer.on('intelligence-auto-answer-started', subscription);
+    return () => { ipcRenderer.removeListener('intelligence-auto-answer-started', subscription); };
   },
   // Verified code execution: ✓ badge when shown code passed executed tests.
   onIntelligenceCodeVerified: (
