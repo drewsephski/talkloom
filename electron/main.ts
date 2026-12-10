@@ -16,7 +16,7 @@ import './llm/promptDebug';
 import './utils/pinUserData';
 
 import { buildEmbeddingConfig } from './rag/embeddingConfigIdentity';
-import { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, systemPreferences, screen, desktopCapturer, clipboard } from "electron"
+import { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, systemPreferences, screen, desktopCapturer, clipboard, powerSaveBlocker } from "electron"
 import * as crypto from "crypto"
 import path from "path"
 import fs from "fs"
@@ -36,6 +36,8 @@ import { MeetingLifecycleQueue, type MeetingLifecycleState } from "./audio/meeti
 import { describeMicRate } from "./audio/micRateDiagnostics"
 import { systemAudioGrant, systemAudioRecordingBlocked, zeroFillMeansScreenRecordingLost, zeroFillMeansSystemAudioRecordingDenied } from "./audio/systemAudioPermission"
 import { defaultInputDecision } from "./audio/defaultInputFollow"
+import { CaptureStallMonitor } from "./audio/captureStall"
+import { MeetingKeepAwake } from "./services/meeting/keepAwake"
 import { autoUpdater } from "electron-updater"
 import { summarizeUpdateDownload } from "./update/updateDownloadSummary"
 
@@ -159,6 +161,12 @@ function isSignedBuild(): boolean {
     const pkgPath = path.join(app.getAppPath(), 'package.json')
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'))
     _cachedSignedBuild = pkg?.nativelySigned === true
+    // package.json also carries the flag at its root, so an ad-hoc build claims
+    // to be signed. On macOS the signature itself decides.
+    if (_cachedSignedBuild && process.platform === 'darwin') {
+      const probe = require('child_process').spawnSync('/usr/bin/codesign', ['-dv', app.getPath('exe')], { encoding: 'utf8', timeout: 5000 })
+      _cachedSignedBuild = namesSigningTeam(`${probe.stderr ?? ''}`)
+    }
   } catch {
     _cachedSignedBuild = false
   }
@@ -176,9 +184,7 @@ function isSignedBuild(): boolean {
  *    macOS build must fall back to the manual "open the download" flow.
  */
 function canAutoInstall(): boolean {
-  if (!app.isPackaged) return false
-  if (process.platform === 'darwin') return isSignedBuild()
-  return true
+  return canInstallInPlace({ platform: process.platform, packaged: app.isPackaged, developerIdSigned: isSignedBuild })
 }
 
 // Handle stdout/stderr errors at the process level to prevent EIO crashes
@@ -1371,7 +1377,8 @@ import { ElevenLabsStreamingSTT } from "./audio/ElevenLabsStreamingSTT"
 import { OpenAIStreamingSTT } from "./audio/OpenAIStreamingSTT"
 import { NativelyProSTT } from "./audio/NativelyProSTT"
 import { NvidiaNimStreamingSTT } from "./audio/NvidiaNimStreamingSTT"
-import { AppleSpeechSTT } from "./audio/AppleSpeechSTT"
+import { AppleSpeechSTT, installAppleSpeechLocale, readAppleSpeechLocales } from "./audio/AppleSpeechSTT"
+import { prepareDefaultStt } from "./audio/defaultSttProvider"
 import { punctuationSourceFor } from "./llm/punctuationProvenance"
 import { configureVisionCapabilityStore } from "./llm/visionCapabilityStore"
 import { ThemeManager } from "./ThemeManager"
@@ -1483,10 +1490,11 @@ import {
 } from "./utils/overlayImageAttach"
 import { renderPhoneAnswer } from "./services/phoneMirrorMarkdown"
 import { wireLiveAnswersToPhone } from "./services/phoneMirrorLiveAnswers"
-import { describeFormulaImage, describePageCaptureFallback, describeDoubleCaptureFailure, describeUnreadableFormulas, PAGE_CAPTURE_FALLBACK_CHANNEL, PAGE_CAPTURE_STARTED_CHANNEL } from "./services/pageCaptureFallback"
+import { describeFormulaImage, describePageCaptureFallback, describeDoubleCaptureFailure, describeScreenshotFailure, describeUnreadableFormulas, PAGE_CAPTURE_FALLBACK_CHANNEL, PAGE_CAPTURE_STARTED_CHANNEL } from "./services/pageCaptureFallback"
 import { AUTO_FORMULA_IMAGE_MAX_AGE_MS, FormulaScreenshotHandoff, markMissingFormulas, type FormulaShot } from "./services/formulaScreenshotHandoff"
 import { setVerboseLoggingFlag } from "./verboseLog"
 import { ReleaseNotesManager } from "./update/ReleaseNotesManager"
+import { RELEASES_PAGE_URL, canInstallInPlace, isNothingPublished, namesSigningTeam } from "./update/releasePolicy"
 import { OllamaManager } from './services/OllamaManager'
 import { linkSessionToCalendar, cancelSessionCalendarLink } from './services/calendar/SessionCalendarLinker'
 import { configureAssistService, getAssistService } from './services/assist/AssistService'
@@ -1498,6 +1506,7 @@ import { wireExtensionMeetingTabs } from './services/meetingDetection/extensionM
 import { DesktopCallSpeakers, type DesktopCallReport } from './services/meetingDetection/desktopCallSpeakers'
 import { meetingMuteSync, muteSourceName, type MuteSource } from './services/meeting/MeetingMuteSync'
 import { TranscriptionPause, AudioLevelMeter, level as audioLevel } from './services/meeting/transcriptionPause'
+import { EmergencyErase, eraseSessionFiles, sessionFolders } from './services/meeting/emergencyErase'
 import { ScreenShareContext } from './services/meeting/ScreenShareContext'
 import { captureShareFrame, clearScreenShareFrames } from './services/meeting/screenShareCapture'
 import { SHORTCUT_TOUR_ACTIONS } from './services/shortcutTourActions'
@@ -1508,7 +1517,7 @@ import { liveMeetings } from './services/meetingDetection/liveMeetings'
 const DESKTOP_CALL_LIVE_SOURCE = Symbol('desktop-call-window')
 import { ProviderStatusRegistry } from './services/ProviderStatusRegistry'
 import { decideToggle, decideDockTransition } from './services/toggleStateReducer'
-import { nativePromptsBlocked } from './services/stealthPromptGate'
+import { nativePromptsBlocked, undetectableFromSetting } from './services/stealthPromptGate'
 import { createForeignWindowCaptureGuard, wrapAsyncDialogs, type ForeignWindowCaptureGuard } from './services/foreignWindowCaptureGuard'
 import { createPresentationMirrorGuard, type PresentationMirrorGuard } from './services/presentationMirrorGuard'
 import { createMirrorShowGate, type GateableWindow } from './services/mirrorShowGate'
@@ -1675,6 +1684,21 @@ export class AppState {
     this.sendToMeetingSurfaces('meeting-transcription-paused', { paused });
     console.log(`[Main] Transcription ${paused ? 'paused: both channels carry silence' : 'resumed'}`);
   });
+  // The erase shortcut (services/meeting/emergencyErase.ts): hide now, forget
+  // the running session and quit two seconds later unless Show/Hide undoes it.
+  private _eraseHidWindows: { main: boolean; others: BrowserWindow[]; wasPaused: boolean } | null = null;
+  public readonly emergencyErase = new EmergencyErase({
+    hide: () => this.hideForErase(),
+    restore: () => {
+      const hid = this._eraseHidWindows;
+      this._eraseHidWindows = null;
+      this.transcriptionPause.setPaused(hid?.wasPaused ?? false);
+      if (hid?.main) this.windowHelper.showMainWindow(true);
+      for (const win of hid?.others ?? []) if (!win.isDestroyed()) win.showInactive();
+      console.log('[Main] Emergency erase undone');
+    },
+    erase: () => this.eraseSessionAndQuit(),
+  });
   // The notepad's listening bars: the louder channel's level, only while that window is open.
   private readonly audioLevelMeter = new AudioLevelMeter((value) => {
     if (!this.notesWindowHelper?.isVisible()) return;
@@ -1827,7 +1851,7 @@ export class AppState {
   constructor() {
     // 1. Load boot-critical settings first (used by WindowHelpers)
     const settingsManager = SettingsManager.getInstance();
-    this.isUndetectable = settingsManager.get('isUndetectable') ?? false;
+    this.isUndetectable = undetectableFromSetting(settingsManager.get('isUndetectable'));
     this.disguiseMode = normalizeDisguiseMode(settingsManager.get('disguiseMode'));
     // Default OFF: ON means full content capture (transcripts, questions,
     // answers in plaintext), which must be opt-in. Crash breadcrumbs do not
@@ -1961,10 +1985,23 @@ export class AppState {
     // Warm the local Whisper worker in the background so the first recording
     // session starts instantly instead of waiting for model load from disk.
     // Only fires if local-whisper is selected AND a model is already cached.
-    setImmediate(() => {
+    setImmediate(async () => {
       try {
         const { CredentialsManager } = require('./services/CredentialsManager');
-        if (CredentialsManager.getInstance().getSttProvider() === 'local-whisper') {
+        // Nobody chose a speech provider: make the on-device default ready
+        // (audio/defaultSttProvider.ts) before the preload below reads it.
+        const cm = CredentialsManager.getInstance();
+        await prepareDefaultStt({
+          chosen: cm.isSttProviderChosen(),
+          languageKey: cm.getSttLanguage(),
+          provider: () => cm.getSttProvider(),
+          readLocales: () => readAppleSpeechLocales(),
+          installLocale: (locale) => installAppleSpeechLocale(locale, () => undefined),
+          localModelChosen: !!settingsManager.get('localWhisperModel'),
+          saveLocalModel: (id) => { settingsManager.set('localWhisperModel', id); },
+          log: (line) => console.log(line),
+        });
+        if (cm.getSttProvider() === 'local-whisper') {
           const { isModelCached, MODEL_CATALOG_IDS } = require('./audio/whisper/modelManager');
           const { modelPreloader } = require('./audio/whisper/modelPreloader');
           const { resolveInferenceConfig } = require('./audio/whisper/inferenceConfig');
@@ -2245,6 +2282,11 @@ export class AppState {
           // Dictation (services/dictation): the mic to the clipboard. It never
           // presses keys or moves focus; the user pastes.
           require('./services/dictation/wireDictation').pressDictation();
+        } else if (actionId === 'general:emergency-erase') {
+          this.emergencyErase.press();
+        } else if (this.emergencyErase.active) {
+          // Hidden and about to erase: only Show/Hide does anything, and it undoes it.
+          if (actionId === 'general:toggle-visibility') this.emergencyErase.undo();
         } else if (actionId === 'general:toggle-visibility') {
           this.revealAfterMirrorHide(() => this.toggleMainWindow(true));
         } else if (actionId === 'general:toggle-mouse-passthrough') {
@@ -2265,8 +2307,16 @@ export class AppState {
           this.sendToWindow(mainWindow, 'global-shortcut', { action: 'selectiveScreenshot' });
         } else if (actionId === 'general:capture-and-process') {
           // Single-trigger: capture current screen then immediately request AI analysis
-          await this.captureScreenAndProcess();
-
+          try {
+            await this.captureScreenAndProcess();
+          } catch (shotErr) {
+            console.error('[Main] Screenshot and answer failed:', shotErr);
+            this.sendToWindow(
+              this.windowHelper?.getOverlayWindow?.() ?? this.getMainWindow(),
+              PAGE_CAPTURE_FALLBACK_CHANNEL,
+              describeScreenshotFailure(shotErr, process.platform),
+            );
+          }
         } else if (actionId === 'general:capture-dom') {
           // One hotkey, the right capture: if the companion browser extension is
           // connected, ask it to grab the active tab's page context (delivered to
@@ -2427,6 +2477,8 @@ export class AppState {
           actionId === 'chat:brainstorm' ||
           actionId === 'chat:acceptSuggestion' ||
           actionId === 'chat:dynamicAction4' ||
+          actionId === 'chat:previousAnswer' ||
+          actionId === 'chat:nextAnswer' ||
           actionId === 'chat:scrollUp' ||
           actionId === 'chat:scrollDown' ||
           actionId === 'chat:scrollLeft' ||
@@ -2441,6 +2493,8 @@ export class AppState {
             'chat:brainstorm': 'brainstorm',
             'chat:acceptSuggestion': 'acceptSuggestion',
             'chat:dynamicAction4': 'dynamicAction4',
+            'chat:previousAnswer': 'previousAnswer',
+            'chat:nextAnswer': 'nextAnswer',
             'chat:scrollUp': 'scrollUp',
             'chat:scrollDown': 'scrollDown',
             'chat:scrollLeft': 'scrollLeft',
@@ -2800,6 +2854,8 @@ export class AppState {
   // an armed channel here; once it has carried real signal for a few seconds
   // the surfaces are told, on the same channel, with `recovered: true`.
   private readonly _captureRecovery = new CaptureRecoveryLatch();
+  /** Display and system stay awake while a meeting runs. */
+  private readonly keepAwake = new MeetingKeepAwake(powerSaveBlocker);
   private noteCaptureAudio(channel: 'mic' | 'system', nowMs: number, hasSignal: boolean): void {
     if (!this.isMeetingActive) return;
     if (!this._captureRecovery.noteAudio(channel, nowMs, hasSignal)) return;
@@ -3516,6 +3572,11 @@ export class AppState {
     })
 
     autoUpdater.on("error", (err) => {
+      if (this.updateDownloadState !== 'downloading' && isNothingPublished(err)) {
+        console.log("[AutoUpdater] No release published for this platform yet: up to date")
+        this.reportUpToDate()
+        return
+      }
       console.error("[AutoUpdater] Error:", err)
       this.updateDownloadState = this.updateAvailable ? 'available' : 'idle'
       this.updateDownloadPromise = null
@@ -3564,6 +3625,13 @@ export class AppState {
     }, 10000);
   }
 
+  private reportUpToDate(): void {
+    this.updateAvailable = false
+    this.updateDownloadState = 'idle'
+    this.downloadedUpdateInfo = null
+    this.broadcast("update-not-available", { version: app.getVersion() })
+  }
+
   private async checkForUpdatesManual(): Promise<void> {
     try {
       console.log('[AutoUpdater] Checking for updates manually via GitHub API...');
@@ -3578,7 +3646,7 @@ export class AppState {
 
         console.log(`[AutoUpdater] Manual Check: Current=${currentVersion}, Latest=${latestVersion}`);
 
-        if (this.isVersionNewer(currentVersion, latestVersion)) {
+        if (AppState.isRealUpgrade(currentVersion, latestVersion)) {
           console.log('[AutoUpdater] Manual Check: New version found!');
           this.updateAvailable = true;
           this.updateDownloadState = 'available';
@@ -3601,34 +3669,15 @@ export class AppState {
           });
         } else {
           console.log('[AutoUpdater] Manual Check: App is up to date.');
-          this.updateAvailable = false;
-          this.updateDownloadState = 'idle';
-          this.downloadedUpdateInfo = null;
-          this.broadcast("update-not-available", { version: currentVersion });
+          this.reportUpToDate();
         }
+      } else {
+        // No release yet (or GitHub did not answer, which the notes fetch logs).
+        this.reportUpToDate();
       }
     } catch (err) {
       console.error('[AutoUpdater] Manual update check failed:', err);
     }
-  }
-
-  private isVersionNewer(current: string, latest: string): boolean {
-    // EC-01 fix: strip pre-release suffixes (e.g. "2.1.0-beta.1" → "2.1.0")
-    // before splitting so Number() never returns NaN on comparison.
-    const stripPre = (v: string) => v.replace(/-.*$/, '');
-    const c = stripPre(current).split('.').map(Number);
-    const l = stripPre(latest).split('.').map(Number);
-
-    for (let i = 0; i < 3; i++) {
-      const cv = c[i] || 0;
-      const lv = l[i] || 0;
-      if (lv > cv) return true;
-      if (lv < cv) return false;
-    }
-    // F-708: same equal-after-stripping case as isRealUpgrade — a prerelease is
-    // older than the stable of the same version, so beta -> stable is newer.
-    if (/-/.test(current) && !/-/.test(latest)) return true;
-    return false;
   }
 
   /**
@@ -3801,6 +3850,8 @@ export class AppState {
         await autoUpdater.checkForUpdatesAndNotify()
       }
     } catch (err: any) {
+      // The "error" event of the same check already said "up to date".
+      if (isNothingPublished(err)) return
       console.error('[AutoUpdater] checkForUpdates failed:', err)
       const errorMessage = err.message || err.toString() || 'Update check failed'
       this.broadcast("update-error", errorMessage)
@@ -3824,6 +3875,14 @@ export class AppState {
       const message = 'No update is currently available to download.'
       console.warn(`[AutoUpdater] ${message}`)
       this.broadcast('update-error', message)
+      return
+    }
+
+    // A build that cannot replace itself (ad-hoc signed macOS, a dev run) gets
+    // the release page: Squirrel.Mac would download the update and then fail.
+    if (!canAutoInstall()) {
+      console.log('[AutoUpdater] This build cannot install in place: opening the release page')
+      await shell.openExternal(RELEASES_PAGE_URL)
       return
     }
 
@@ -4977,11 +5036,12 @@ export class AppState {
         { provider: sttProvider, message: w?.message, droppedBytes: w?.droppedBytes });
     });
 
-    // Apple may need to install the selected language asset before either
-    // channel can produce text. Surface that phase instead of leaving the user
-    // on a generic "Listening…" state for several minutes with no explanation.
-    if (stt instanceof AppleSpeechSTT) {
-      stt.on('status', (message: string) => {
+    // Apple may need to install the selected language asset, and a local model
+    // may still be downloading, before either channel can produce text. Surface
+    // that phase instead of leaving the user on a generic "Listening…" state
+    // for several minutes with no explanation.
+    if (LOCAL_STT_PROVIDERS.has(sttProvider)) {
+      (stt as NodeJS.EventEmitter).on('status', (message: string) => {
         if (!message?.trim()) return;
         _lastState = 'preparing';
         this.sendSttStatus({
@@ -4991,7 +5051,7 @@ export class AppState {
           channel: speaker,
         } as SttStatusPayload);
       });
-      stt.on('ready', () => {
+      (stt as NodeJS.EventEmitter).on('ready', () => {
         if (_lastState !== 'preparing') return;
         _lastState = 'awaiting-audio';
         this.sendSttStatus({
@@ -5218,6 +5278,7 @@ export class AppState {
     };
     let stuckTimer: NodeJS.Timeout | null = null;
     const armStuckWatchdog = () => {
+      stall.start();
       handleSystemAudioHealthDecision(systemAudioHealth.handle({ kind: 'capture-started', nowMs: Date.now() }));
       // A restart of this same wrapper (mic recovery pauses and resumes system
       // audio) is a new stream: its age and quiet time start over too.
@@ -5264,7 +5325,13 @@ export class AppState {
     // — without relying on the on('stop') event firing synchronously. Otherwise a
     // short meeting that produced 0 chunks can fire a false "system-audio-stuck"
     // banner up to 12s after the user already stopped.
+    const stall = new CaptureStallMonitor((quietMs) => {
+      if (this.systemAudioCapture !== capture || !this.isMeetingActive) return;
+      console.warn(`${prefix}SystemAudioCapture went quiet mid-meeting (${Math.round(quietMs / 1000)}s without a chunk). Rebuilding it.`);
+      capture.emit('error', new Error('System audio stopped arriving. Reconnecting.'));
+    });
     const disarmStuckWatchdog = () => {
+      stall.stop();
       if (stuckTimer) { clearTimeout(stuckTimer); stuckTimer = null; }
       handleSystemAudioHealthDecision(systemAudioHealth.handle({ kind: 'capture-stopped', nowMs: Date.now() }));
     };
@@ -5279,6 +5346,7 @@ export class AppState {
     capture.on('error', disarmStuckWatchdog);
     capture.on('data', (chunk: Buffer) => {
       const now = Date.now();
+      stall.noteChunk(now);
       handleSystemAudioHealthDecision(systemAudioHealth.handle({ kind: 'chunk', nowMs: now, chunk }));
       // The classifier just stamped this chunk if it carried real signal.
       if (this.systemAudioCapture === capture && this._captureRecovery.isArmed('system')) {
@@ -5423,7 +5491,13 @@ export class AppState {
     // can take 5-9s on contended hardware.
     const STUCK_WATCHDOG_MS = 12000;
     let stuckTimer: NodeJS.Timeout | null = null;
+    const stall = new CaptureStallMonitor((quietMs) => {
+      if (this.microphoneCapture !== capture || !this.isMeetingActive) return;
+      console.warn(`${prefix}MicrophoneCapture went quiet mid-meeting (${Math.round(quietMs / 1000)}s without a chunk). Rebuilding it.`);
+      capture.emit('error', new Error('Microphone audio stopped arriving. Reconnecting.'));
+    });
     const armStuckWatchdog = () => {
+      stall.start();
       if (stuckTimer) clearTimeout(stuckTimer);
       stuckTimer = setTimeout(() => {
         if (this.microphoneCapture !== capture) return;
@@ -5443,6 +5517,7 @@ export class AppState {
     // Mirror wireSystemCapture: expose a synchronous disarm closure so the mic
     // stuck watchdog can be cancelled BEFORE stop()/destroy() during teardown.
     const disarmStuckWatchdog = () => {
+      stall.stop();
       if (stuckTimer) { clearTimeout(stuckTimer); stuckTimer = null; }
     };
     (capture as any).__disarmStuckWatchdog = disarmStuckWatchdog;
@@ -5467,6 +5542,7 @@ export class AppState {
     let hfpDegradationChecked = false;
     capture.on('data', (chunk: Buffer) => {
       const now = Date.now();
+      stall.noteChunk(now);
       if (lastChunkAt > 0) {
         const gap = now - lastChunkAt;
         if (gap > 2000 && gap < 8000) {
@@ -8188,6 +8264,7 @@ export class AppState {
 
     const meetingGeneration = ++this._meetingGeneration;
     this.isMeetingActive = true;
+    this.keepAwake.set(true);
     this.autoAnswerUsage.meetingStarted();
     try { this.trainingUploader().meetingStarted(); } catch { /* sharing is never a blocker */ }
     // Auto Answer switched on from before it became Pro-or-sharing (2026-11-13),
@@ -8752,6 +8829,7 @@ export class AppState {
     // "Meeting ongoing" pill reverts to "Start Natively" immediately;
     // trailing transcript finals are still accepted via `_isDraining`.
     this.isMeetingActive = false;
+    this.keepAwake.set(false);
     this._meetingGeneration++;
     this._isDraining = true;
     this.sttGap.endMeeting();
@@ -8947,6 +9025,90 @@ export class AppState {
     // endMeeting returns NOW — the IPC handler resolves and the renderer's
     // "Stop" button transitions instantly. Total endMeeting wall-clock time
     // is now bounded by the synchronous block above (~1–5ms typical).
+  }
+
+  /** Emergency erase, first half: nothing on screen, nothing heard. Must not throw part-way. */
+  private hideForErase(): void {
+    const wasPaused = this.transcriptionPause.isPaused();
+    this.transcriptionPause.setPaused(true);
+    const main = this.windowHelper.isVisible();
+    try { this.windowHelper.hideMainWindow(); } catch (e) { console.error('[Main] erase: hiding the main window failed:', e); }
+    const others: BrowserWindow[] = [];
+    for (const win of BrowserWindow.getAllWindows()) {
+      try {
+        if (win.isDestroyed() || !win.isVisible()) continue;
+        win.hide();
+        others.push(win);
+      } catch { /* closing already */ }
+    }
+    this._eraseHidWindows ??= { main, others, wasPaused };
+  }
+
+  /**
+   * Emergency erase, second half. The opposite of endMeetingTransition(): that
+   * one waits for the last words and saves; this one drops them. Every step
+   * stands alone, so one that fails never keeps the rest from being erased.
+   * Saved meetings, settings, keys and profiles are not touched.
+   */
+  private eraseSessionAndQuit(): void {
+    const step = (name: string, run: () => void) => {
+      try { run(); } catch (e) { console.error(`[Main] erase: ${name} failed:`, (e as Error)?.message); }
+    };
+    step('quit flag', () => this.setQuitting(true));
+    step('windows', () => this.hideForErase());
+
+    // Nothing that arrives from here on belongs to a session: the transcript
+    // handlers check these two flags, the audio start its generation.
+    this.isMeetingActive = false;
+    this.keepAwake.set(false);
+    this._isDraining = false;
+    this._meetingGeneration++;
+    step('audio start', () => this._audioInitController?.abort());
+    step('call reader', () => this.stopDesktopCallSpeakers());
+    step('device watchers', () => this.stopDefaultOutputWatcherForShutdown());
+    const captures = [this.systemAudioCapture, this.microphoneCapture];
+    this.systemAudioCapture = null;
+    this.microphoneCapture = null;
+    for (const capture of captures) {
+      step('capture', () => {
+        (capture as any)?.__disarmStuckWatchdog?.();
+        void Promise.resolve(capture?.destroy()).catch(() => undefined);
+      });
+    }
+    step('stand-ins', () => { this._sttFailover.system?.stop(); this._sttFailover.mic?.stop(); });
+    step('meeting audio transcriber', () => this.googleSTT?.stop());
+    step('microphone transcriber', () => this.googleSTT_User?.stop());
+    step('auto answer', () => this.cancelAutoAnswer());
+    step('auto stop', () => this.meetingAutoStop.end());
+    step('pack clock', () => { void this.packMeetingClock().meetingEnded(); });
+
+    // What was said and answered: memory, the live copy that survives a quit,
+    // and the live search index.
+    let live: { meetingId: string | null; startedAt: number } = { meetingId: null, startedAt: Date.now() };
+    step('session', () => { live = this.intelligenceManager.discardLiveMeeting(); });
+    step('live index', () => this.ragManager?.discardLiveIndexing('live-meeting-current'));
+    step('database', () => {
+      const db = DatabaseManager.getInstance();
+      db.eraseLiveSession(live.meetingId, live.startedAt);
+      // Closed here: an answer still on its way has nowhere to be written.
+      db.close();
+    });
+
+    // Pictures, debug records and the app's own log (which the next launch
+    // starts afresh anyway).
+    step('files', () => {
+      const queued = [...this.screenshotHelper.getScreenshotQueue(), ...this.screenshotHelper.getExtraScreenshotQueue()];
+      const dirs = sessionFolders(app.getPath('userData'), os.tmpdir(), path.join(app.getPath('logs'), 'context-debug'));
+      const left = eraseSessionFiles(dirs, queued, live.startedAt);
+      this.screenshotHelper.clearQueues();
+      if (left.length) console.error(`[Main] erase: ${left.length} file(s) could not be removed`);
+    });
+    step('log', () => {
+      const log = getLogFile();
+      if (log) eraseSessionFiles([], [log, `${log}.1`], 0);
+    });
+    console.log('[Main] Emergency erase: session discarded, quitting');
+    app.quit();
   }
 
   private async processCompletedMeetingForRAG(meetingId: string): Promise<void> {
@@ -11266,7 +11428,7 @@ async function initializeApp() {
   app.on('second-instance', () => {
     try {
       const appState = AppState.getInstance();
-      appState.centerAndShowWindow();
+      appState.getWindowHelper().reopenFromLaunch();
     } catch (err) {
       console.error('[Main] second-instance handler failed:', err);
     }
@@ -11445,7 +11607,7 @@ async function initializeApp() {
   // constructed yet, so we cannot call appState.getUndetectable().
   if (process.platform === 'darwin') {
     // SettingsManager is already statically imported — no require() needed.
-    const isUndetectableOnStartup = SettingsManager.getInstance().get('isUndetectable') ?? false;
+    const isUndetectableOnStartup = undetectableFromSetting(SettingsManager.getInstance().get('isUndetectable'));
     if (isUndetectableOnStartup) {
       process.title = disguiseAppName(normalizeDisguiseMode(SettingsManager.getInstance().get('disguiseMode')), process.platform);
       if (app.dock) app.dock.hide();  // app.dock is macOS-only (undefined elsewhere); darwin gated at 7445
@@ -11493,7 +11655,7 @@ async function initializeApp() {
     // outbound connection to an analytics host would give the app away over the
     // network. Local JSONL always remains.
     const release = (typeof app.getVersion === 'function' ? app.getVersion() : undefined) || process.env.APP_VERSION || 'unknown';
-    const isUndetectable = SettingsManager.getInstance().get('isUndetectable') ?? false;
+    const isUndetectable = undetectableFromSetting(SettingsManager.getInstance().get('isUndetectable'));
     const sinks = buildTelemetrySinks(isUndetectable, telemetrySinkDeps());
 
     telemetryService.configure({
@@ -12272,6 +12434,8 @@ if (process.env.THINKING_MATRIX === '1') {
     powerMonitor: (() => { try { return require('electron').powerMonitor; } catch { return null; } })(),
     existingWindows: () => BrowserWindow.getAllWindows() as any,
     flush: (endedBy) => {
+      // Quit inside the erase shortcut's undo time: finish the erase, save nothing.
+      if (appState.emergencyErase.active) { appState.emergencyErase.finish(); return false; }
       // Notes typed after a meeting ended reach that meeting's copy too.
       try { appState.getLiveNotes().flushEndedSave(); } catch { /* best effort */ }
       return appState.getIntelligenceManager().flushLiveMeeting(endedBy);

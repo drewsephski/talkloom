@@ -34,8 +34,8 @@ function readSrc(relPath) {
 
 test('main.ts consumes the Whisper load sentinel before any preload/validation', () => {
   const src = readSrc('electron/main.ts');
-  const setImmediateStart = src.indexOf('setImmediate(() => {');
-  assert.ok(setImmediateStart > -1, 'expected setImmediate(() => { block in main.ts');
+  const setImmediateStart = src.indexOf('setImmediate(async () => {');
+  assert.ok(setImmediateStart > -1, 'expected setImmediate(async () => { block in main.ts');
   const block = src.slice(setImmediateStart, setImmediateStart + 8000);
   const consumeIdx = block.indexOf('consumePoisonedLoadSentinel');
   assert.ok(consumeIdx > -1, 'main.ts must call consumePoisonedLoadSentinel in the local Whisper preload block');

@@ -149,7 +149,7 @@ describe('the shipped implementation matches this rule', () => {
     // ...and the revert into applyNativelyAutoDefaultRevert, which is what both
     // the cleared-key path and revertNativelyAutoDefaults() call.
     const revert = src.slice(src.indexOf('private applyNativelyAutoDefaultRevert'));
-    assert.match(revert.slice(0, 1600), /setRerankerProviderIfManaged\('local', reason\)/);
+    assert.match(revert.slice(0, 2000), /setRerankerProviderIfManaged\('local', reason\)/);
     // The privacy gate must be on the promote branch specifically.
     const fn = src.slice(src.indexOf('private setRerankerProviderIfManaged'));
     assert.match(fn.slice(0, 2600), /reference_files === false/);

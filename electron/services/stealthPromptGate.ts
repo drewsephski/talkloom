@@ -55,6 +55,15 @@ export function declineWhileUndetectable<P>(
 }
 
 /**
+ * Undetectable is ON until the user turns it off: a fresh install is hidden
+ * from screen shares before anyone thinks to ask. Only a saved `false` is off.
+ * Every reader of the raw setting goes through here, in main and before it.
+ */
+export function undetectableFromSetting(saved: unknown): boolean {
+  return saved !== false;
+}
+
+/**
  * The saved Undetectable flag, for code that runs before SettingsManager (the
  * native-arch gate fires at module load). `readSettingsJson` returns the raw
  * settings.json text. Returns null when it cannot be read or parsed, so the
@@ -63,7 +72,7 @@ export function declineWhileUndetectable<P>(
 export function readPersistedUndetectable(readSettingsJson: () => string): boolean | null {
   try {
     const parsed = JSON.parse(readSettingsJson());
-    return parsed && typeof parsed === 'object' ? parsed.isUndetectable === true : null;
+    return parsed && typeof parsed === 'object' ? undetectableFromSetting(parsed.isUndetectable) : null;
   } catch {
     return null;
   }
@@ -71,8 +80,9 @@ export function readPersistedUndetectable(readSettingsJson: () => string): boole
 
 /**
  * True when the saved settings say Undetectable is on, read straight from
- * `<userData>/settings.json`. Unreadable counts as off: this guards error boxes
- * for a broken install, where telling the user beats guessing.
+ * `<userData>/settings.json`. A missing or unreadable file counts as off, unlike
+ * a readable one with no choice in it: this guards error boxes for a broken
+ * install, where telling the user on the very first launch beats guessing.
  */
 export function savedUndetectableOn(userDataDir: string): boolean {
   return readPersistedUndetectable(() => fs.readFileSync(path.join(userDataDir, 'settings.json'), 'utf8')) === true;

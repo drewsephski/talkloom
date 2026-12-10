@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
-    AppWindow, ArrowRight, AudioLines, Brain, CalendarCheck, Code, Crop, Eye, FileText, FlaskConical, Ghost, Globe, Info,
+    AppWindow, ArrowRight, AudioLines, Brain, CalendarCheck, Code, Crop, Eye, FileText, FlaskConical, Ghost, Globe, History, Info,
     Keyboard, LayoutGrid, ListOrdered, Mail, MessageSquareText, MonitorUp, MousePointerClick, Move, NotebookPen, PanelTop,
-    Pin, Play, Plug, PointerOff, Search, Share2, ShieldCheck, Smartphone, TextCursorInput, TriangleAlert,
+    Pin, Play, Plug, PointerOff, Search, Share2, ShieldCheck, Smartphone, TextCursorInput, Trash2, TriangleAlert,
 } from 'lucide-react';
 import { AutoAnswerIcon } from '../AutoAnswerIcon';
 import { ProfileIntelligenceIcon } from '../ProfileIntelligenceIcon';
@@ -1305,6 +1305,12 @@ const HelpPane: React.FC<{
                     <SettingsRow icon={<PointerOff size={20} />} title={t('Mouse passthrough')}
                         description={t('Clicks go through the overlay. Press again to click it.')}
                         control={<HelpKeys keys={shortcuts.toggleMousePassthrough ?? []} />} />
+                    <SettingsRow icon={<History size={20} />} title={t('Earlier answers')}
+                        description={t('Steps back through this meeting\'s answers. The other key steps forward, back to the newest.')}
+                        control={<><HelpKeys keys={shortcuts.previousAnswer ?? []} /><HelpKeys keys={shortcuts.nextAnswer ?? []} /></>} />
+                    <SettingsRow icon={<Trash2 size={20} />} title={t('Erase Session & Quit')}
+                        description={t('During a meeting: hides Talkloom at once, then forgets this session and quits. Toggle Visibility within 2 seconds undoes it.')}
+                        control={<HelpKeys keys={shortcuts.emergencyErase ?? []} />} />
                     <SettingsRow icon={<Move size={20} />} title={t('Move the overlay')}
                         description={t('Nudges the overlay while a meeting is running.')}
                         control={<HelpKeys keys={moveKeys(shortcuts)} />} />

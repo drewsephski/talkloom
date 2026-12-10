@@ -15,6 +15,8 @@ export interface ShortcutConfig {
     acceptSuggestion: string[];
     shorten: string[];
     recap: string[];
+    previousAnswer: string[];
+    nextAnswer: string[];
     scrollUp: string[];
     scrollDown: string[];
     scrollLeft: string[];
@@ -34,6 +36,7 @@ export interface ShortcutConfig {
     resetCancel: string[];
     takeScreenshot: string[];
     selectiveScreenshot: string[];
+    emergencyErase: string[];
     // Dictation (Settings › Audio): mic to clipboard
     dictation: string[];
 }
@@ -53,6 +56,8 @@ function buildDefaultShortcuts(): ShortcutConfig {
         acceptSuggestion: [mod, '8'],
         shorten: [],
         recap: [],
+        previousAnswer: [mod, '['],
+        nextAnswer: [mod, ']'],
         scrollUp: [mod, '↑'],
         scrollDown: [mod, '↓'],
         scrollLeft: [mod, isMac ? '⌥' : 'Alt', '←'],
@@ -70,6 +75,7 @@ function buildDefaultShortcuts(): ShortcutConfig {
         resetCancel: [mod, 'R'],
         takeScreenshot: [mod, 'H'],
         selectiveScreenshot: [mod, shift, 'H'],
+        emergencyErase: [mod, shift, 'E'],
         dictation: [mod, shift, 'D'],
     };
 }
@@ -103,6 +109,8 @@ const BACKEND_ID_TO_ACTION: Partial<Record<string, keyof ShortcutConfig>> = {
     'chat:acceptSuggestion': 'acceptSuggestion',
     'chat:shorten': 'shorten',
     'chat:recap': 'recap',
+    'chat:previousAnswer': 'previousAnswer',
+    'chat:nextAnswer': 'nextAnswer',
     'chat:scrollUp': 'scrollUp',
     'chat:scrollDown': 'scrollDown',
     'chat:scrollLeft': 'scrollLeft',
@@ -123,6 +131,7 @@ const BACKEND_ID_TO_ACTION: Partial<Record<string, keyof ShortcutConfig>> = {
     'general:reset-cancel': 'resetCancel',
     'general:take-screenshot': 'takeScreenshot',
     'general:selective-screenshot': 'selectiveScreenshot',
+    'general:emergency-erase': 'emergencyErase',
     'dictation:toggle': 'dictation',
 };
 
@@ -303,6 +312,8 @@ export const useShortcuts = () => {
             case 'acceptSuggestion': backendId = 'chat:acceptSuggestion'; break;
             case 'shorten': backendId = 'chat:shorten'; break;
             case 'recap': backendId = 'chat:recap'; break;
+            case 'previousAnswer': backendId = 'chat:previousAnswer'; break;
+            case 'nextAnswer': backendId = 'chat:nextAnswer'; break;
             case 'scrollUp': backendId = 'chat:scrollUp'; break;
             case 'scrollDown': backendId = 'chat:scrollDown'; break;
             case 'scrollLeft': backendId = 'chat:scrollLeft'; break;
@@ -322,6 +333,7 @@ export const useShortcuts = () => {
             case 'resetCancel': backendId = 'general:reset-cancel'; break;
             case 'takeScreenshot': backendId = 'general:take-screenshot'; break;
             case 'selectiveScreenshot': backendId = 'general:selective-screenshot'; break;
+            case 'emergencyErase': backendId = 'general:emergency-erase'; break;
             case 'dictation': backendId = 'dictation:toggle'; break;
             default: break;
         }

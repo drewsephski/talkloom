@@ -17,6 +17,8 @@ import { readActiveCustomProvider } from '../llm/activeCustomProvider';
 import type { OpencodeGoAccess, OpencodeModelMeta } from '../llm/opencode/types';
 import { normalizeSttLanguageKey } from '../config/languages';
 import { resolveSttModel, type SttModelProvider } from '../audio/sttModelCatalog';
+import { defaultSttProviderHere } from '../audio/defaultSttProvider';
+import { TRIAL_SENTINEL_KEY } from '../config/constants';
 
 const CREDENTIALS_PATH = path.join(app.getPath('userData'), 'credentials.enc');
 // App-managed AES fallback, used ONLY when the OS keyring (safeStorage) is
@@ -257,6 +259,8 @@ export interface StoredCredentials {
     voyageApiKey?: string;
     // STT Provider settings
     sttProvider?: 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'natively' | 'local-whisper' | 'apple-speech';
+    /** sttProvider went from "never chosen" to 'natively' when a key was saved; removing the key undoes it. */
+    sttMovedFromDefault?: boolean;
     nvidiaNimSttModel?: string;
     /** Model per provider where the model is only a value on the app's own
         endpoint (sttModelCatalog.ts). Absent = the provider's default. */
@@ -1129,7 +1133,12 @@ export class CredentialsManager {
     }
 
     public getSttProvider(): 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'natively' | 'local-whisper' | 'apple-speech' {
-        const provider = this.credentials.sttProvider || 'none';
+        const saved = this.credentials.sttProvider;
+        // Never chosen: a transcriber on this computer (audio/defaultSttProvider.ts),
+        // so a fresh install hears its first call. Not saved, so `saved` keeps
+        // telling "never chosen" from "chosen", 'none' included.
+        if (!saved) return defaultSttProviderHere(this.getSttLanguage());
+        const provider = saved;
         // Self-heal: if provider is 'none' but a Natively key exists, the user is in a
         // broken state (key cleared then re-entered via a path that skipped auto-promote,
         // or credentials restored from backup). Silently restore to 'natively' so STT works.
@@ -1150,6 +1159,11 @@ export class CredentialsManager {
             return 'natively';
         }
         return provider;
+    }
+
+    /** False while the speech provider is the app's default rather than the user's choice. */
+    public isSttProviderChosen(): boolean {
+        return !!this.credentials.sttProvider;
     }
 
     public getNvidiaNimSttModel(): string { return this.credentials.nvidiaNimSttModel || 'nemotron-asr-streaming'; }
@@ -1881,6 +1895,7 @@ export class CredentialsManager {
     public setSttProvider(provider: 'none' | 'google' | 'groq' | 'openai' | 'deepgram' | 'elevenlabs' | 'azure' | 'ibmwatson' | 'soniox' | 'qwen' | 'nvidia_nim' | 'natively' | 'local-whisper' | 'apple-speech'): boolean {
         if (this.refuseWriteWhileDegraded('set stt provider')) return false;
         this.credentials.sttProvider = provider;
+        this.credentials.sttMovedFromDefault = undefined;
         const persisted = this.saveCredentials();
         console.log(`[CredentialsManager] STT Provider set to: ${provider}`);
         return persisted;
@@ -2143,9 +2158,12 @@ export class CredentialsManager {
             console.log(`[CredentialsManager] ${reason} — reset default model to Gemini Flash-Lite`);
         }
         if (this.credentials.sttProvider === 'natively') {
-            this.credentials.sttProvider = 'none';
-            changed.sttProvider = 'none';
-            console.log(`[CredentialsManager] ${reason} — reset STT provider to none`);
+            // Back to what it was before the key: never chosen (the on-device
+            // default), else off.
+            this.credentials.sttProvider = this.credentials.sttMovedFromDefault ? undefined : 'none';
+            this.credentials.sttMovedFromDefault = undefined;
+            changed.sttProvider = this.getSttProvider();
+            console.log(`[CredentialsManager] ${reason} — reset STT provider to ${changed.sttProvider}`);
         }
         // The reranker lives in SettingsManager, not in credentials, so this
         // reaches across. It has to: this same function is what runs when a key
@@ -2279,8 +2297,12 @@ export class CredentialsManager {
             }
 
             // Auto-promote natively STT if still on 'none' or the default Google STT
-            if (!this.credentials.sttProvider || this.credentials.sttProvider === 'none' || this.credentials.sttProvider === 'google') {
+            // Not for the placeholder key of a trial when nothing was chosen: the
+            // on-device default already works, and goes on working when it ends.
+            const onDeviceDefault = !this.credentials.sttProvider;
+            if (onDeviceDefault ? trimmed !== TRIAL_SENTINEL_KEY : (this.credentials.sttProvider === 'none' || this.credentials.sttProvider === 'google')) {
                 this.credentials.sttProvider = 'natively';
+                this.credentials.sttMovedFromDefault = onDeviceDefault || undefined;
                 console.log('[CredentialsManager] Auto-set STT provider to natively');
             }
 

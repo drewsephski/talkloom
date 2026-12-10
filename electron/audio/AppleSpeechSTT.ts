@@ -14,6 +14,21 @@ type SpawnAppleSpeechProcess = (
 type AppleSpeechTimer = ReturnType<typeof setTimeout>;
 const MODEL_START_TIMEOUT_MS = 120_000;
 const ASSET_INSTALL_TIMEOUT_MS = 15 * 60_000;
+/**
+ * Silence handed to the analyzer in one go when the local VAD says the speaker
+ * stopped (notifySpeechEnded).
+ *
+ * Apple decides a sentence is over by counting silence in AUDIO time, and after
+ * its 600 ms hangover the native capture sends only 20 ms of zeros per 100 ms
+ * (silence_suppression.rs), so the analyzer's clock ran at 1/5 speed and a
+ * final took up to 5.2 s to arrive. Unlike a server, the analyzer runs faster
+ * than real time, so the silence can be given at once instead of topped up in
+ * step with the wall clock (realtimeSilenceTail.ts). Measured on an M4, macOS
+ * 26.5, capture-shaped audio, end of speech to final, five questions:
+ *   before 276-5247 ms (mean 2366) · real-time tail 415-1769 ms · this 627-782 ms.
+ * A `flush` there is no faster and restarts the session, which can cut a word.
+ */
+const SPEECH_END_SILENCE_MS = 2_000;
 /** Any letter or digit in any script — punctuation-only finals carry no speech. */
 const HAS_SPEECH_CONTENT = /[\p{L}\p{N}]/u;
 
@@ -394,6 +409,13 @@ export class AppleSpeechSTT extends EventEmitter {
       this.finalizePending = false;
       this.blocked = !this.child.stdin.write('{"type":"flush"}\n');
     }
+  }
+  /** Local VAD: the speaker stopped. Lets Apple close the sentence now (see SPEECH_END_SILENCE_MS). */
+  notifySpeechEnded(): void {
+    // Not ready: what is queued is speech, and the queue is bounded. A flush
+    // already on its way closes the sentence by itself.
+    if (!this.active || !this.ready || this.finalizePending) return;
+    this.write(Buffer.alloc(Math.round(this.sampleRate * SPEECH_END_SILENCE_MS / 1000) * 2));
   }
   finalize(): boolean {
     if (!this.active || !this.ready || !this.child) return false;

@@ -451,6 +451,8 @@ import { TabPicker } from './overlay/TabPicker';
 import { ModelSelectorLabel } from './ui/ModelSelectorLabel';
 import { MODEL_SELECTOR_WIDTH } from './ui/modelSelectorLabelText';
 import { modelSelectorGroupLabel } from './ui/modelSelectorGroups';
+import { answerAtTop, answerPosition, isAnswerRow, stepAnswer, type AnswerView } from '../lib/answerStepping.mjs';
+import { readOverlayTextSize } from '../lib/overlayTextSize.mjs';
 import { ChatHintLine, ChatNoteLine, DirectAssistNotice } from './ui/DirectAssistNotice';
 import RollingTranscript from './ui/RollingTranscript';
 import SwapText from './ui/SwapText';
@@ -1114,15 +1116,13 @@ const getSttSummary = (
     };
   }
   if (userStatus === 'preparing' || interviewerStatus === 'preparing') {
-    const detail = interviewerStatus === 'preparing' && interviewerError
-      ? interviewerError
-      : userStatus === 'preparing' && userError
-      ? userError
-      : `${formatProviderLabel(userProvider)} mic · ${formatProviderLabel(interviewerProvider)} system`;
+    // "Downloading the speech model (43%)": what is being waited for, on the
+    // pill itself (its tooltip needs a mouse the overlay may be ignoring).
+    const progress = (interviewerStatus === 'preparing' && interviewerError) || (userStatus === 'preparing' && userError) || '';
     return {
-      label: 'Preparing Apple Speech…',
+      label: progress ? progress.split('. ')[0] : 'Preparing transcription…',
       tone: 'warn',
-      detail,
+      detail: progress || `${formatProviderLabel(userProvider)} mic · ${formatProviderLabel(interviewerProvider)} system`,
     };
   }
   if (userStatus === 'awaiting-audio' || interviewerStatus === 'awaiting-audio') {
@@ -1246,7 +1246,7 @@ const MessageRow = React.memo(
         ? 'max-w-[85%] p-0'
         : 'max-w-[85%] px-4 py-3';
     return (
-      <div className="w-full min-w-0" {...(isCodeMsg ? { 'data-code-msg': 'true' } : {})}>
+      <div className="ov-chat-row w-full min-w-0" {...(isCodeMsg ? { 'data-code-msg': 'true' } : {})} data-answer-id={isAnswerRow(msg) ? msg.id : undefined}>
         <div
           className={`flex min-w-0 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
         >
@@ -1885,6 +1885,14 @@ const NativelyInterface: React.FC<NativelyInterfaceProps> = ({
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
+  // Settings › Overlay › Text size: the chat rows zoom by this (index.css).
+  useEffect(() => {
+    const apply = () => document.documentElement.style.setProperty('--overlay-text-size', String(readOverlayTextSize()));
+    apply();
+    window.addEventListener('storage', apply);
+    return () => window.removeEventListener('storage', apply);
+  }, []);
+
   // Interrupt-aware auto-scroll (see the streaming effect below + the
   // rAF-coalesced scroll listener further down). Every write to
   // scrollContainerRef's scrollTop — ours or the user's native scroll —
@@ -1928,6 +1936,16 @@ const NativelyInterface: React.FC<NativelyInterfaceProps> = ({
     if (showJumpToLatestRef.current === visible) return;
     showJumpToLatestRef.current = visible;
     setShowJumpToLatest(visible);
+  }, []);
+  // The older answer the Previous / Next answer shortcuts brought up; null while
+  // the chat follows the newest. Held by the same suppression as a scroll-up,
+  // so a new answer never moves the view, and dropped by resumeAutoScroll.
+  const answerViewRef = useRef<AnswerView | null>(null);
+  const [answerView, setAnswerView] = useState<AnswerView | null>(null);
+  const showAnswerView = useCallback((view: AnswerView | null) => {
+    if (answerViewRef.current === view) return;
+    answerViewRef.current = view;
+    setAnswerView(view);
   }, []);
   // Shared "is auto-scroll currently withheld for the active stream" check —
   // used both by the streaming effect below (to skip its own scroll write)
@@ -1978,12 +1996,13 @@ const NativelyInterface: React.FC<NativelyInterfaceProps> = ({
   // left the chat unpinned. Inlines the headroom reset for the same TDZ
   // reason the messages effect below does.
   const resumeAutoScroll = useCallback(() => {
+    showAnswerView(null);
     autoScrollSuppressedForMsgIdRef.current = null;
     wasAtBottomRef.current = true;
     setJumpToLatestVisible(false);
     if (scrollSpacerRef.current) scrollSpacerRef.current.style.height = '0px';
     clientHeightAtInterruptRef.current = 0;
-  }, [setJumpToLatestVisible]);
+  }, [setJumpToLatestVisible, showAnswerView]);
 
   // Follow the bottom for the frame that just painted. Called by the reveal
   // ticker after every imperative (plain-text) paint: those tokens bypass
@@ -2315,7 +2334,7 @@ const NativelyInterface: React.FC<NativelyInterfaceProps> = ({
   const attachedContextRef = useRef(attachedContext);
 
   // Settings State with Persistence
-  const [isUndetectable, setIsUndetectable] = useState(false);
+  const [isUndetectable, setIsUndetectable] = useState(true); // on until main says otherwise
   // Direct Assist is a persisted SettingsManager flag (default OFF, with a
   // main-process kill switch). It is deliberately not mirrored to localStorage:
   // every renderer must observe the same effective value the backend enforces.
@@ -5426,6 +5445,66 @@ const NativelyInterface: React.FC<NativelyInterfaceProps> = ({
     setTimeout(settle, 50);
   }, [resumeAutoScroll]);
 
+  // Previous / Next answer: a jump between the answers in the chat, from the one
+  // on screen. Back on the newest, the chat follows new answers again.
+  const stepToAnswer = useCallback((direction: -1 | 1) => {
+    setIsExpanded(true);
+    const c = scrollContainerRef.current;
+    if (!c) return;
+    const rows = Array.from(c.querySelectorAll<HTMLElement>('[data-answer-id]'));
+    if (rows.length === 0) return;
+    const boxTop = c.getBoundingClientRect().top;
+    const topOf = (el: HTMLElement) => el.getBoundingClientRect().top - boxTop + c.scrollTop;
+    const viewed = rows.findIndex((r) => r.dataset.answerId === answerViewRef.current?.id);
+    const current = !isAutoScrollSuppressed()
+      ? rows.length - 1
+      : viewed !== -1
+      ? viewed
+      : answerAtTop(rows.map((r) => ({ bottom: topOf(r) + r.getBoundingClientRect().height })), c.scrollTop);
+    const to = stepAnswer({ total: rows.length, current, direction });
+    if (to === null) {
+      if (direction > 0) scrollToLatest();
+      return;
+    }
+    const row = rows[to];
+    // Its start, with the question above it when that is a short row.
+    const alignTop = () => {
+      const above = row.previousElementSibling as HTMLElement | null;
+      const start = above && !above.dataset.answerId && above.getBoundingClientRect().height < c.clientHeight / 3 ? above : row;
+      c.scrollTop = Math.max(0, topOf(start) - 8);
+      lastScrollTopRef.current = c.scrollTop;
+    };
+    if (to === rows.length - 1) {
+      // An answer still being written is followed from its end.
+      scrollToLatest();
+      if (streamingMsgIdRef.current === null) {
+        wasAtBottomRef.current = false;
+        setTimeout(() => { if (!isAutoScrollSuppressed()) alignTop(); }, 60);
+      }
+      return;
+    }
+    armAutoScrollInterrupt();
+    setJumpToLatestVisible(true);
+    const id = row.dataset.answerId!;
+    showAnswerView({ id, newestId: answerViewRef.current?.newestId ?? rows[rows.length - 1].dataset.answerId! });
+    alignTop();
+    // The panel may change width for a code block coming into view, which
+    // reflows the text: line up again once it has settled, unless the reader moved.
+    const placed = c.scrollTop;
+    setTimeout(() => {
+      if (answerViewRef.current?.id === id && Math.abs(c.scrollTop - placed) <= 2) alignTop();
+    }, 650);
+  }, [armAutoScrollInterrupt, isAutoScrollSuppressed, scrollToLatest, setJumpToLatestVisible, showAnswerView]);
+
+  // Mark the answer the shortcuts brought up: a chat that fits its panel has
+  // nothing to scroll, so the mark is what shows the step.
+  useEffect(() => {
+    if (!answerView) return;
+    const row = scrollContainerRef.current?.querySelector(`[data-answer-id="${CSS.escape(answerView.id)}"]`);
+    row?.setAttribute('data-answer-viewed', '');
+    return () => row?.removeAttribute('data-answer-viewed');
+  }, [answerView]);
+
   // (Re)attach the scroll listener whenever the scroll container mounts.
   // The OUTER shell (the always-mounted `data-shell-root` motion.div) now
   // stays in the DOM across Cmd+B so scrollTop survives, but the scroll
@@ -7801,6 +7880,10 @@ const NativelyInterface: React.FC<NativelyInterfaceProps> = ({
     () => collapseConsecutiveDuplicateSystemMessages(messages),
     [messages],
   );
+  const answerPlace = answerPosition({
+    ids: answerView ? displayMessages.filter(isAnswerRow).map((m) => m.id) : [],
+    view: answerView,
+  });
   // ──────────────────────────────────────────────────────────────────────────
 
   const applyRollingPartialPreview = useCallback((partialText: string) => {
@@ -8472,12 +8555,14 @@ const NativelyInterface: React.FC<NativelyInterfaceProps> = ({
       typeof promptInstruction === 'string' ? promptInstruction : undefined;
     setIsExpanded(true);
     setIsProcessing(true);
+    // Read before the first await: the capture-and-process listener clears this
+    // ref as soon as the synchronous part of this call returns.
+    const pending = pendingCaptureRef.current;
     // ⌘H then ⌘Enter in one motion: wait for a screenshot still capturing.
     const lateShots = await pendingShotsRef.current.settle();
     // Capture and clear attached image context.
     // Also merge in any screenshot from the capture-and-process shortcut that
     // arrived via pendingCaptureRef before the React state flush (React 18 fix).
-    const pending = pendingCaptureRef.current;
     // The question card's id — kept so the "Page attached" line can be stamped
     // onto it below, once we know whether captured page context was consumed.
     const questionCardId = genMessageId();
@@ -10913,6 +10998,12 @@ Provide only the answer, nothing else.`;
       } else if (isShortcutPressed(e, 'brainstorm')) {
         e.preventDefault();
         handleBrainstorm();
+      } else if (isShortcutPressed(e, 'previousAnswer')) {
+        e.preventDefault();
+        stepToAnswer(-1);
+      } else if (isShortcutPressed(e, 'nextAnswer')) {
+        e.preventDefault();
+        stepToAnswer(1);
       } else if (isShortcutPressed(e, 'scrollUp')) {
         e.preventDefault();
         // Detach from the bottom now, not after the scroll listener notices —
@@ -10959,7 +11050,7 @@ Provide only the answer, nothing else.`;
       window.removeEventListener('blur', handleBlur);
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [isShortcutPressed, armAutoScrollInterrupt]);
+  }, [isShortcutPressed, armAutoScrollInterrupt, stepToAnswer]);
 
   // General Global Shortcuts (Rebindable)
   // We listen here to handle them when the window is focused (renderer side)
@@ -11282,6 +11373,8 @@ Provide only the answer, nothing else.`;
       else if (action === 'clarify') handlers.handleClarify();
       else if (action === 'codeHint') handlers.handleCodeHint();
       else if (action === 'brainstorm') handlers.handleBrainstorm();
+      else if (action === 'previousAnswer') stepToAnswer(-1);
+      else if (action === 'nextAnswer') stepToAnswer(1);
       else if (action === 'scrollUp') inertialScrollRef.current?.kick('vert', -1);
       else if (action === 'scrollDown') inertialScrollRef.current?.kick('vert', 1);
       else if (action === 'scrollLeft') inertialScrollRef.current?.kick('horiz', -1);
@@ -11710,7 +11803,7 @@ Provide only the answer, nothing else.`;
   );
   // Warnings and errors are BANNERS, not pills (owner request: "just the banner
   // based is enough"). So the status row keeps only the one neutral progress
-  // note, "Preparing Apple Speech…", and the STT states that used to be pills
+  // note, "Preparing transcription…", and the STT states that used to be pills
   // are drawn by OverlayBanner:
   //   not configured  -> the Transcription Not Configured banner
   //   failed          -> error banner below
@@ -12948,6 +13041,23 @@ Provide only the answer, nothing else.`;
                     actually something to jump to, so staying fully visible
                     is the right call for what is effectively a lightweight
                     notification affordance. */}
+                {answerPlace && (
+                  <div
+                    role="status"
+                    data-testid="answer-position"
+                    className="absolute right-[48px] bottom-full mb-2 z-20 no-drag flex h-[28px] items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium tabular-nums overlay-icon-surface overlay-text-primary"
+                    // Inline for the reason given on the button below.
+                    style={{ ...appearance.iconStyle, position: 'absolute' }}
+                  >
+                    {answerPlace.number} / {answerPlace.total}
+                    {answerPlace.hasNew && (
+                      <span className="flex items-center gap-1.5">
+                        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        {t('New answer')}
+                      </span>
+                    )}
+                  </div>
+                )}
                 <AnimatePresence>
                   {showJumpToLatest && (
                     <motion.button

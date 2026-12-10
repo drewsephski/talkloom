@@ -19,6 +19,7 @@ import { InterviewSetupCard } from './InterviewSetupCard';
 import './LauncherCta.css';
 import { analytics } from '../lib/analytics/analytics.service'; // Added analytics import
 import { useShortcuts } from '../hooks/useShortcuts';
+import HiddenAppHint from './HiddenAppHint';
 import { useResolvedTheme } from '../hooks/useResolvedTheme';
 import { isMac } from '../utils/platformUtils';
 import { APP_FEATURE_VERSION } from '../utils/appVersion';
@@ -1254,6 +1255,7 @@ const Launcher: React.FC<LauncherProps> = ({ request, onStartMeeting, onOpenSett
                             <main className="flex-1 overflow-y-auto custom-scrollbar bg-bg-primary">
                                 <section className="px-8 py-8 min-h-full">
                                     <div className="max-w-4xl mx-auto space-y-8">
+                                        {!isDetectable && <HiddenAppHint shortcut={shortcuts.toggleVisibility ?? []} />}
 
                                         {/* The list holds meeting names only. The one thing above it is
                                             the calendar reminder's "Running late" draft, shown only when

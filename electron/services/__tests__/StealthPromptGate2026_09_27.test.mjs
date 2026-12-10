@@ -11,11 +11,15 @@ import path from 'node:path';
 import {
   readPersistedUndetectable,
   savedUndetectableOn,
+  undetectableFromSetting,
   UNDETECTABLE_REFUSAL_ERROR,
   UNDETECTABLE_REFUSAL_MESSAGES,
   declineWhileUndetectable,
   nativePromptsBlocked,
 } from '../stealthPromptGate.ts';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 
 test('prompts are blocked only while Undetectable is on', () => {
   assert.equal(nativePromptsBlocked(() => true), true);
@@ -69,9 +73,20 @@ test('refusals tell the user what to do', () => {
 test('the saved flag is read without SettingsManager (native-arch gate runs first)', () => {
   assert.equal(readPersistedUndetectable(() => '{"isUndetectable":true}'), true);
   assert.equal(readPersistedUndetectable(() => '{"isUndetectable":false}'), false);
-  assert.equal(readPersistedUndetectable(() => '{}'), false);
+  assert.equal(readPersistedUndetectable(() => '{}'), true, 'no choice saved: on by default (2026-12-10)');
   assert.equal(readPersistedUndetectable(() => 'not json'), null);
   assert.equal(readPersistedUndetectable(() => { throw new Error('ENOENT'); }), null);
+});
+
+test('unset is on, a saved false is off, and every main-process reader asks the same function', () => {
+  assert.equal(undetectableFromSetting(undefined), true);
+  assert.equal(undetectableFromSetting(true), true);
+  assert.equal(undetectableFromSetting(false), false);
+  const main = fs.readFileSync(path.join(ROOT, 'electron/main.ts'), 'utf8');
+  const reads = main.match(/get\('isUndetectable'\)/g) ?? [];
+  const wrapped = main.match(/undetectableFromSetting\([\w.()]*get\('isUndetectable'\)\)/g) ?? [];
+  assert.ok(reads.length >= 3);
+  assert.equal(wrapped.length, reads.length, 'a raw read would bring its own default');
 });
 
 test('error boxes are skipped only when settings.json says Undetectable is on', () => {
@@ -80,6 +95,8 @@ test('error boxes are skipped only when settings.json says Undetectable is on', 
     assert.equal(savedUndetectableOn(dir), false, 'no settings file: show the box');
     fs.writeFileSync(path.join(dir, 'settings.json'), '{"isUndetectable":true}');
     assert.equal(savedUndetectableOn(dir), true);
+    fs.writeFileSync(path.join(dir, 'settings.json'), '{"isUndetectable":false}');
+    assert.equal(savedUndetectableOn(dir), false, 'a saved off wins over the default');
     fs.writeFileSync(path.join(dir, 'settings.json'), '{"isUndetectable":tru');
     assert.equal(savedUndetectableOn(dir), false, 'corrupt settings: show the box');
   } finally {

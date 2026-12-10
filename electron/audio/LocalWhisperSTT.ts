@@ -192,6 +192,8 @@ export class LocalWhisperSTT extends EventEmitter {
     private slotRelease: (() => void) | null = null;
     private taskCounter = 0;
     private workerReady = false;
+    /** A 'status' said the model is downloading: 'ready' takes it back (pendingModelDownload). */
+    private announcedDownload = false;
     private isDrainingFinals = false;
     private drainingFinalsInFlight = 0;
     /** Final (non-streaming) transcribe tasks posted and not yet answered, whatever the answer. */
@@ -1168,6 +1170,10 @@ export class LocalWhisperSTT extends EventEmitter {
         // A wait that outlives its session must neither fail the NEXT session
         // nor surface an error on a stopped one.
         const abandoned = () => generation !== this.spawnGeneration || !this.isActive;
+        this.announcedDownload = true;
+        const announce = (pct: number) => this.emit('status',
+            `Downloading the speech model${pct > 0 ? ` (${pct}%)` : ''}. What is said meanwhile is written down when it is ready.`);
+        announce(0);
         return new Promise<void>((resolve, reject) => {
             let lastProgress = 0;
             let settled = false;
@@ -1196,6 +1202,7 @@ export class LocalWhisperSTT extends EventEmitter {
                 // every few seconds while they do), even when the whole-number
                 // percentage has not moved: a 3 GB model is ~30 MB per step.
                 onProgress: (pct: number) => {
+                    if (pct !== lastProgress && !abandoned()) announce(pct);
                     lastProgress = pct;
                     armStall();
                 },
@@ -1536,6 +1543,10 @@ export class LocalWhisperSTT extends EventEmitter {
                     this.workerSpawnedAt = 0;
                 }
                 this.workerReady = true;
+                if (this.announcedDownload) {
+                    this.announcedDownload = false;
+                    this.emit('ready');
+                }
                 this.flushPending();
                 return;
             }
