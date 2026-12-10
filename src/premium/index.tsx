@@ -7,6 +7,7 @@
  * fallbacks are used instead. No build errors.
  */
 import React from 'react';
+import { ModesUnavailable } from '../components/settings/ModesUnavailable';
 
 // ─── No-op fallbacks ────────────────────────────────────────────────
 const NullComponent: React.FC<any> = () => null;
@@ -101,7 +102,7 @@ export const MaxUltraUpgradeToaster: React.FC<any> =
   get(_maxUltraUpgradeToaster, 'MaxUltraUpgradeToaster', NullComponent);
 
 export const ModesSettings: React.FC<any> =
-  get(_modesSettings, 'default', NullComponent);
+  get(_modesSettings, 'default', ModesUnavailable);
 
 export const RoleInsightPanel: React.FC<any> =
   get(_roleInsight, 'RoleInsightPanel', NullComponent);
