@@ -34,6 +34,10 @@ export const fakeSafeStorage = {
   decryptString: (b) => flip(Buffer.from(b)).toString('utf8'),
   getSelectedStorageBackend: () => 'basic_text',
 };
+/** What the next file window returns, and how many were opened. */
+export const picker = { file: null, opened: 0 };
+/** The Undetectable switch, as Settings sees it. */
+export const stealth = { on: false };
 const fakeElectron = {
   app: {
     getPath: () => userData, getAppPath: () => ROOT, isPackaged: false, getVersion: () => '0.0.0-test', getName: () => 'talkloom-test',
@@ -44,7 +48,8 @@ const fakeElectron = {
     handle: (channel, fn) => handlers.set(channel, fn), handleOnce: (channel, fn) => handlers.set(channel, fn),
     on: noop, once: noop, off: noop, removeHandler: noop, removeListener: noop, removeAllListeners: noop, listenerCount: () => 0, emit: noop,
   },
-  dialog: {}, desktopCapturer: {}, shell: {}, systemPreferences: {}, safeStorage: fakeSafeStorage,
+  dialog: { showOpenDialog: async () => { picker.opened += 1; return picker.file ? { canceled: false, filePaths: [picker.file] } : { canceled: true, filePaths: [] }; } },
+  desktopCapturer: {}, shell: {}, systemPreferences: {}, safeStorage: fakeSafeStorage,
   nativeTheme: { on: noop }, screen: { on: noop }, powerMonitor: { on: noop }, session: {}, globalShortcut: {}, Menu: {}, Tray: {}, clipboard: {},
 };
 const fakeNative = new Proxy({ getHardwareId: () => 'test-hwid' }, {
@@ -103,7 +108,7 @@ export function loadIpc() {
   const im = new Proxy({ getActiveDesign: () => null, getFormattedSpeech: () => '', getContextEpoch: () => null }, { get: (t, k) => (k in t ? t[k] : noop) });
   const appState = new Proxy({
     processingHelper: { getLLMHelper: () => ipcState.helper },
-    getKnowledgeOrchestrator: () => null, getIntelligenceManager: () => im, getIsMeetingActive: () => false, getUndetectable: () => false,
+    getKnowledgeOrchestrator: () => null, getIntelligenceManager: () => im, getIsMeetingActive: () => false, getUndetectable: () => stealth.on,
     getWindowHelper: () => ({ getOverlayWindow: () => overlayWindow, getLauncherWindow: () => launcherWindow, getMainWindow: () => launcherWindow }),
     reconfigureSttProvider: async () => {}, withFormulaScreenshot: async (_dom, images) => images, formulaTextFor: (dom) => dom,
   }, { get: (t, k) => (k in t ? t[k] : k === 'then' ? undefined : noop) });

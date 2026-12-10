@@ -7,7 +7,11 @@
 // macOS and Windows.
 import { test, describe, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { askDirectAssist, askEngine, askTyped, handlers, launcherEvent, load, loadIpc, quiet, whole } from './interviewProfileHarness.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { askDirectAssist, askEngine, askTyped, handlers, launcherEvent, load, loadIpc, picker, quiet, stealth, whole } from './interviewProfileHarness.mjs';
 
 quiet();
 loadIpc();
@@ -253,5 +257,60 @@ describe('who may read it', () => {
     clearConversationState();
     assert.ok((await call('get')).profile.resume.includes(FACT));
     assert.ok(whole((await askEngine({ question: QUESTION })).captured[0]).includes(FACT));
+  });
+});
+
+describe('from a file', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'résumé files '));
+  after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const put = (name, data) => { picker.file = path.join(dir, name); fs.writeFileSync(picker.file, data); };
+  const LINE = 'Sam Rivera built Quillfeather';
+  const docx = async () => {
+    const JSZip = createRequire(import.meta.url)('jszip');
+    const zip = new JSZip();
+    zip.file('[Content_Types].xml', '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+    zip.file('_rels/.rels', '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+    zip.file('word/document.xml', `<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>${LINE}</w:t></w:r></w:p></w:body></w:document>`);
+    return zip.generateAsync({ type: 'nodebuffer' });
+  };
+  const pdf = () => {
+    const stream = `BT /F1 12 Tf 72 720 Td (${LINE}) Tj ET`;
+    const objects = ['<</Type/Catalog/Pages 2 0 R>>', '<</Type/Pages/Kids[3 0 R]/Count 1>>', '<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>', `<</Length ${stream.length}>>\nstream\n${stream}\nendstream`, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'];
+    let out = '%PDF-1.4\n';
+    const at = objects.map((body, i) => { const offset = out.length; out += `${i + 1} 0 obj\n${body}\nendobj\n`; return offset; });
+    const xref = out.length;
+    out += `xref\n0 6\n0000000000 65535 f \n${at.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`;
+    return Buffer.from(out, 'latin1');
+  };
+  for (const [name, make] of [['cv.txt', () => LINE], ['cv.md', () => `# CV\n${LINE}`], ['cv.docx', docx], ['cv.pdf', pdf]]) {
+    test(`${name} becomes text for the box`, async () => {
+      put(name, await make());
+      const file = await call('read-file', 'document');
+      assert.equal(file.ok, true, file.error);
+      assert.equal(file.name, name);
+      assert.ok(file.text.includes(LINE), file.text);
+      assert.doesNotMatch(file.text, /\[Page \d+\]/);
+    });
+  }
+  test('cancelled is nothing; an unreadable file is a plain sentence', async () => {
+    picker.file = null;
+    assert.equal(await call('read-file', 'document'), null);
+    put('broken.pdf', 'not a pdf');
+    const broken = await call('read-file', 'document');
+    assert.equal(broken.ok, false);
+    assert.match(broken.error, /paste the text instead/);
+  });
+  test('a Menace export is read as it is, and one far too large is not read', async () => {
+    put('menace.json', '{"schema":"menace-personal-context/v1"}');
+    assert.equal((await call('read-file', 'json')).text, '{"schema":"menace-personal-context/v1"}');
+    put('huge.json', 'x'.repeat(800_001));
+    assert.match((await call('read-file', 'json')).error, /too large/);
+  });
+  test('no file window opens while Undetectable is on', async () => {
+    put('cv.txt', LINE);
+    const before = picker.opened;
+    stealth.on = true;
+    try { assert.match((await call('read-file', 'document')).error, /Undetectable/); } finally { stealth.on = false; }
+    assert.equal(picker.opened, before);
   });
 });
