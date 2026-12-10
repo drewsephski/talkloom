@@ -34,7 +34,8 @@ pub fn default_input_device_name() -> String {
 /// system-audio tap, and while macOS holds that tap's start (its permission
 /// question is unanswered) opening a unit on it blocks too: a device list read
 /// on the JS thread froze the whole app for up to 90 s. Our tap is never a
-/// microphone, so it is skipped by name before anything is opened.
+/// microphone, so it is skipped by name (reading a name does not block) before
+/// anything is opened.
 fn input_devices(host: &cpal::Host) -> Result<Vec<cpal::Device>> {
     #[cfg(target_os = "macos")]
     {

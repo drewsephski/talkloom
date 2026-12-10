@@ -39,6 +39,12 @@ pub fn list_output_devices() -> Result<Vec<(String, String)>> {
     let all_devices = ca::System::devices()?;
     let mut list = Vec::new();
     for device in all_devices {
+        // Our own tap is not an output to choose, and while macOS holds its
+        // start (the System Audio Recording question is unanswered) asking for
+        // its streams blocks the caller, the JS thread, until that ends.
+        if device.name().is_ok_and(|n| super::macos::is_own_tap_device(&n.to_string())) {
+            continue;
+        }
         if let Ok(cfg) = device.output_stream_cfg() {
             if cfg.number_buffers() > 0 {
                 let uid = device.uid().map(|u| u.to_string()).unwrap_or_default();
